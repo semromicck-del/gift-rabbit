@@ -1,0 +1,116 @@
+/**
+ * Инвентарь NFT. Каждый предмет — конечный автомат.
+ * Один и тот же предмет физически не может быть в двух местах —
+ * это и есть защита от «выиграл, но выдать нечего».
+ */
+const TRANSITIONS = {
+    vaulted: ["reserved", "listed", "in_battle", "withdrawing"],
+    reserved: ["vaulted", "sold"],
+    listed: ["vaulted", "sold"],
+    in_battle: ["vaulted", "sold"],
+    withdrawing: ["withdrawn", "vaulted"],
+    withdrawn: [],
+    sold: [],
+};
+export class InventoryError extends Error {
+}
+export class Inventory {
+    items = new Map();
+    add(item) {
+        if (this.items.has(item.id))
+            throw new InventoryError(`Предмет ${item.id} уже есть`);
+        const stored = { ...item, state: item.state ?? "vaulted", updatedAt: Date.now() };
+        this.items.set(item.id, stored);
+        return stored;
+    }
+    get(id) {
+        const item = this.items.get(id);
+        if (!item)
+            throw new InventoryError(`Предмет ${id} не найден`);
+        return item;
+    }
+    transition(id, to, meta) {
+        const item = this.get(id);
+        if (!TRANSITIONS[item.state].includes(to)) {
+            throw new InventoryError(`Недопустимый переход ${item.state} -> ${to} (${id})`);
+        }
+        item.state = to;
+        item.updatedAt = Date.now();
+        if (meta?.by !== undefined)
+            item.reservedBy = meta.by;
+        if (meta?.owner)
+            item.owner = meta.owner;
+        if (to === "vaulted")
+            item.reservedBy = undefined;
+        return item;
+    }
+    /**
+     * Атомарный захват одной копии модели под конкретную операцию.
+     * Возвращает null, если свободных копий нет — вызывающий код обязан
+     * убрать цель из списка, а не «пообещать» её пользователю.
+     *
+     * excludeOwnerId не даёт зарезервировать предмет самого игрока
+     * (нельзя ставить свой подарок, чтобы выиграть его же).
+     */
+    reserve(model, spinId, excludeOwnerId) {
+        for (const item of this.items.values()) {
+            if (item.state !== "vaulted" || item.model !== model)
+                continue;
+            if (excludeOwnerId && item.owner.id === excludeOwnerId)
+                continue;
+            item.state = "reserved";
+            item.reservedBy = spinId;
+            item.updatedAt = Date.now();
+            return item;
+        }
+        return null;
+    }
+    release(spinId) {
+        const released = [];
+        for (const item of this.items.values()) {
+            if (item.state === "reserved" && item.reservedBy === spinId) {
+                item.state = "vaulted";
+                item.reservedBy = undefined;
+                item.updatedAt = Date.now();
+                released.push(item);
+            }
+        }
+        return released;
+    }
+    /**
+     * Выдача приза победителю. Предмет становится собственностью игрока,
+     * но остаётся в вольте — его можно снова поставить или вывести.
+     */
+    award(itemId, toUserId) {
+        return this.transition(itemId, "vaulted", { owner: { kind: "user", id: toUserId } });
+    }
+    /** Продажа на маркете: предмет уходит из вольта навсегда. */
+    sell(itemId, toUserId) {
+        return this.transition(itemId, "sold", { owner: { kind: "user", id: toUserId } });
+    }
+    byState(state) {
+        return [...this.items.values()].filter((i) => i.state === state);
+    }
+    countAvailable(model) {
+        let n = 0;
+        for (const item of this.items.values()) {
+            if (item.state === "vaulted" && item.model === model)
+                n++;
+        }
+        return n;
+    }
+    /** Модели, доступные для показа в апгрейдере (только реально имеющиеся). */
+    availableModels(excludeOwnerId) {
+        const acc = new Map();
+        for (const item of this.items.values()) {
+            if (item.state !== "vaulted")
+                continue;
+            if (excludeOwnerId && item.owner.id === excludeOwnerId)
+                continue;
+            const row = acc.get(item.model) ?? { model: item.model, priceNano: item.priceNano, count: 0 };
+            row.count++;
+            acc.set(item.model, row);
+        }
+        return [...acc.values()];
+    }
+}

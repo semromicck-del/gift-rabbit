@@ -1,0 +1,17 @@
+{
+  "name": "gift-rabbit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gift Rabbit — Telegram Mini App + бот",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "grammy": "^1.48.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
