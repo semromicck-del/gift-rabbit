@@ -6,10 +6,11 @@
 
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
+import { gzipSync } from "node:zlib";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = fileURLToPath(new URL("./public", import.meta.url));
+const ROOT = fileURLToPath(new URL("./docs", import.meta.url));
 const PORT = Number(process.env.PORT ?? 3123);
 
 const MIME = {
@@ -46,8 +47,23 @@ const server = createServer(async (req, res) => {
       return;
     }
     const body = await readFile(resolved);
+    const type = MIME[extname(resolved)] ?? "application/octet-stream";
+    const compressible = /^(text\/|application\/(json|javascript))/.test(type);
+    const acceptsGzip = String(req.headers["accept-encoding"] ?? "").includes("gzip");
+
+    if (compressible && acceptsGzip && body.length > 1024) {
+      const packed = gzipSync(body);
+      res.writeHead(200, {
+        "content-type": type,
+        "content-encoding": "gzip",
+        "cache-control": resolved.endsWith("index.html") ? "no-cache" : "public, max-age=3600",
+      });
+      res.end(packed);
+      return;
+    }
+
     res.writeHead(200, {
-      "content-type": MIME[extname(resolved)] ?? "application/octet-stream",
+      "content-type": type,
       "cache-control": resolved.endsWith("index.html") ? "no-cache" : "public, max-age=3600",
     });
     res.end(body);
