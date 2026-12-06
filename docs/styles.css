@@ -1309,3 +1309,22 @@ button:disabled {
   0%, 100% { opacity: 0.65; transform: scale(0.985); }
   50%      { opacity: 1;    transform: scale(1.02); }
 }
+
+/* ========== v14: ????????? ?????? ? ????? ???????? ========== */
+
+.chip {
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.chip.is-active {
+  background: linear-gradient(135deg, rgba(0, 166, 255, 0.95) 0%, rgba(0, 114, 184, 0.95) 100%);
+  border: 1.5px solid rgba(130, 215, 255, 0.95);
+  color: #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(130, 215, 255, 0.35),
+    0 10px 24px -12px rgba(0, 152, 234, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+  font-weight: 700;
+}
