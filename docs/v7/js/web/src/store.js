@@ -1,0 +1,184 @@
+/**
+ * Состояние мини-аппа. Игра считается на сервере:
+ * клиент только отправляет действия и рисует ответ.
+ */
+import { fromNano } from "../../bot/src/core/money.js";
+import { telegram, telegramUser } from "./telegram.js";
+const API_BASE = globalThis.__API_BASE__ ?? "";
+export function fmt(value) {
+    return fromNano(value);
+}
+export function percent(value) {
+    return `${(value * 100).toFixed(1)}%`;
+}
+const empty = () => ({
+    ready: false,
+    busy: false,
+    error: null,
+    name: telegramUser().first_name || "Игрок",
+    balance: 0n,
+    locked: 0n,
+    items: [],
+    targets: [],
+    stake: null,
+    commitment: "",
+    nonce: 0,
+    boxes: [],
+    history: [],
+    lastDice: null,
+    lastUpgrade: null,
+    lastBox: null,
+});
+class GameStore {
+    listeners = new Set();
+    history = [];
+    snapshot = empty();
+    authHeaders() {
+        const initData = telegram().initData;
+        if (initData)
+            return { "x-init-data": initData };
+        const dev = new URLSearchParams(location.search).has("dev");
+        return dev ? { "x-dev-user": "1" } : {};
+    }
+    emit() {
+        for (const listener of this.listeners)
+            listener();
+    }
+    patch(patch) {
+        this.snapshot = { ...this.snapshot, ...patch };
+        this.emit();
+    }
+    applyState(state) {
+        this.snapshot = {
+            ...this.snapshot,
+            ready: true,
+            name: state.name,
+            balance: BigInt(state.balance),
+            locked: BigInt(state.locked),
+            items: state.items.map((i) => ({ ...i, priceNano: BigInt(i.priceNano) })),
+            targets: state.targets.map((t) => ({ ...t, priceNano: BigInt(t.priceNano) })),
+            stake: state.stake ? { ...state.stake, priceNano: BigInt(state.stake.priceNano), state: "vaulted" } : null,
+            commitment: state.commitment,
+            nonce: state.nonce,
+            history: this.history.slice(-14),
+            error: null,
+        };
+        this.emit();
+    }
+    subscribe = (listener) => {
+        this.listeners.add(listener);
+        return () => {
+            this.listeners.delete(listener);
+        };
+    };
+    getSnapshot = () => this.snapshot;
+    async request(path, body) {
+        const response = await fetch(`${API_BASE}${path}`, {
+            method: body === undefined ? "GET" : "POST",
+            headers: { "content-type": "application/json", ...this.authHeaders() },
+            body: body === undefined ? undefined : JSON.stringify(body),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(data.error ?? `Ошибка ${response.status}`);
+        }
+        return data;
+    }
+    async init() {
+        this.patch({ busy: true });
+        try {
+            const [state, boxes] = await Promise.all([
+                this.request("/api/state"),
+                this.request("/api/boxes").catch(() => ({ boxes: [] })),
+            ]);
+            this.patch({
+                boxes: boxes.boxes.map((box) => ({
+                    ...box,
+                    priceNano: BigInt(box.priceNano),
+                    evNano: BigInt(box.evNano),
+                    chances: box.chances.map((c) => ({ ...c, priceNano: BigInt(c.priceNano) })),
+                })),
+            });
+            this.applyState(state);
+        }
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
+        }
+        finally {
+            this.patch({ busy: false });
+        }
+    }
+    async rollDice(amountNano, chance) {
+        if (this.snapshot.busy)
+            return;
+        this.patch({ busy: true, error: null });
+        try {
+            const data = await this.request("/api/dice", {
+                amount: amountNano.toString(),
+                chance,
+            });
+            const result = { ...data.result, payoutNano: BigInt(data.result.payoutNano), amountNano: BigInt(data.result.amountNano) };
+            this.history.push({ roll: result.roll, win: result.win });
+            this.snapshot = { ...this.snapshot, lastDice: result, lastUpgrade: null };
+            this.applyState(data.state);
+        }
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
+        }
+        finally {
+            this.patch({ busy: false });
+        }
+    }
+    async upgrade(model) {
+        if (this.snapshot.busy)
+            return;
+        this.patch({ busy: true, error: null });
+        try {
+            const data = await this.request("/api/upgrade", { model });
+            this.snapshot = {
+                ...this.snapshot,
+                lastUpgrade: { ...data.result, priceNano: BigInt(data.result.priceNano) },
+                lastDice: null,
+            };
+            this.applyState(data.state);
+        }
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
+        }
+        finally {
+            this.patch({ busy: false });
+        }
+    }
+    async openBox(boxId) {
+        if (this.snapshot.busy)
+            return;
+        this.patch({ busy: true, error: null });
+        try {
+            const data = await this.request("/api/boxes/open", { boxId });
+            this.snapshot = {
+                ...this.snapshot,
+                lastBox: { ...data.result, priceNano: BigInt(data.result.priceNano) },
+                lastDice: null,
+                lastUpgrade: null,
+            };
+            this.applyState(data.state);
+        }
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
+        }
+        finally {
+            this.patch({ busy: false });
+        }
+    }
+    reset() {
+        this.history = [];
+        this.snapshot = { ...this.snapshot, lastDice: null, lastUpgrade: null, history: [] };
+        this.emit();
+    }
+}
+let store = null;
+export function game() {
+    if (!store)
+        store = new GameStore();
+    return store;
+}

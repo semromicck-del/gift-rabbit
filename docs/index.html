@@ -9,23 +9,62 @@
     <meta name="theme-color" content="#05060a" />
     <title>Gift Rabbit</title>
     <link rel="icon" type="image/png" href="./rabbit.png" />
-    <!-- v9 — версия ассетов: при обновлении кода меняем здесь, и кэш Telegram не мешает -->
-    <link rel="stylesheet" href="./v14/styles.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #05060a;
+        color: #eef2f9;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      #boot {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100dvh;
+        font-size: 14px;
+        color: #7c8698;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="boot">Загружаем…</div></div>
+
     <script>
       // Статика может жить на GitHub Pages, а API — на BotHost.
       if (location.hostname.endsWith("github.io")) {
         window.__API_BASE__ = "https://bot-1796506998-4104-semromicck.bothost.tech";
       }
     </script>
+
+    <!-- Эти два файла меняются редко, поэтому лежат по постоянным адресам -->
+    <script src="./telegram-web-app.js"></script>
+    <script src="./vendor/lottie.min.js"></script>
+
     <!--
-      Скрипт Telegram лежит локально: telegram.org в РФ часто режется по TLS,
-      а мини-апп должен открываться даже при блокировке.
+      Оболочка не меняется между релизами. Она спрашивает актуальный номер
+      сборки и подгружает файлы по нему — поэтому кэш страницы не мешает.
     -->
-    <script src="./v14/telegram-web-app.js"></script>
-    <script src="./v14/vendor/lottie.min.js"></script>
-    <script type="module" src="./v14/js/web/src/main.js"></script>
+    <script>
+      (async function boot() {
+        try {
+          const res = await fetch("./build.json?ts=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) throw new Error("build.json: " + res.status);
+          const { build } = await res.json();
+
+          const link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = "./v" + build + "/styles.css?b=" + build;
+          document.head.appendChild(link);
+
+          await import("./v" + build + "/js/web/src/main.js?b=" + build);
+        } catch (error) {
+          console.error(error);
+          const root = document.getElementById("root");
+          if (root) root.innerHTML = '<div id="boot">Не удалось загрузить приложение</div>';
+        }
+      })();
+    </script>
   </body>
 </html>
