@@ -9,16 +9,22 @@
     <meta name="theme-color" content="#05060a" />
     <title>Gift Rabbit</title>
     <link rel="icon" type="image/png" href="./rabbit.png" />
-    <!-- v3 — версия ассетов: при обновлении кода меняем здесь, и кэш Telegram не мешает -->
-    <link rel="stylesheet" href="./v4/styles.css" />
+    <!-- v5 — версия ассетов: при обновлении кода меняем здесь, и кэш Telegram не мешает -->
+    <link rel="stylesheet" href="./v5/styles.css" />
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Статика может жить на GitHub Pages, а API — на BotHost.
+      if (location.hostname.endsWith("github.io")) {
+        window.__API_BASE__ = "https://bot-1796506998-4104-semromicck.bothost.tech";
+      }
+    </script>
     <!--
       Скрипт Telegram лежит локально: telegram.org в РФ часто режется по TLS,
       а мини-апп должен открываться даже при блокировке.
     -->
-    <script src="./v4/telegram-web-app.js"></script>
-    <script type="module" src="./v4/js/web/src/main.js"></script>
+    <script src="./v5/telegram-web-app.js"></script>
+    <script type="module" src="./v5/js/web/src/main.js"></script>
   </body>
 </html>
