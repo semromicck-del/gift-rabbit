@@ -60,19 +60,23 @@ export function homeScreen(snapshot, actions) {
         onClick: () => actions.navigate("boxes"),
     }), tile({ title: "Батлы", subtitle: "2–4 игрока", iconName: "swords", soon: true })), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Перед игрой публикуется хеш секретного сида. Любой исход можно пересчитать после раскрытия."), el("code", { class: "note__code" }, snapshot.commitment.slice(0, 32))));
 }
-function cubeFace(cls, dots) {
-    return el("div", { class: `cube__face ${cls}` }, ...dots.map(([row, col]) => el("span", { class: "cube__dot", style: { gridRow: String(row), gridColumn: String(col) } })));
+function cubeFace(cls, dots, red = false) {
+    return el("div", { class: `cube__face ${cls}` }, ...dots.map(([row, col]) => el("span", {
+        class: `cube__dot${red ? " cube__dot--red" : ""}`,
+        style: { gridRow: String(row), gridColumn: String(col) },
+    })));
 }
 function diceCube() {
+    // как у эмодзи 🎲: сверху одна красная точка, на видимых гранях 4 и 5
     const faces = [
-        ["f-front", [[2, 2]]],
-        ["f-back", [[1, 1], [3, 3]]],
-        ["f-right", [[1, 1], [2, 2], [3, 3]]],
-        ["f-left", [[1, 1], [1, 3], [3, 1], [3, 3]]],
-        ["f-top", [[1, 1], [1, 3], [2, 2], [3, 1], [3, 3]]],
-        ["f-bottom", [[1, 1], [1, 3], [2, 1], [2, 3], [3, 1], [3, 3]]],
+        ["f-front", [[1, 1], [1, 3], [2, 2], [3, 1], [3, 3]]],
+        ["f-right", [[1, 1], [1, 3], [3, 1], [3, 3]]],
+        ["f-top", [[2, 2]], true],
+        ["f-back", [[1, 1], [1, 3], [2, 1], [2, 3], [3, 1], [3, 3]]],
+        ["f-left", [[1, 1], [2, 2], [3, 3]]],
+        ["f-bottom", [[1, 1], [3, 3]]],
     ];
-    return el("div", { class: "cube-stage" }, el("div", { class: "cube is-rolling" }, ...faces.map(([cls, dots]) => cubeFace(cls, dots))));
+    return el("div", { class: "cube-stage" }, el("div", { class: "cube is-rolling" }, ...faces.map(([cls, dots, red]) => cubeFace(cls, dots, red))));
 }
 export function diceScreen(snapshot, ui, actions) {
     const last = snapshot.lastDice;

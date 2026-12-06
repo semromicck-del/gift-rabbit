@@ -4,7 +4,7 @@ import { renderScreen, tabBar } from "./screens.js";
 import { isRealTelegram, telegram } from "./telegram.js";
 const GRAM = 1000000000n;
 /** Минимум, сколько крутится кубик — чтобы был момент напряжения. */
-const MIN_ROLL_MS = 2050;
+const MIN_ROLL_MS = 3150;
 const ui = {
     tab: "home",
     diceChance: 0.5,
