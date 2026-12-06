@@ -134,6 +134,32 @@ export class GameService {
             amountNano,
         };
     }
+    /** Демо-склад: поддерживаем минимальный запас, чтобы боксы не пустели. */
+    ensureStock(minPerModel = 3) {
+        const catalog = [
+            { model: "cat", price: "10" },
+            { model: "bear", price: "15" },
+            { model: "rare", price: "40" },
+        ];
+        const have = new Map(this.inventory.houseModels().map((row) => [row.model, row.count]));
+        let added = 0;
+        for (const entry of catalog) {
+            const current = have.get(entry.model) ?? 0;
+            for (let i = current; i < minPerModel; i++) {
+                const stamp = `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 7)}`;
+                this.inventory.add({
+                    id: `house-${entry.model}-${stamp}`,
+                    nftAddress: `EQhouse-${entry.model}-${stamp}`,
+                    collection: "gifts",
+                    model: entry.model,
+                    priceNano: toNano(entry.price),
+                    owner: { kind: "house", id: "house" },
+                });
+                added++;
+            }
+        }
+        return added;
+    }
     /** Пополнение вручную: только для админа, деньги приходят «снаружи». */
     adminCredit(telegramId, name, amountNano) {
         if (amountNano <= 0n)

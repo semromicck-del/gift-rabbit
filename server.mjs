@@ -38,6 +38,12 @@ const restored = store.load();
 const service = restored ?? new GameService();
 console.log(restored ? `Состояние загружено: ${DATA_FILE}` : "Состояние новое");
 
+const restocked = service.ensureStock();
+if (restocked > 0) {
+  store.save(service);
+  console.log(`Склад пополнен: +${restocked} предметов`);
+}
+
 let saveTimer = null;
 function persist() {
   if (saveTimer) return;
