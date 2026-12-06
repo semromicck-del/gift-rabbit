@@ -74,7 +74,7 @@ const server = createServer(async (req, res) => {
   });
   if (handled) return;
 
-  const requested = url.pathname === "/" ? "/index.html" : url.pathname;
+  const requested = (url.pathname === "/" ? "/index.html" : url.pathname).replace(/^\/v\d+(?=\/)/, "");
   const resolved = normalize(join(ROOT, decodeURIComponent(requested)));
   if (!resolved.startsWith(ROOT + sep) && resolved !== ROOT) {
     res.writeHead(403).end("Forbidden");
