@@ -2,3 +2,4 @@
 .npm-cache/
 .env
 *.log
+data/

@@ -16,8 +16,27 @@ export class GameService {
     inventory = new Inventory();
     users = new Map();
     txCounter = 0;
-    constructor() {
-        this.seedVault();
+    constructor(options = {}) {
+        if (options.seedVault !== false)
+            this.seedVault();
+    }
+    /** Снимок всего состояния: пользователи, счётчики, деньги, инвентарь. */
+    toSnapshot() {
+        return {
+            version: 1,
+            users: [...this.users.values()],
+            txCounter: this.txCounter,
+            ledger: this.ledger.toSnapshot(),
+            inventory: this.inventory.toSnapshot(),
+        };
+    }
+    static fromSnapshot(snapshot) {
+        const service = new GameService({ seedVault: false });
+        service.users = new Map(snapshot.users.map((user) => [user.telegramId, user]));
+        service.txCounter = snapshot.txCounter ?? 0;
+        service.ledger.loadFrom(snapshot.ledger);
+        service.inventory.loadFrom(snapshot.inventory);
+        return service;
     }
     /** Стартовый сток дома — в проде наполняется депозитами и рейком. */
     seedVault() {

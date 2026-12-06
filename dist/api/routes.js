@@ -1,0 +1,124 @@
+/**
+ * HTTP API мини-аппа. Игра считается на сервере:
+ * клиент не может подкрутить баланс или исход.
+ */
+import { validateInitData } from "./auth.js";
+function json(res, status, payload) {
+    const body = JSON.stringify(payload);
+    res.writeHead(status, {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+    });
+    res.end(body);
+}
+async function readBody(req) {
+    const chunks = [];
+    for await (const chunk of req)
+        chunks.push(chunk);
+    if (chunks.length === 0)
+        return {};
+    try {
+        const parsed = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        return typeof parsed === "object" && parsed !== null ? parsed : {};
+    }
+    catch {
+        return {};
+    }
+}
+function statePayload(service, user) {
+    const balances = service.balances(user);
+    const owned = service.ownedItems(user);
+    const stake = owned.length > 0 ? owned.reduce((a, b) => (a.priceNano < b.priceNano ? a : b)) : null;
+    return {
+        name: user.name,
+        balance: balances.available.toString(),
+        locked: balances.locked.toString(),
+        items: service.userItems(user).map((i) => ({
+            id: i.id,
+            model: i.model,
+            priceNano: i.priceNano.toString(),
+            state: i.state,
+        })),
+        targets: service.upgradeTargets(user).map((t) => ({
+            model: t.model,
+            priceNano: t.priceNano.toString(),
+            count: t.count,
+        })),
+        stake: stake ? { id: stake.id, model: stake.model, priceNano: stake.priceNano.toString() } : null,
+        commitment: user.commitment,
+        nonce: user.nonce,
+    };
+}
+export async function handleApi(req, res, ctx) {
+    const url = new URL(req.url ?? "/", "http://localhost");
+    if (!url.pathname.startsWith("/api/"))
+        return false;
+    const initData = String(req.headers["x-init-data"] ?? url.searchParams.get("initData") ?? "");
+    let telegramUser = validateInitData(initData, ctx.botToken);
+    if (!telegramUser && ctx.allowDev) {
+        const devId = String(req.headers["x-dev-user"] ?? url.searchParams.get("devUser") ?? "1");
+        telegramUser = { id: Number(devId) || 1, first_name: "Dev" };
+    }
+    if (!telegramUser) {
+        json(res, 401, { error: "Не подтверждена подпись Telegram" });
+        return true;
+    }
+    const user = ctx.service.ensureUser(telegramUser.id, telegramUser.first_name || "Игрок");
+    try {
+        if (req.method === "GET" && url.pathname === "/api/state") {
+            json(res, 200, statePayload(ctx.service, user));
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/dice") {
+            const body = await readBody(req);
+            const amount = BigInt(String(body.amount ?? "0"));
+            const chance = Number(body.chance ?? 0.5);
+            if (amount <= 0n) {
+                json(res, 400, { error: "Ставка должна быть больше нуля" });
+                return true;
+            }
+            const result = ctx.service.playDice(user, amount, chance);
+            ctx.persist();
+            json(res, 200, {
+                result: {
+                    win: result.win,
+                    roll: result.roll,
+                    chance: result.chance,
+                    payoutNano: result.payoutNano.toString(),
+                    amountNano: result.amountNano.toString(),
+                },
+                state: statePayload(ctx.service, user),
+            });
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/upgrade") {
+            const body = await readBody(req);
+            const model = String(body.model ?? "");
+            const outcome = ctx.service.playUpgrade(user, model);
+            ctx.persist();
+            if (!outcome.ok) {
+                json(res, 409, { error: outcome.error, state: statePayload(ctx.service, user) });
+                return true;
+            }
+            json(res, 200, {
+                result: {
+                    win: outcome.outcome.win,
+                    chance: outcome.outcome.chance,
+                    roll: outcome.outcome.roll,
+                    model: outcome.outcome.target.model,
+                    priceNano: outcome.outcome.target.priceNano.toString(),
+                },
+                state: statePayload(ctx.service, user),
+            });
+            return true;
+        }
+        json(res, 404, { error: "Неизвестный метод" });
+        return true;
+    }
+    catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.error("API error:", message);
+        json(res, 400, { error: message });
+        return true;
+    }
+}

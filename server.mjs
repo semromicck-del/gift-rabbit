@@ -1,17 +1,22 @@
 /**
- * Один процесс: статика мини-аппа + Telegram-бот.
- * Локально: npm start -> http://localhost:3123
- * На хостинге: PORT подставляет платформа.
+ * Один процесс: API мини-аппа + статика + Telegram-бот.
+ * Состояние сохраняется в файл и переживает перезапуск.
  */
 
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
-import { extname, join, normalize, sep } from "node:path";
+import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = fileURLToPath(new URL("./docs", import.meta.url));
+import { GameService } from "./dist/telegram/service.js";
+import { FileStore } from "./dist/persist/store.js";
+import { handleApi } from "./dist/api/routes.js";
+
+const HERE = fileURLToPath(new URL(".", import.meta.url));
+const ROOT = join(HERE, "docs");
 const PORT = Number(process.env.PORT ?? 3123);
+const DATA_FILE = resolve(process.env.DATA_FILE ?? join(HERE, "data", "state.json"));
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -25,15 +30,50 @@ const MIME = {
   ".webmanifest": "application/manifest+json",
 };
 
+// --- состояние -------------------------------------------------------------
+
+const store = new FileStore(DATA_FILE);
+const restored = store.load();
+const service = restored ?? new GameService();
+console.log(restored ? `Состояние загружено: ${DATA_FILE}` : "Состояние новое");
+
+let saveTimer = null;
+function persist() {
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    store.save(service);
+  }, 500);
+}
+
+process.on("SIGTERM", () => {
+  store.save(service);
+  process.exit(0);
+});
+process.on("SIGINT", () => {
+  store.save(service);
+  process.exit(0);
+});
+
+// --- сервер ----------------------------------------------------------------
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
-  const requested = url.pathname === "/" ? "/index.html" : url.pathname;
 
-  if (requested === "/health") {
+  if (url.pathname === "/health") {
     res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ok: true }));
     return;
   }
 
+  const handled = await handleApi(req, res, {
+    service,
+    botToken: process.env.BOT_TOKEN ?? "",
+    allowDev: process.env.ALLOW_DEV === "1",
+    persist,
+  });
+  if (handled) return;
+
+  const requested = url.pathname === "/" ? "/index.html" : url.pathname;
   const resolved = normalize(join(ROOT, decodeURIComponent(requested)));
   if (!resolved.startsWith(ROOT + sep) && resolved !== ROOT) {
     res.writeHead(403).end("Forbidden");
@@ -50,22 +90,15 @@ const server = createServer(async (req, res) => {
     const type = MIME[extname(resolved)] ?? "application/octet-stream";
     const compressible = /^(text\/|application\/(json|javascript))/.test(type);
     const acceptsGzip = String(req.headers["accept-encoding"] ?? "").includes("gzip");
+    const cache = resolved.endsWith("index.html") ? "no-cache" : "public, max-age=3600";
 
     if (compressible && acceptsGzip && body.length > 1024) {
-      const packed = gzipSync(body);
-      res.writeHead(200, {
-        "content-type": type,
-        "content-encoding": "gzip",
-        "cache-control": resolved.endsWith("index.html") ? "no-cache" : "public, max-age=3600",
-      });
-      res.end(packed);
+      res.writeHead(200, { "content-type": type, "content-encoding": "gzip", "cache-control": cache });
+      res.end(gzipSync(body));
       return;
     }
 
-    res.writeHead(200, {
-      "content-type": type,
-      "cache-control": resolved.endsWith("index.html") ? "no-cache" : "public, max-age=3600",
-    });
+    res.writeHead(200, { "content-type": type, "cache-control": cache });
     res.end(body);
   } catch {
     try {
@@ -81,13 +114,14 @@ server.listen(PORT, () => {
   console.log(`Мини-апп: http://localhost:${PORT}`);
 });
 
-// Бот поднимаем, только если есть токен — чтобы статика работала и без него.
+// --- бот -------------------------------------------------------------------
+
 if (process.env.BOT_TOKEN) {
   const { createBot } = await import("./dist/telegram/bot.js");
-  const { bot } = createBot(process.env.BOT_TOKEN, process.env.TELEGRAM_API_ROOT);
+  const { bot } = createBot(process.env.BOT_TOKEN, process.env.TELEGRAM_API_ROOT, service);
   bot.start({
     onStart: (me) => console.log(`Бот @${me.username} слушает апдейты`),
   });
 } else {
-  console.log("BOT_TOKEN не задан — работает только статика");
+  console.log("BOT_TOKEN не задан — работает только статика и API");
 }

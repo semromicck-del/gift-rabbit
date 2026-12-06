@@ -5,9 +5,9 @@
 import { Bot } from "grammy";
 import { GameService } from "./service.js";
 import * as views from "./views.js";
-export function createBot(token, apiRoot) {
+export function createBot(token, apiRoot, sharedService) {
     const bot = new Bot(token, apiRoot ? { client: { apiRoot } } : undefined);
-    const service = new GameService();
+    const service = sharedService ?? new GameService();
     const userOf = (ctx) => {
         if (!ctx.from)
             throw new Error("Нет отправителя");
