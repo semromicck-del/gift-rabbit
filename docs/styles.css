@@ -769,3 +769,34 @@ button:disabled {
     transform: translate(-50%, 0);
   }
 }
+
+/* ---------- Loading ---------- */
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 70dvh;
+}
+
+.loading__rabbit {
+  width: 140px;
+  mix-blend-mode: screen;
+  animation: float 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 12px 30px rgba(0, 152, 234, 0.45));
+}
+
+.loading__text {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+  max-width: 280px;
+  line-height: 1.5;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}

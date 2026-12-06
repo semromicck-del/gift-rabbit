@@ -113,4 +113,23 @@ export class Inventory {
         }
         return [...acc.values()];
     }
+    toSnapshot() {
+        return {
+            items: [...this.items.values()].map((item) => ({
+                ...item,
+                priceNano: item.priceNano.toString(),
+            })),
+        };
+    }
+    static fromSnapshot(snapshot) {
+        const inventory = new Inventory();
+        inventory.loadFrom(snapshot);
+        return inventory;
+    }
+    loadFrom(snapshot) {
+        this.items.clear();
+        for (const raw of snapshot.items ?? []) {
+            this.items.set(raw.id, { ...raw, priceNano: BigInt(raw.priceNano) });
+        }
+    }
 }

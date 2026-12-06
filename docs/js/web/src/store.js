@@ -1,59 +1,67 @@
 /**
- * Состояние мини-аппа поверх общего ядра.
- * Один инстанс GameService на всё приложение; экраны подписываются на изменения.
+ * Состояние мини-аппа. Игра считается на сервере:
+ * клиент только отправляет действия и рисует ответ.
  */
-import { GameService } from "../../bot/src/telegram/service.js";
 import { fromNano } from "../../bot/src/core/money.js";
-import { telegramUser } from "./telegram.js";
+import { telegram, telegramUser } from "./telegram.js";
+const API_BASE = globalThis.__API_BASE__ ?? "";
 export function fmt(value) {
     return fromNano(value);
 }
 export function percent(value) {
     return `${(value * 100).toFixed(1)}%`;
 }
+const empty = () => ({
+    ready: false,
+    busy: false,
+    error: null,
+    name: telegramUser().first_name || "Игрок",
+    balance: 0n,
+    locked: 0n,
+    items: [],
+    targets: [],
+    stake: null,
+    commitment: "",
+    nonce: 0,
+    history: [],
+    lastDice: null,
+    lastUpgrade: null,
+});
 class GameStore {
-    service = new GameService();
-    user;
     listeners = new Set();
     history = [];
-    lastDice = null;
-    lastUpgrade = null;
-    notice = null;
-    snapshot;
-    constructor() {
-        const tgUser = telegramUser();
-        this.user = this.service.ensureUser(tgUser.id, tgUser.first_name || tgUser.username || "Игрок");
-        this.snapshot = this.build();
-    }
-    build() {
-        const balances = this.service.balances(this.user);
-        const owned = this.service.ownedItems(this.user);
-        const stake = owned.length > 0 ? owned.reduce((a, b) => (a.priceNano < b.priceNano ? a : b)) : null;
-        const fairness = this.service.fairness(this.user);
-        return {
-            name: this.user.name,
-            balance: balances.available,
-            locked: balances.locked,
-            items: this.service.userItems(this.user).map((i) => ({
-                id: i.id,
-                model: i.model,
-                priceNano: i.priceNano,
-                state: i.state,
-            })),
-            targets: this.service.upgradeTargets(this.user),
-            stake: stake ? { id: stake.id, model: stake.model, priceNano: stake.priceNano, state: stake.state } : null,
-            commitment: fairness.commitment,
-            nonce: fairness.nonce,
-            history: this.history.slice(-14),
-            lastDice: this.lastDice,
-            lastUpgrade: this.lastUpgrade,
-            notice: this.notice,
-        };
+    snapshot = empty();
+    authHeaders() {
+        const initData = telegram().initData;
+        if (initData)
+            return { "x-init-data": initData };
+        const dev = new URLSearchParams(location.search).has("dev");
+        return dev ? { "x-dev-user": "1" } : {};
     }
     emit() {
-        this.snapshot = this.build();
         for (const listener of this.listeners)
             listener();
+    }
+    patch(patch) {
+        this.snapshot = { ...this.snapshot, ...patch };
+        this.emit();
+    }
+    applyState(state) {
+        this.snapshot = {
+            ...this.snapshot,
+            ready: true,
+            name: state.name,
+            balance: BigInt(state.balance),
+            locked: BigInt(state.locked),
+            items: state.items.map((i) => ({ ...i, priceNano: BigInt(i.priceNano) })),
+            targets: state.targets.map((t) => ({ ...t, priceNano: BigInt(t.priceNano) })),
+            stake: state.stake ? { ...state.stake, priceNano: BigInt(state.stake.priceNano), state: "vaulted" } : null,
+            commitment: state.commitment,
+            nonce: state.nonce,
+            history: this.history.slice(-14),
+            error: null,
+        };
+        this.emit();
     }
     subscribe = (listener) => {
         this.listeners.add(listener);
@@ -62,45 +70,75 @@ class GameStore {
         };
     };
     getSnapshot = () => this.snapshot;
-    rollDice(amountNano, chance) {
-        this.notice = null;
+    async request(path, body) {
+        const response = await fetch(`${API_BASE}${path}`, {
+            method: body === undefined ? "GET" : "POST",
+            headers: { "content-type": "application/json", ...this.authHeaders() },
+            body: body === undefined ? undefined : JSON.stringify(body),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(data.error ?? `Ошибка ${response.status}`);
+        }
+        return data;
+    }
+    async init() {
+        this.patch({ busy: true });
         try {
-            const playable = amountNano <= this.snapshot.balance ? amountNano : this.snapshot.balance;
-            if (playable <= 0n) {
-                this.notice = "Недостаточно средств";
-                return;
-            }
-            const result = this.service.playDice(this.user, playable, chance);
-            this.lastDice = result;
-            this.lastUpgrade = null;
-            this.history.push({ roll: result.roll, win: result.win });
+            const state = await this.request("/api/state");
+            this.applyState(state);
+        }
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
         }
         finally {
-            this.emit();
+            this.patch({ busy: false });
         }
     }
-    upgrade(model) {
-        this.notice = null;
-        const result = this.service.playUpgrade(this.user, model);
-        if (result.ok) {
-            this.lastUpgrade = {
-                win: result.outcome.win,
-                chance: result.outcome.chance,
-                model: result.outcome.target.model,
-                priceNano: result.outcome.target.priceNano,
+    async rollDice(amountNano, chance) {
+        if (this.snapshot.busy)
+            return;
+        this.patch({ busy: true, error: null });
+        try {
+            const data = await this.request("/api/dice", {
+                amount: amountNano.toString(),
+                chance,
+            });
+            const result = { ...data.result, payoutNano: BigInt(data.result.payoutNano), amountNano: BigInt(data.result.amountNano) };
+            this.history.push({ roll: result.roll, win: result.win });
+            this.snapshot = { ...this.snapshot, lastDice: result, lastUpgrade: null };
+            this.applyState(data.state);
+        }
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
+        }
+        finally {
+            this.patch({ busy: false });
+        }
+    }
+    async upgrade(model) {
+        if (this.snapshot.busy)
+            return;
+        this.patch({ busy: true, error: null });
+        try {
+            const data = await this.request("/api/upgrade", { model });
+            this.snapshot = {
+                ...this.snapshot,
+                lastUpgrade: { ...data.result, priceNano: BigInt(data.result.priceNano) },
+                lastDice: null,
             };
-            this.lastDice = null;
+            this.applyState(data.state);
         }
-        else {
-            this.notice = result.error;
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
         }
-        this.emit();
+        finally {
+            this.patch({ busy: false });
+        }
     }
     reset() {
         this.history = [];
-        this.lastDice = null;
-        this.lastUpgrade = null;
-        this.notice = null;
+        this.snapshot = { ...this.snapshot, lastDice: null, lastUpgrade: null, history: [] };
         this.emit();
     }
 }

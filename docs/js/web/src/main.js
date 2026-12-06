@@ -26,10 +26,10 @@ const actions = {
         render();
     },
     rollDice() {
-        store.rollDice(ui.diceAmount, ui.diceChance);
+        void store.rollDice(ui.diceAmount, ui.diceChance);
     },
     upgrade(model) {
-        store.upgrade(model);
+        void store.upgrade(model);
     },
     reset() {
         store.reset();
@@ -39,20 +39,25 @@ const root = qs("#root");
 root.className = "app";
 function render() {
     const snapshot = store.getSnapshot();
+    if (!snapshot.ready) {
+        mount(root, el("div", { class: "screen" }, el("div", { class: "loading" }, el("img", { class: "loading__rabbit", src: "./rabbit.png", alt: "" }), el("div", { class: "loading__text" }, snapshot.error ?? "Загружаем…"))));
+        return;
+    }
     const children = [renderScreen(snapshot, ui, actions)];
-    if (snapshot.notice) {
-        children.push(el("div", { class: "toast" }, snapshot.notice));
+    if (snapshot.error) {
+        children.push(el("div", { class: "toast" }, snapshot.error));
     }
     children.push(tabBar(ui.tab, actions));
     mount(root, ...children);
 }
 store.subscribe(render);
 render();
+void store.init();
 const tg = telegram();
 tg.ready();
 tg.expand();
 tg.setHeaderColor?.("#05060a");
 tg.setBackgroundColor?.("#05060a");
 if (!isRealTelegram()) {
-    console.info("[demo] Telegram WebApp не найден — работаем в браузере с тестовым пользователем");
+    console.info("[demo] Telegram WebApp не найден — работаем в браузере");
 }

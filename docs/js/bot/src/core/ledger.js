@@ -92,4 +92,29 @@ export class Ledger {
         if (sum !== 0n)
             throw new LedgerError(`Леджер не сходится: ${sum}`);
     }
+    /** Снимок для сохранения на диск. BigInt -> строка. */
+    toSnapshot() {
+        const balances = {};
+        for (const [account, value] of this.balances)
+            balances[account] = value.toString();
+        // храним только последние id — чтобы не раздувать файл и не терять идемпотентность
+        const txIds = [...this.txs.keys()].slice(-500);
+        return { balances, txIds };
+    }
+    static fromSnapshot(snapshot) {
+        const ledger = new Ledger();
+        ledger.loadFrom(snapshot);
+        return ledger;
+    }
+    /** Загрузить состояние в текущий экземпляр (нужно для восстановления сервиса). */
+    loadFrom(snapshot) {
+        this.balances.clear();
+        this.txs.clear();
+        for (const [account, value] of Object.entries(snapshot.balances ?? {})) {
+            this.balances.set(account, BigInt(value));
+        }
+        for (const id of snapshot.txIds ?? []) {
+            this.txs.set(id, { id, entries: [] });
+        }
+    }
 }

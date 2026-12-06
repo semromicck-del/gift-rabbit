@@ -74,11 +74,12 @@ export function diceScreen(snapshot, ui, actions) {
         },
     }, `${amount} GRAM`))), el("button", {
         class: "btn btn--primary",
+        disabled: snapshot.busy || undefined,
         onClick: () => {
             haptic("medium");
             actions.rollDice();
         },
-    }, `Бросить · ${fmt(ui.diceAmount)} GRAM`), snapshot.history.length > 0
+    }, snapshot.busy ? "Считаем…" : `Бросить · ${fmt(ui.diceAmount)} GRAM`), snapshot.history.length > 0
         ? el("div", { class: "history" }, ...snapshot.history.map((h) => el("span", { class: `history__dot${h.win ? " is-win" : " is-lose"}` }, (h.roll * 100).toFixed(1))))
         : el("div", { class: "history__empty" }, "История появится после первого броска"));
 }
@@ -98,6 +99,7 @@ export function upgradeScreen(snapshot, ui, actions) {
             const chance = stake ? targetChance(stake.priceNano, target.priceNano) : 0.01;
             return el("button", {
                 class: "target",
+                disabled: snapshot.busy || undefined,
                 onClick: () => {
                     haptic("medium");
                     actions.upgrade(target.model);
