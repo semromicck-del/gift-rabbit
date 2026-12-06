@@ -53,7 +53,12 @@ export function homeScreen(snapshot, actions) {
         subtitle: "предмет → предмет",
         iconName: "upgrade",
         onClick: () => actions.navigate("upgrade"),
-    }), tile({ title: "Боксы", subtitle: "подарки", iconName: "box", soon: true }), tile({ title: "Батлы", subtitle: "2–4 игрока", iconName: "swords", soon: true })), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Перед игрой публикуется хеш секретного сида. Любой исход можно пересчитать после раскрытия."), el("code", { class: "note__code" }, snapshot.commitment.slice(0, 32))));
+    }), tile({
+        title: "Боксы",
+        subtitle: "призы из вольта",
+        iconName: "box",
+        onClick: () => actions.navigate("boxes"),
+    }), tile({ title: "Батлы", subtitle: "2–4 игрока", iconName: "swords", soon: true })), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Перед игрой публикуется хеш секретного сида. Любой исход можно пересчитать после раскрытия."), el("code", { class: "note__code" }, snapshot.commitment.slice(0, 32))));
 }
 function cubeFace(cls, dots) {
     return el("div", { class: `cube__face ${cls}` }, ...dots.map(([row, col]) => el("span", { class: "cube__dot", style: { gridRow: String(row), gridColumn: String(col) } })));
@@ -75,8 +80,8 @@ export function diceScreen(snapshot, ui, actions) {
     const rollPercent = last ? last.roll * 100 : 0;
     const chances = [0.5, 0.25, 0.1];
     const amounts = [1n, 5n, 10n, 25n];
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Dice"), el("span", { class: "screen__hint" }, "RTP 98.5%")), snapshot.busy
-        ? el("section", { class: "stage stage--rolling" }, diceCube(), el("div", { class: "stage__threshold" }, "бросаем кубик…"))
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Dice"), el("span", { class: "screen__hint" }, "RTP 98.5%")), ui.rolling
+        ? el("section", { class: "stage stage--rolling" }, el("div", { class: "stage__glow" }), diceCube(), el("div", { class: "stage__threshold" }, "кубик решает…"))
         : el("section", { class: `stage${last ? (last.win ? " is-win" : " is-lose") : ""}` }, el("div", { class: "stage__value" }, last ? (last.roll * 100).toFixed(2) : "—"), el("div", { class: "stage__label" }, last ? (last.win ? "победа" : "мимо") : "ожидание броска"), el("div", { class: "meter" }, el("div", { class: "meter__fill", style: { width: `${Math.min(100, rollPercent)}%` } }), el("div", { class: "meter__mark", style: { left: `${ui.diceChance * 100}%` } })), el("div", { class: "stage__threshold" }, `нужно меньше ${(ui.diceChance * 100).toFixed(0)} · выплата ×${multiplier.toFixed(2)}`)), el("div", { class: "field-label" }, "Шанс"), el("div", { class: "segmented" }, ...chances.map((chance) => el("button", {
         class: `segmented__item${chance === ui.diceChance ? " is-active" : ""}`,
         onClick: () => {
