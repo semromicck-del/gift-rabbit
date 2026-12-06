@@ -121,6 +121,39 @@ export async function handleApi(req, res, ctx) {
             });
             return true;
         }
+        if (req.method === "GET" && url.pathname === "/api/boxes") {
+            json(res, 200, {
+                boxes: ctx.service.boxes().map((box) => ({
+                    id: box.id,
+                    name: box.name,
+                    hint: box.hint,
+                    priceNano: box.priceNano.toString(),
+                    evNano: Math.round(box.evNano).toString(),
+                    chances: box.chances.map((c) => ({
+                        model: c.model,
+                        chance: c.chance,
+                        priceNano: c.priceNano.toString(),
+                    })),
+                })),
+            });
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/boxes/open") {
+            const body = await readBody(req);
+            const boxId = String(body.boxId ?? "");
+            const result = ctx.service.openBox(user, boxId);
+            ctx.persist();
+            json(res, 200, {
+                result: {
+                    model: result.model,
+                    roll: result.roll,
+                    priceNano: result.priceNano.toString(),
+                    itemId: result.item.id,
+                },
+                state: statePayload(ctx.service, user),
+            });
+            return true;
+        }
         json(res, 404, { error: "Неизвестный метод" });
         return true;
     }

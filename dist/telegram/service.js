@@ -5,9 +5,10 @@
 import { ACCOUNT, Ledger } from "../core/ledger.js";
 import { Inventory } from "../core/inventory.js";
 import { toNano } from "../core/money.js";
-import { commit, newServerSeed } from "../core/rng.js";
+import { commit, newServerSeed, rollFloat } from "../core/rng.js";
 import { playDiceRound } from "../engine/diceEngine.js";
 import { runUpgrade } from "../engine/upgradeEngine.js";
+import { BOXES, boxPrice, buildPool, drawModel, poolChances, poolEv } from "../games/boxes.js";
 const DEMO_DEPOSIT = toNano("100");
 const STARTER_MODEL = "basic";
 const STARTER_PRICE = toNano("8");
@@ -137,6 +138,68 @@ export class GameService {
         return this.inventory
             .byState("vaulted")
             .filter((i) => i.owner.kind === "user" && i.owner.id === user.id);
+    }
+    /** Список боксов, собранных из реального стока дома. */
+    boxes() {
+        const house = this.inventory.houseModels();
+        return BOXES.flatMap((def) => {
+            const pool = buildPool(def, house);
+            if (pool.length === 0)
+                return [];
+            const price = boxPrice(def, house);
+            if (!price)
+                return [];
+            return [
+                {
+                    id: def.id,
+                    name: def.name,
+                    hint: def.hint,
+                    priceNano: price,
+                    evNano: poolEv(pool),
+                    chances: poolChances(pool),
+                },
+            ];
+        });
+    }
+    openBox(user, boxId) {
+        const def = BOXES.find((b) => b.id === boxId);
+        if (!def)
+            throw new Error("Такого бокса нет");
+        const house = this.inventory.houseModels();
+        const pool = buildPool(def, house);
+        if (pool.length === 0)
+            throw new Error("Бокс пуст");
+        const price = boxPrice(def, house);
+        if (!price)
+            throw new Error("Бокс недоступен");
+        if (this.balances(user).available < price)
+            throw new Error("Недостаточно средств");
+        const spinId = this.nextTxId("box");
+        this.ledger.post({
+            id: spinId,
+            entries: [
+                { account: ACCOUNT.userAvailable(user.id), delta: -price },
+                { account: ACCOUNT.houseBank, delta: price },
+            ],
+            meta: { type: "box", boxId, userId: user.id },
+        });
+        const roll = rollFloat(this.ctxFor(user, "box"));
+        const model = drawModel(pool, roll);
+        const item = this.inventory.reserve(model, spinId, { houseOnly: true });
+        if (!item) {
+            // сток кончился между расчётом цены и броском — возвращаем деньги
+            this.ledger.post({
+                id: `${spinId}:refund`,
+                entries: [
+                    { account: ACCOUNT.houseBank, delta: -price },
+                    { account: ACCOUNT.userAvailable(user.id), delta: price },
+                ],
+                meta: { type: "box_refund", boxId },
+            });
+            throw new Error("Предмет закончился, деньги возвращены");
+        }
+        this.inventory.award(item.id, user.id);
+        return { priceNano: price, model, roll, item };
     }
     /** Цели апгрейда — только реально доступные в вольте. */
     upgradeTargets(user) {

@@ -23,9 +23,11 @@ const empty = () => ({
     stake: null,
     commitment: "",
     nonce: 0,
+    boxes: [],
     history: [],
     lastDice: null,
     lastUpgrade: null,
+    lastBox: null,
 });
 class GameStore {
     listeners = new Set();
@@ -85,7 +87,18 @@ class GameStore {
     async init() {
         this.patch({ busy: true });
         try {
-            const state = await this.request("/api/state");
+            const [state, boxes] = await Promise.all([
+                this.request("/api/state"),
+                this.request("/api/boxes").catch(() => ({ boxes: [] })),
+            ]);
+            this.patch({
+                boxes: boxes.boxes.map((box) => ({
+                    ...box,
+                    priceNano: BigInt(box.priceNano),
+                    evNano: BigInt(box.evNano),
+                    chances: box.chances.map((c) => ({ ...c, priceNano: BigInt(c.priceNano) })),
+                })),
+            });
             this.applyState(state);
         }
         catch (error) {
@@ -126,6 +139,27 @@ class GameStore {
                 ...this.snapshot,
                 lastUpgrade: { ...data.result, priceNano: BigInt(data.result.priceNano) },
                 lastDice: null,
+            };
+            this.applyState(data.state);
+        }
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
+        }
+        finally {
+            this.patch({ busy: false });
+        }
+    }
+    async openBox(boxId) {
+        if (this.snapshot.busy)
+            return;
+        this.patch({ busy: true, error: null });
+        try {
+            const data = await this.request("/api/boxes/open", { boxId });
+            this.snapshot = {
+                ...this.snapshot,
+                lastBox: { ...data.result, priceNano: BigInt(data.result.priceNano) },
+                lastDice: null,
+                lastUpgrade: null,
             };
             this.applyState(data.state);
         }

@@ -52,11 +52,13 @@ export class Inventory {
      * excludeOwnerId не даёт зарезервировать предмет самого игрока
      * (нельзя ставить свой подарок, чтобы выиграть его же).
      */
-    reserve(model, spinId, excludeOwnerId) {
+    reserve(model, spinId, options = {}) {
         for (const item of this.items.values()) {
             if (item.state !== "vaulted" || item.model !== model)
                 continue;
-            if (excludeOwnerId && item.owner.id === excludeOwnerId)
+            if (options.excludeOwnerId && item.owner.id === options.excludeOwnerId)
+                continue;
+            if (options.houseOnly && item.owner.kind !== "house")
                 continue;
             item.state = "reserved";
             item.reservedBy = spinId;
@@ -106,6 +108,18 @@ export class Inventory {
             if (item.state !== "vaulted")
                 continue;
             if (excludeOwnerId && item.owner.id === excludeOwnerId)
+                continue;
+            const row = acc.get(item.model) ?? { model: item.model, priceNano: item.priceNano, count: 0 };
+            row.count++;
+            acc.set(item.model, row);
+        }
+        return [...acc.values()];
+    }
+    /** Модели, которые есть именно у дома — из них собираются боксы. */
+    houseModels() {
+        const acc = new Map();
+        for (const item of this.items.values()) {
+            if (item.state !== "vaulted" || item.owner.kind !== "house")
                 continue;
             const row = acc.get(item.model) ?? { model: item.model, priceNano: item.priceNano, count: 0 };
             row.count++;

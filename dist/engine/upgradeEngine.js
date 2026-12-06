@@ -18,7 +18,7 @@ export function runUpgrade(params) {
     }
     if (stake.state !== "vaulted")
         throw new Error(`Ставка недоступна (${stake.state})`);
-    const target = inventory.reserve(targetModel, spinId, userId);
+    const target = inventory.reserve(targetModel, spinId, { excludeOwnerId: userId });
     if (!target)
         throw new Error(`Нет в наличии: ${targetModel}`);
     inventory.transition(stakeItemId, "in_battle", { by: spinId });

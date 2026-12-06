@@ -28,6 +28,9 @@ const actions = {
     rollDice() {
         void store.rollDice(ui.diceAmount, ui.diceChance);
     },
+    openBox(boxId) {
+        void store.openBox(boxId);
+    },
     upgrade(model) {
         void store.upgrade(model);
     },
