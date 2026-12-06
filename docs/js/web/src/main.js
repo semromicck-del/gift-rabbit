@@ -3,8 +3,9 @@ import { game } from "./store.js";
 import { renderScreen, tabBar } from "./screens.js";
 import { isRealTelegram, telegram } from "./telegram.js";
 const GRAM = 1000000000n;
-/** Минимум, сколько крутится кубик — чтобы был момент напряжения. */
-const MIN_ROLL_MS = 3150;
+/** Сколько крутится кубик: анимация 4 секунды, ускоряем до ~3.2 */
+const MIN_ROLL_MS = 3250;
+const ANIMATION_SPEED = 1.25;
 const ui = {
     tab: "home",
     diceChance: 0.5,
@@ -55,9 +56,45 @@ const actions = {
 };
 const root = qs("#root");
 root.className = "app";
+let diceAnimation = null;
+let rollingMounted = false;
+let mountedTab = null;
+function stopDiceAnimation() {
+    if (diceAnimation) {
+        diceAnimation.destroy();
+        diceAnimation = null;
+    }
+}
+function playDiceAnimation() {
+    const container = document.getElementById("dice-anim");
+    if (!container)
+        return;
+    const player = window.lottie;
+    if (!player) {
+        container.textContent = "🎲";
+        container.classList.add("dice-emoji");
+        return;
+    }
+    container.innerHTML = "";
+    diceAnimation = player.loadAnimation({
+        container,
+        renderer: "svg",
+        loop: false,
+        autoplay: true,
+        path: "./bunny_dice.json",
+        rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
+    });
+    diceAnimation.setSpeed(ANIMATION_SPEED);
+}
 function render() {
     const snapshot = store.getSnapshot();
+    // Пока кубик крутится, не перерисовываем экран — иначе анимация начнётся заново.
+    if (ui.rolling && rollingMounted && ui.tab === mountedTab)
+        return;
     if (!snapshot.ready) {
+        stopDiceAnimation();
+        rollingMounted = false;
+        mountedTab = null;
         mount(root, el("div", { class: "screen" }, el("div", { class: "loading" }, el("img", { class: "loading__rabbit", src: "./rabbit.png", alt: "" }), el("div", { class: "loading__text" }, snapshot.error ?? "Загружаем…"))));
         return;
     }
@@ -66,7 +103,12 @@ function render() {
         children.push(el("div", { class: "toast" }, snapshot.error));
     }
     children.push(tabBar(ui.tab, actions));
+    stopDiceAnimation();
     mount(root, ...children);
+    rollingMounted = ui.rolling;
+    mountedTab = ui.tab;
+    if (ui.rolling)
+        playDiceAnimation();
 }
 store.subscribe(render);
 render();

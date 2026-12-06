@@ -67,9 +67,9 @@ function cubeFace(cls, dots, red = false) {
     })));
 }
 function diceCube() {
-    // Настоящий эмодзи: внешний вид рисует шрифт Telegram (Apple/Noto),
-    // поэтому кубик всегда как в эмодзи — без 3D-щелей и вылезающих рамок.
-    return el("div", { class: "cube-stage" }, el("span", { class: "dice-emoji" }, "🎲"));
+    // Сюда монтируется Lottie-анимация (bunny_dice.json).
+    // Если библиотека не загрузилась — main.ts подставит эмодзи.
+    return el("div", { class: "cube-stage" }, el("div", { class: "lottie-dice", id: "dice-anim" }));
 }
 export function diceScreen(snapshot, ui, actions) {
     const last = snapshot.lastDice;
