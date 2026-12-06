@@ -154,6 +154,7 @@ export class GameService {
                     id: def.id,
                     name: def.name,
                     hint: def.hint,
+                    image: def.image,
                     priceNano: price,
                     evNano: poolEv(pool),
                     chances: poolChances(pool),

@@ -127,6 +127,7 @@ export async function handleApi(req, res, ctx) {
                     id: box.id,
                     name: box.name,
                     hint: box.hint,
+                    image: box.image,
                     priceNano: box.priceNano.toString(),
                     evNano: Math.round(box.evNano).toString(),
                     chances: box.chances.map((c) => ({

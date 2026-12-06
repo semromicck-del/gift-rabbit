@@ -151,7 +151,7 @@ export function boxesScreen(snapshot, actions) {
         : null;
     const list = snapshot.boxes.length === 0
         ? el("div", { class: "empty" }, "Боксы временно пусты — в вольте нет подарков.")
-        : el("div", { class: "box-list" }, ...snapshot.boxes.map((box) => el("section", { class: "box" }, el("div", { class: "box__top" }, el("div", {}, el("div", { class: "box__name" }, box.name), el("div", { class: "box__hint" }, box.hint)), el("div", { class: "box__price" }, `${fmt(box.priceNano)} GRAM`)), el("div", { class: "box__chances" }, ...box.chances.map((chance) => el("span", { class: "box__chance" }, `${chance.model} · ${(chance.chance * 100).toFixed(0)}%`))), el("button", {
+        : el("div", { class: "box-list" }, ...snapshot.boxes.map((box) => el("section", { class: "box" }, el("div", { class: "box__top" }, el("div", { class: "box__head" }, box.image ? el("img", { class: "box__img", src: `./${box.image}`, alt: "" }) : null, el("div", {}, el("div", { class: "box__name" }, box.name), el("div", { class: "box__hint" }, box.hint))), el("div", { class: "box__price" }, `${fmt(box.priceNano)} GRAM`)), el("div", { class: "box__chances" }, ...box.chances.map((chance) => el("span", { class: "box__chance" }, `${chance.model} · ${(chance.chance * 100).toFixed(0)}%`))), el("button", {
             class: "btn btn--primary",
             disabled: snapshot.busy || undefined,
             onClick: () => {

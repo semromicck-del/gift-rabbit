@@ -4,6 +4,14 @@
  */
 export const BOXES = [
     {
+        id: "burrow",
+        name: "Кроличья нора",
+        hint: "сокровища в норе",
+        image: "boxes/burrow.webp",
+        weights: { cat: 55, bear: 30, rare: 15 },
+        markup: 0.88,
+    },
+    {
         id: "starter",
         name: "Новичок",
         hint: "первые подарки",
