@@ -1273,3 +1273,39 @@ button:disabled {
     bottom: -10px;
   }
 }
+
+/* ========== v13: Dice — ????????? ???? ? ??????? ??? ???? ????? ========== */
+
+.segmented__item.is-active {
+  background: linear-gradient(135deg, #00a6ff 0%, #0072b8 100%);
+  color: #ffffff;
+  box-shadow:
+    0 10px 26px -10px rgba(0, 152, 234, 1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(120, 210, 255, 0.55);
+  transform: translateY(-1px);
+}
+
+.segmented__item.is-active small {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.segmented__item {
+  border: 1px solid transparent;
+  transition: background 0.22s ease, color 0.22s ease, transform 0.15s ease, box-shadow 0.22s ease;
+}
+
+/* ??????? ?? ????? ???????? */
+.stage__threshold--running {
+  color: #9fd9ff;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  animation: running-pulse 1.3s ease-in-out infinite;
+  text-shadow: 0 0 18px rgba(69, 193, 255, 0.55);
+}
+
+@keyframes running-pulse {
+  0%, 100% { opacity: 0.65; transform: scale(0.985); }
+  50%      { opacity: 1;    transform: scale(1.02); }
+}

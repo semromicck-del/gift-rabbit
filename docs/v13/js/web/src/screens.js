@@ -78,7 +78,7 @@ export function diceScreen(snapshot, ui, actions) {
     const chances = [0.5, 0.25, 0.1];
     const amounts = [1n, 5n, 10n, 25n];
     return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Dice"), el("span", { class: "screen__hint" }, "RTP 98.5%")), ui.rolling
-        ? el("section", { class: "stage stage--rolling" }, el("div", { class: "stage__glow" }), diceCube(), el("div", { class: "stage__threshold" }, "кубик решает…"))
+        ? el("section", { class: "stage stage--rolling" }, el("div", { class: "stage__glow" }), diceCube(), el("div", { class: "stage__threshold stage__threshold--running" }, "Заяц несёт выигрыш"))
         : el("section", { class: `stage${last ? (last.win ? " is-win" : " is-lose") : ""}` }, el("div", { class: "stage__value" }, last ? (last.roll * 100).toFixed(2) : "—"), el("div", { class: "stage__label" }, last ? (last.win ? "победа" : "мимо") : "ожидание броска"), el("div", { class: "meter" }, el("div", { class: "meter__fill", style: { width: `${Math.min(100, rollPercent)}%` } }), el("div", { class: "meter__mark", style: { left: `${ui.diceChance * 100}%` } })), el("div", { class: "stage__threshold" }, `нужно меньше ${(ui.diceChance * 100).toFixed(0)} · выплата ×${multiplier.toFixed(2)}`)), el("div", { class: "field-label" }, "Шанс"), el("div", { class: "segmented" }, ...chances.map((chance) => el("button", {
         class: `segmented__item${chance === ui.diceChance ? " is-active" : ""}`,
         onClick: () => {
