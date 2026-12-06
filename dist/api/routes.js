@@ -53,6 +53,15 @@ export async function handleApi(req, res, ctx) {
     const url = new URL(req.url ?? "/", "http://localhost");
     if (!url.pathname.startsWith("/api/"))
         return false;
+    // Статика может жить на другом домене (GitHub Pages) — разрешаем кросс-доменные вызовы.
+    res.setHeader("access-control-allow-origin", "*");
+    res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
+    res.setHeader("access-control-allow-headers", "content-type, x-init-data, x-dev-user");
+    res.setHeader("access-control-max-age", "86400");
+    if (req.method === "OPTIONS") {
+        res.writeHead(204).end();
+        return true;
+    }
     const initData = String(req.headers["x-init-data"] ?? url.searchParams.get("initData") ?? "");
     let telegramUser = validateInitData(initData, ctx.botToken);
     if (!telegramUser && ctx.allowDev) {
