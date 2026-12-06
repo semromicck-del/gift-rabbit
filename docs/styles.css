@@ -1235,3 +1235,41 @@ button:disabled {
     font-size: 22px;
   }
 }
+
+/* ========== v12: ?????? ??? ????????, ?????? ????? ========== */
+
+.hero__art {
+  position: absolute;
+  right: -10px;
+  bottom: -14px;
+  width: 186px;
+  height: auto;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  overflow: visible;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero__art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.5));
+}
+
+.hero {
+  min-height: 196px;
+  padding-bottom: 16px;
+}
+
+@media (max-width: 360px) {
+  .hero__art {
+    width: 156px;
+    right: -8px;
+    bottom: -10px;
+  }
+}
