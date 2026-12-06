@@ -86,7 +86,7 @@ export function diceScreen(snapshot, ui, actions) {
             actions.setChance(chance);
         },
     }, `${(chance * 100).toFixed(0)}%`, el("small", {}, `×${(1 / chance * 0.985).toFixed(2)}`)))), el("div", { class: "field-label" }, "Ставка"), el("div", { class: "chips" }, ...amounts.map((amount) => el("button", {
-        class: `chip${amount === ui.diceAmount ? " is-active" : ""}`,
+        class: `chip${amount * GRAM === ui.diceAmount ? " is-active" : ""}`,
         onClick: () => {
             haptic("light");
             actions.setAmount(amount * GRAM);
