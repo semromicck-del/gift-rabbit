@@ -1127,3 +1127,42 @@ button:disabled {
   background: radial-gradient(ellipse, rgba(0, 152, 234, 0.32), transparent 72%);
   animation: shadow-pulse 3s ease-in-out infinite;
 }
+
+/* ========== v8: ????? — ????????? ?????? ========== */
+
+.dice-emoji {
+  display: block;
+  font-size: 132px;
+  line-height: 1.1;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: dice-tumble 3s cubic-bezier(0.33, 0, 0.18, 1) both;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.5));
+  transform-origin: 50% 60%;
+}
+
+@keyframes dice-tumble {
+  0%   { transform: rotate(0deg)    scale(1)    skewY(0deg); }
+  12%  { transform: rotate(70deg)   scale(1.12) skewY(-6deg); }
+  30%  { transform: rotate(170deg)  scale(0.95) skewY(4deg); }
+  48%  { transform: rotate(255deg)  scale(1.1)  skewY(-3deg); }
+  68%  { transform: rotate(390deg)  scale(0.98) skewY(2deg); }
+  84%  { transform: rotate(480deg)  scale(1.04) skewY(-1deg); }
+  94%  { transform: rotate(535deg)  scale(0.995) skewY(0deg); }
+  100% { transform: rotate(540deg)  scale(1)    skewY(0deg); }
+}
+
+.cube-stage {
+  filter: none;
+}
+
+.cube-stage::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  width: 86px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 152, 234, 0.3), transparent 72%);
+  animation: shadow-pulse 3s ease-in-out infinite;
+}

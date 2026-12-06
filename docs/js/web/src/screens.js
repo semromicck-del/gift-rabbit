@@ -67,16 +67,9 @@ function cubeFace(cls, dots, red = false) {
     })));
 }
 function diceCube() {
-    // как у эмодзи 🎲: сверху одна красная точка, на видимых гранях 4 и 5
-    const faces = [
-        ["f-front", [[1, 1], [1, 3], [2, 2], [3, 1], [3, 3]]],
-        ["f-right", [[1, 1], [1, 3], [3, 1], [3, 3]]],
-        ["f-top", [[2, 2]], true],
-        ["f-back", [[1, 1], [1, 3], [2, 1], [2, 3], [3, 1], [3, 3]]],
-        ["f-left", [[1, 1], [2, 2], [3, 3]]],
-        ["f-bottom", [[1, 1], [3, 3]]],
-    ];
-    return el("div", { class: "cube-stage" }, el("div", { class: "cube is-rolling" }, ...faces.map(([cls, dots, red]) => cubeFace(cls, dots, red))));
+    // Настоящий эмодзи: внешний вид рисует шрифт Telegram (Apple/Noto),
+    // поэтому кубик всегда как в эмодзи — без 3D-щелей и вылезающих рамок.
+    return el("div", { class: "cube-stage" }, el("span", { class: "dice-emoji" }, "🎲"));
 }
 export function diceScreen(snapshot, ui, actions) {
     const last = snapshot.lastDice;
