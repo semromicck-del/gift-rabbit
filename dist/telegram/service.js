@@ -134,6 +134,21 @@ export class GameService {
             amountNano,
         };
     }
+    /** Пополнение вручную: только для админа, деньги приходят «снаружи». */
+    adminCredit(telegramId, name, amountNano) {
+        if (amountNano <= 0n)
+            throw new Error("Сумма должна быть больше нуля");
+        const user = this.ensureUser(telegramId, name || "Игрок");
+        this.ledger.post({
+            id: this.nextTxId("admin-credit"),
+            entries: [
+                { account: ACCOUNT.externalDeposit, delta: -amountNano },
+                { account: ACCOUNT.userAvailable(user.id), delta: amountNano },
+            ],
+            meta: { type: "admin_credit", userId: user.id },
+        });
+        return user;
+    }
     ownedItems(user) {
         return this.inventory
             .byState("vaulted")

@@ -3,6 +3,7 @@
  * Запуск: BOT_TOKEN=... node src/telegram/bot.ts
  */
 import { Bot } from "grammy";
+import { format, toNano } from "../core/money.js";
 import { GameService } from "./service.js";
 import * as views from "./views.js";
 export function createBot(token, apiRoot, sharedService) {
@@ -27,6 +28,25 @@ export function createBot(token, apiRoot, sharedService) {
         const user = userOf(ctx);
         const view = mainView(user);
         await ctx.reply(view.text, { parse_mode: "HTML", reply_markup: view.keyboard });
+    });
+    bot.command("id", async (ctx) => {
+        await ctx.reply(`Ваш Telegram ID: <code>${ctx.from?.id}</code>`, { parse_mode: "HTML" });
+    });
+    bot.command("topup", async (ctx) => {
+        const adminId = Number(process.env.ADMIN_ID ?? 0);
+        if (!adminId || ctx.from?.id !== adminId) {
+            await ctx.reply("Команда доступна только администратору.");
+            return;
+        }
+        const raw = (ctx.match ?? "").trim();
+        const amount = raw ? toNano(raw) : toNano("100");
+        try {
+            const user = service.adminCredit(ctx.from.id, ctx.from.first_name || "Админ", amount);
+            await ctx.reply(`Начислено ${format(amount)}. Баланс: ${format(service.balances(user).available)}`);
+        }
+        catch (error) {
+            await ctx.reply(`Не вышло: ${error instanceof Error ? error.message : String(error)}`);
+        }
     });
     bot.callbackQuery(views.MENU.back, async (ctx) => {
         await ctx.answerCallbackQuery();
