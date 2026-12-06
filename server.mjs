@@ -122,9 +122,27 @@ server.listen(PORT, () => {
 if (process.env.BOT_TOKEN) {
   const { createBot } = await import("./dist/telegram/bot.js");
   const { bot } = createBot(process.env.BOT_TOKEN, process.env.TELEGRAM_API_ROOT, service);
-  bot.start({
-    onStart: (me) => console.log(`Бот @${me.username} слушает апдейты`),
-  });
+
+  // 409 Conflict случается, когда параллельно работает второй поллер
+  // (передеплой, старая копия, чужой диагностический запрос). Это не повод
+  // падать — ждём и пробуем снова.
+  const startWithRetry = async () => {
+    for (;;) {
+      try {
+        await bot.start({
+          onStart: (me) => console.log(`Бот @${me.username} слушает апдейты`),
+        });
+        return;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.error("Бот упал:", message.slice(0, 120));
+        console.error("Перезапуск через 5 секунд…");
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+      }
+    }
+  };
+
+  void startWithRetry();
 } else {
   console.log("BOT_TOKEN не задан — работает только статика и API");
 }
