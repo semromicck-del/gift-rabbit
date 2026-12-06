@@ -16,7 +16,8 @@ import { handleApi } from "./dist/api/routes.js";
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const ROOT = join(HERE, "docs");
 const PORT = Number(process.env.PORT ?? 3123);
-const DATA_FILE = resolve(process.env.DATA_FILE ?? join(HERE, "data", "state.json"));
+const DATA_DIR = process.env.DATA_DIR ?? join(HERE, "data");
+const DATA_FILE = resolve(process.env.DATA_FILE ?? join(DATA_DIR, "state.json"));
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
