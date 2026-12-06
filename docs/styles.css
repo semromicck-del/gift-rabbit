@@ -1166,3 +1166,20 @@ button:disabled {
   background: radial-gradient(ellipse, rgba(0, 152, 234, 0.3), transparent 72%);
   animation: shadow-pulse 3s ease-in-out infinite;
 }
+
+/* ========== v10: ???????? ???????????? ??????? (16:9) ========== */
+
+.lottie-dice {
+  width: 100%;
+  max-width: 330px;
+  height: 186px;
+  display: block;
+}
+
+.cube-stage {
+  height: 196px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

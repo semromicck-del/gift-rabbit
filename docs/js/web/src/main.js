@@ -3,9 +3,9 @@ import { game } from "./store.js";
 import { renderScreen, tabBar } from "./screens.js";
 import { isRealTelegram, telegram } from "./telegram.js";
 const GRAM = 1000000000n;
-/** Сколько крутится кубик: анимация 4 секунды, ускоряем до ~3.2 */
-const MIN_ROLL_MS = 3250;
-const ANIMATION_SPEED = 1.25;
+/** Анимация кролика 2.5 секунды; чуть замедляем и держим паузу до результата. */
+const MIN_ROLL_MS = 2750;
+const ANIMATION_SPEED = 0.95;
 const ui = {
     tab: "home",
     diceChance: 0.5,
@@ -81,7 +81,7 @@ function playDiceAnimation() {
         renderer: "svg",
         loop: false,
         autoplay: true,
-        path: "./bunny_dice.json",
+        path: "./running_rabbit.json",
         rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
     });
     diceAnimation.setSpeed(ANIMATION_SPEED);
