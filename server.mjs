@@ -91,7 +91,9 @@ const server = createServer(async (req, res) => {
     const type = MIME[extname(resolved)] ?? "application/octet-stream";
     const compressible = /^(text\/|application\/(json|javascript))/.test(type);
     const acceptsGzip = String(req.headers["accept-encoding"] ?? "").includes("gzip");
-    const cache = resolved.endsWith("index.html") ? "no-cache" : "public, max-age=3600";
+
+    // Скрипты и стили не кэшируем: иначе после деплоя Telegram показывает старую версию.
+    const cache = /\.(js|css|html)$/.test(resolved) ? "no-cache" : "public, max-age=86400";
 
     if (compressible && acceptsGzip && body.length > 1024) {
       res.writeHead(200, { "content-type": type, "content-encoding": "gzip", "cache-control": cache });
