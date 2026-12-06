@@ -1328,3 +1328,16 @@ button:disabled {
   transform: translateY(-1px);
   font-weight: 700;
 }
+
+/* ========== v15: ? ????????? ?????? ?????????????? ?????? ????? ========== */
+
+.chip.is-active {
+  background: rgba(0, 152, 234, 0.08);
+  border: 1.5px solid #45c1ff;
+  color: #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(69, 193, 255, 0.35),
+    0 0 16px rgba(0, 152, 234, 0.55);
+  transform: none;
+  font-weight: 700;
+}
