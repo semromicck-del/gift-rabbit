@@ -43,7 +43,18 @@ function tile(opts) {
     }, el("div", { class: "tile__icon" }, icon(opts.iconName)), el("div", { class: "tile__title" }, opts.title), el("div", { class: "tile__sub" }, opts.soon ? "скоро" : opts.subtitle));
 }
 export function homeScreen(snapshot, actions) {
-    return el("div", { class: "screen" }, el("section", { class: "hero" }, el("div", { class: "hero__art" }, el("img", { src: "./rabbit-hero.webp", alt: "" })), el("div", { class: "hero__body" }, el("h1", { class: "hero__title" }, "Крути. Забирай.", el("br"), "Коллекционируй."), el("p", { class: "hero__sub" }, "Подарки, апгрейды и батлы — внутри Telegram"))), balanceCard(snapshot), el("div", { class: "tiles" }, tile({
+    return el("div", { class: "screen" }, el("section", { class: "hero" }, el("div", {
+        class: "hero__art",
+        onClick: (event) => {
+            haptic("medium");
+            const node = event.currentTarget;
+            node.classList.remove("is-tapped");
+            // перезапуск анимации на повторный тап
+            void node.offsetWidth;
+            node.classList.add("is-tapped");
+            setTimeout(() => node.classList.remove("is-tapped"), 800);
+        },
+    }, el("img", { src: "./rabbit-hero.webp", alt: "" })), el("div", { class: "hero__body" }, el("h1", { class: "hero__title" }, "Крути. Забирай.", el("br"), "Коллекционируй."), el("p", { class: "hero__sub" }, "Подарки, апгрейды и батлы — внутри Telegram"))), balanceCard(snapshot), el("div", { class: "tiles" }, tile({
         title: "Dice",
         subtitle: "честный бросок",
         iconName: "dice",

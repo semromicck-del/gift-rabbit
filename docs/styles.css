@@ -1641,3 +1641,42 @@ button:disabled {
     max-height: 128px;
   }
 }
+
+/* ========== v23: ???? ????????? ?? ??? ========== */
+
+.hero__art {
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s ease;
+}
+
+.hero__art:active {
+  transform: scale(0.955);
+}
+
+.hero__art img {
+  transition: filter 0.28s ease;
+}
+
+/* ????????? ???????: ??? ???? ?????? ???? ?????? ???????? ?? ??????? */
+.hero__art.is-tapped img {
+  animation: rabbit-glow 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes rabbit-glow {
+  0% {
+    filter: drop-shadow(0 0 0 rgba(69, 193, 255, 0));
+  }
+  25% {
+    filter: drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 16px #45c1ff)
+      drop-shadow(0 0 34px rgba(0, 152, 234, 0.9));
+  }
+  60% {
+    filter: drop-shadow(0 0 2px #9fe0ff) drop-shadow(0 0 12px rgba(69, 193, 255, 0.8))
+      drop-shadow(0 0 26px rgba(0, 152, 234, 0.6));
+  }
+  100% {
+    filter: drop-shadow(0 0 0 rgba(69, 193, 255, 0));
+  }
+}
