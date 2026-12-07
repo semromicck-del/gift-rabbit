@@ -149,12 +149,25 @@ function renderLoading(snapshot) {
     const existing = document.getElementById("loading-text");
     if (existing) {
         existing.textContent = text;
+        const retry = document.getElementById("loading-retry");
+        if (retry)
+            retry.style.display = snapshot.error ? "" : "none";
         return;
     }
     stopDiceAnimation();
     rollingMounted = false;
     mountedTab = null;
-    mount(root, el("div", { class: "screen" }, el("div", { class: "loading" }, el("div", { class: "loading__stage" }, el("img", { class: "loading__fallback", id: "loading-fallback", src: "./rabbit.png", alt: "" }), el("div", { class: "loading__anim", id: "loading-anim" })), el("div", { class: "loading__text", id: "loading-text" }, text))));
+    const retry = el("button", {
+        class: "btn btn--ghost",
+        id: "loading-retry",
+        onClick: () => {
+            loadingUntil = 0;
+            void store.init();
+        },
+    }, "Повторить");
+    if (!snapshot.error)
+        retry.style.display = "none";
+    mount(root, el("div", { class: "screen" }, el("div", { class: "loading" }, el("div", { class: "loading__stage" }, el("img", { class: "loading__fallback", id: "loading-fallback", src: "./rabbit.png", alt: "" }), el("div", { class: "loading__anim", id: "loading-anim" })), el("div", { class: "loading__text", id: "loading-text" }, text), retry)));
     playLoadingAnimation();
 }
 function render() {
