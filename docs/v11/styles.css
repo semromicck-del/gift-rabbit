@@ -1610,3 +1610,34 @@ button:disabled {
   width: 100% !important;
   height: 100% !important;
 }
+
+/* ========== v22: ???? ?????? ? ????? ????? ========== */
+
+.hero__art {
+  right: 10px;
+  bottom: 10px;
+  width: 148px;
+  max-height: 150px;
+}
+
+.hero__art img {
+  max-height: 150px;
+  object-fit: contain;
+}
+
+.hero {
+  min-height: 186px;
+  padding: 18px 16px 16px;
+}
+
+@media (max-width: 380px) {
+  .hero__art {
+    width: 124px;
+    max-height: 128px;
+    right: 8px;
+    bottom: 8px;
+  }
+  .hero__art img {
+    max-height: 128px;
+  }
+}
