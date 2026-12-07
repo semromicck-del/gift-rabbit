@@ -80,9 +80,12 @@ const actions = {
 const root = qs("#root");
 root.className = "app";
 let diceAnimation = null;
+let loadingAnimation = null;
 let rollingMounted = false;
 let mountedTab = null;
 let opening = false;
+let loadingUntil = 0;
+const MIN_LOADING_MS = 1600;
 function stopDiceAnimation() {
     if (diceAnimation) {
         diceAnimation.destroy();
@@ -110,28 +113,54 @@ function playDiceAnimation() {
     });
     diceAnimation.setSpeed(ANIMATION_SPEED);
 }
+function stopLoadingAnimation() {
+    if (loadingAnimation) {
+        loadingAnimation.destroy();
+        loadingAnimation = null;
+    }
+}
+function playLoadingAnimation() {
+    if (loadingAnimation)
+        return;
+    const container = document.getElementById("loading-anim");
+    if (!container)
+        return;
+    const player = window.lottie;
+    if (!player) {
+        container.textContent = "🐰";
+        return;
+    }
+    loadingAnimation = player.loadAnimation({
+        container,
+        renderer: "svg",
+        loop: true,
+        autoplay: true,
+        path: "./rabbit-juggling.json",
+        rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
+    });
+}
+function renderLoading(snapshot) {
+    stopDiceAnimation();
+    rollingMounted = false;
+    mountedTab = null;
+    mount(root, el("div", { class: "screen" }, el("div", { class: "loading" }, el("div", { class: "loading__anim", id: "loading-anim" }), el("div", { class: "loading__text" }, snapshot.error ?? "Загружаем…"))));
+    playLoadingAnimation();
+}
 function render() {
     const snapshot = store.getSnapshot();
     // Пока кубик крутится, не перерисовываем экран — иначе анимация начнётся заново.
     if (ui.rolling && rollingMounted && ui.tab === mountedTab)
         return;
     if (!snapshot.ready) {
-        stopDiceAnimation();
-        rollingMounted = false;
-        mountedTab = null;
-        const media = el("video", {
-            class: "loading__media",
-            src: "./rabbit-juggling.webm",
-            autoplay: "",
-            loop: "",
-            muted: "",
-            playsinline: "",
-            preload: "auto",
-        });
-        media.muted = true;
-        media.loop = true;
-        void media.play().catch(() => undefined);
-        mount(root, el("div", { class: "screen" }, el("div", { class: "loading" }, media, el("div", { class: "loading__text" }, snapshot.error ?? "Загружаем…"))));
+        if (!loadingUntil)
+            loadingUntil = performance.now() + MIN_LOADING_MS;
+        renderLoading(snapshot);
+        return;
+    }
+    // Даём анимации покрутиться хотя бы полтора экрана, а не мигнуть.
+    if (performance.now() < loadingUntil) {
+        renderLoading(snapshot);
+        setTimeout(render, Math.max(30, loadingUntil - performance.now() + 20));
         return;
     }
     const children = [renderScreen(snapshot, ui, actions)];
@@ -140,6 +169,7 @@ function render() {
     }
     children.push(tabBar(ui.tab, actions));
     stopDiceAnimation();
+    stopLoadingAnimation();
     mount(root, ...children);
     rollingMounted = ui.rolling;
     mountedTab = ui.tab;
