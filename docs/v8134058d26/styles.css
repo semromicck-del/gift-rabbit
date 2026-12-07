@@ -1680,3 +1680,40 @@ button:disabled {
     filter: drop-shadow(0 0 0 rgba(69, 193, 255, 0));
   }
 }
+
+/* ========== v24: ???? ???????, ?? ??-???????? ? ????? ========== */
+
+.hero {
+  min-height: 206px;
+  padding: 18px 16px 18px;
+}
+
+.hero__body {
+  max-width: 50%;
+}
+
+.hero__art {
+  width: 176px;
+  max-height: 182px;
+  right: 6px;
+  bottom: 4px;
+}
+
+.hero__art img {
+  max-height: 182px;
+}
+
+@media (max-width: 380px) {
+  .hero__art {
+    width: 146px;
+    max-height: 152px;
+    right: 4px;
+    bottom: 4px;
+  }
+  .hero__art img {
+    max-height: 152px;
+  }
+  .hero__title {
+    font-size: 22px;
+  }
+}
