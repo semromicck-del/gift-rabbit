@@ -20,16 +20,24 @@
       }
       #boot {
         display: flex;
+        flex-direction: column;
+        gap: 10px;
         align-items: center;
         justify-content: center;
         min-height: 100dvh;
         font-size: 14px;
         color: #7c8698;
+        text-align: center;
+        padding: 0 24px;
+      }
+      #boot small {
+        color: #4d5668;
+        font-size: 12px;
       }
     </style>
   </head>
   <body>
-    <div id="root"><div id="boot">Загружаем…</div></div>
+    <div id="root"><div id="boot">Запуск…</div></div>
 
     <script>
       // Статика может жить на GitHub Pages, а API — на BotHost.
@@ -43,17 +51,46 @@
     <script src="./vendor/lottie.min.js"></script>
 
     <!--
-      Оболочка не меняется между релизами. Она спрашивает актуальный номер
-      сборки и подгружает файлы по нему — поэтому кэш страницы не мешает.
+      Оболочка спрашивает актуальный номер сборки. Если это не удалось —
+      грузим запасную сборку, вшитую при сборке проекта, чтобы приложение
+      всё равно открылось.
     -->
     <script>
       (async function boot() {
-        try {
-          const res = await fetch("./build.json?ts=" + Date.now(), { cache: "no-store" });
-          if (!res.ok) throw new Error("build.json: " + res.status);
-          const { build } = await res.json();
+        var FALLBACK_BUILD = "3cceba86b0";
+        var root = document.getElementById("root");
 
-          const link = document.createElement("link");
+        function fail(reason) {
+          if (!root) return;
+          root.innerHTML =
+            '<div id="boot">Не удалось запустить приложение<small>' +
+            reason +
+            '</small><small>Сборка ' +
+            FALLBACK_BUILD +
+            "</small></div>";
+        }
+
+        var build = FALLBACK_BUILD;
+        try {
+          var controller = new AbortController();
+          var timer = setTimeout(function () {
+            controller.abort();
+          }, 6000);
+          var res = await fetch("./build.json?ts=" + Date.now(), {
+            cache: "no-store",
+            signal: controller.signal,
+          });
+          clearTimeout(timer);
+          if (res.ok) {
+            var data = await res.json();
+            if (data && data.build) build = data.build;
+          }
+        } catch (error) {
+          console.warn("build.json недоступен, берём запасную сборку", error);
+        }
+
+        try {
+          var link = document.createElement("link");
           link.rel = "stylesheet";
           link.href = "./v" + build + "/styles.css?b=" + build;
           document.head.appendChild(link);
@@ -61,8 +98,7 @@
           await import("./v" + build + "/js/web/src/main.js?b=" + build);
         } catch (error) {
           console.error(error);
-          const root = document.getElementById("root");
-          if (root) root.innerHTML = '<div id="boot">Не удалось загрузить приложение</div>';
+          fail(String(error && error.message ? error.message : error).slice(0, 120));
         }
       })();
     </script>
