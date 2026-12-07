@@ -9,6 +9,9 @@
     <meta name="theme-color" content="#05060a" />
     <title>Gift Rabbit</title>
     <link rel="icon" type="image/png" href="./rabbit.png" />
+    <!-- Анимация загрузки нужна сразу — начинаем качать её параллельно с кодом -->
+    <link rel="preload" href="./rabbit-juggling.json" as="fetch" type="application/json" />
+    <link rel="preload" href="./vendor/lottie.min.js" as="script" />
     <style>
       html,
       body {
@@ -57,7 +60,7 @@
     -->
     <script>
       (async function boot() {
-        var FALLBACK_BUILD = "3cceba86b0";
+        var FALLBACK_BUILD = "7484029674";
         var root = document.getElementById("root");
 
         function fail(reason) {
