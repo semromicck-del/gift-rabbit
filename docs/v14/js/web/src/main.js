@@ -119,7 +119,19 @@ function render() {
         stopDiceAnimation();
         rollingMounted = false;
         mountedTab = null;
-        mount(root, el("div", { class: "screen" }, el("div", { class: "loading" }, el("img", { class: "loading__rabbit", src: "./rabbit.png", alt: "" }), el("div", { class: "loading__text" }, snapshot.error ?? "Загружаем…"))));
+        const media = el("video", {
+            class: "loading__media",
+            src: "./rabbit-juggling.webm",
+            autoplay: "",
+            loop: "",
+            muted: "",
+            playsinline: "",
+            preload: "auto",
+        });
+        media.muted = true;
+        media.loop = true;
+        void media.play().catch(() => undefined);
+        mount(root, el("div", { class: "screen" }, el("div", { class: "loading" }, media, el("div", { class: "loading__text" }, snapshot.error ?? "Загружаем…"))));
         return;
     }
     const children = [renderScreen(snapshot, ui, actions)];
