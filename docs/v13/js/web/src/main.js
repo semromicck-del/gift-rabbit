@@ -85,7 +85,7 @@ let rollingMounted = false;
 let mountedTab = null;
 let opening = false;
 let loadingUntil = 0;
-const MIN_LOADING_MS = 1600;
+const MIN_LOADING_MS = 2000;
 function stopDiceAnimation() {
     if (diceAnimation) {
         diceAnimation.destroy();
@@ -138,12 +138,16 @@ function playLoadingAnimation() {
         path: "./rabbit-juggling.json",
         rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
     });
+    // Как только первый кадр готов — убираем статичную подложку
+    loadingAnimation.addEventListener?.("DOMLoaded", () => {
+        document.getElementById("loading-fallback")?.classList.add("is-hidden");
+    });
 }
 function renderLoading(snapshot) {
     stopDiceAnimation();
     rollingMounted = false;
     mountedTab = null;
-    mount(root, el("div", { class: "screen" }, el("div", { class: "loading" }, el("div", { class: "loading__anim", id: "loading-anim" }), el("div", { class: "loading__text" }, snapshot.error ?? "Загружаем…"))));
+    mount(root, el("div", { class: "screen" }, el("div", { class: "loading" }, el("div", { class: "loading__stage" }, el("img", { class: "loading__fallback", id: "loading-fallback", src: "./rabbit.png", alt: "" }), el("div", { class: "loading__anim", id: "loading-anim" })), el("div", { class: "loading__text" }, snapshot.error ?? "Загружаем…"))));
     playLoadingAnimation();
 }
 function render() {
