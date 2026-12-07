@@ -144,10 +144,17 @@ function playLoadingAnimation() {
     });
 }
 function renderLoading(snapshot) {
+    const text = snapshot.error ?? "Загружаем…";
+    // Экран уже смонтирован — только обновляем подпись, чтобы кролик не мигал.
+    const existing = document.getElementById("loading-text");
+    if (existing) {
+        existing.textContent = text;
+        return;
+    }
     stopDiceAnimation();
     rollingMounted = false;
     mountedTab = null;
-    mount(root, el("div", { class: "screen" }, el("div", { class: "loading" }, el("div", { class: "loading__stage" }, el("img", { class: "loading__fallback", id: "loading-fallback", src: "./rabbit.png", alt: "" }), el("div", { class: "loading__anim", id: "loading-anim" })), el("div", { class: "loading__text" }, snapshot.error ?? "Загружаем…"))));
+    mount(root, el("div", { class: "screen" }, el("div", { class: "loading" }, el("div", { class: "loading__stage" }, el("img", { class: "loading__fallback", id: "loading-fallback", src: "./rabbit.png", alt: "" }), el("div", { class: "loading__anim", id: "loading-anim" })), el("div", { class: "loading__text", id: "loading-text" }, text))));
     playLoadingAnimation();
 }
 function render() {
