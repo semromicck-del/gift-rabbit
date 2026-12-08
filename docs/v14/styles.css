@@ -1771,3 +1771,29 @@ button:disabled {
     padding-left: 8px;
   }
 }
+
+/* ========== v27: ???? ??????, ????? ????? ========== */
+
+.hero__art {
+  right: 6px;
+  left: auto;
+}
+
+.hero__body {
+  margin-left: 0;
+  margin-right: auto;
+  padding-left: 0;
+  padding-right: 10px;
+  max-width: 48%;
+}
+
+@media (max-width: 380px) {
+  .hero__art {
+    right: 4px;
+    left: auto;
+  }
+  .hero__body {
+    max-width: 50%;
+    padding-right: 8px;
+  }
+}
