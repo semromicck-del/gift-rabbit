@@ -125,6 +125,18 @@ server.listen(PORT, () => {
   console.log(`Мини-апп: http://localhost:${PORT}`);
 });
 
+// Раз в секунду закрываем раунды котла, если время вышло.
+setInterval(() => {
+  try {
+    if (service.settlePotIfDue()) {
+      persist();
+      console.log("Котёл разыгран");
+    }
+  } catch (error) {
+    console.error("Котёл:", error instanceof Error ? error.message : error);
+  }
+}, 1000);
+
 // --- бот -------------------------------------------------------------------
 
 if (process.env.BOT_TOKEN) {

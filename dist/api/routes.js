@@ -49,6 +49,22 @@ function statePayload(service, user) {
         nonce: user.nonce,
     };
 }
+function potPayload(service, user) {
+    const pot = service.potState(user);
+    return {
+        roundId: pot.roundId,
+        endsAt: pot.endsAt,
+        secondsLeft: pot.secondsLeft,
+        ticketPriceNano: pot.ticketPriceNano.toString(),
+        rake: pot.rake,
+        totalNano: pot.totalNano.toString(),
+        totalTickets: pot.totalTickets,
+        myTickets: pot.myTickets,
+        commitment: pot.commitment,
+        participants: pot.participants,
+        history: pot.history,
+    };
+}
 export async function handleApi(req, res, ctx) {
     const url = new URL(req.url ?? "/", "http://localhost");
     if (!url.pathname.startsWith("/api/"))
@@ -152,6 +168,21 @@ export async function handleApi(req, res, ctx) {
                     itemId: result.item.id,
                 },
                 state: statePayload(ctx.service, user),
+            });
+            return true;
+        }
+        if (req.method === "GET" && url.pathname === "/api/pot") {
+            json(res, 200, potPayload(ctx.service, user));
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/pot/buy") {
+            const body = await readBody(req);
+            const count = Number(body.count ?? 1);
+            ctx.service.buyPotTickets(user, count);
+            ctx.persist();
+            json(res, 200, {
+                state: statePayload(ctx.service, user),
+                pot: potPayload(ctx.service, user),
             });
             return true;
         }

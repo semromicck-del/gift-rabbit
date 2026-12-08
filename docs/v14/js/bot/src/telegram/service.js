@@ -17,6 +17,12 @@ export class GameService {
     inventory = new Inventory();
     users = new Map();
     txCounter = 0;
+    pot = null;
+    potHistory = [];
+    static POT_TICKET = 10n * 1000000000n;
+    static POT_RAKE = 0.07;
+    static POT_ROUND_MS = 40_000;
+    static POT_MIN_PLAYERS = 2;
     constructor(options = {}) {
         if (options.seedVault !== false)
             this.seedVault();
@@ -29,6 +35,8 @@ export class GameService {
             txCounter: this.txCounter,
             ledger: this.ledger.toSnapshot(),
             inventory: this.inventory.toSnapshot(),
+            pot: this.pot,
+            potHistory: this.potHistory,
         };
     }
     static fromSnapshot(snapshot) {
@@ -37,6 +45,8 @@ export class GameService {
         service.txCounter = snapshot.txCounter ?? 0;
         service.ledger.loadFrom(snapshot.ledger);
         service.inventory.loadFrom(snapshot.inventory);
+        service.pot = snapshot.pot ?? null;
+        service.potHistory = snapshot.potHistory ?? [];
         return service;
     }
     /** Стартовый сток дома — в проде наполняется депозитами и рейком. */
@@ -174,6 +184,123 @@ export class GameService {
             meta: { type: "admin_credit", userId: user.id },
         });
         return user;
+    }
+    // ---------- Общий котёл ----------
+    ensurePot(now = Date.now()) {
+        if (this.pot && this.pot.endsAt > now)
+            return this.pot;
+        const serverSeed = newServerSeed();
+        const round = {
+            id: this.nextTxId("pot"),
+            endsAt: now + GameService.POT_ROUND_MS,
+            tickets: [{ userId: "house", name: "Дом", count: 1 }],
+            serverSeed,
+            commitment: commit(serverSeed),
+        };
+        this.pot = round;
+        return round;
+    }
+    addTickets(round, userId, name, count) {
+        const existing = round.tickets.find((t) => t.userId === userId);
+        if (existing)
+            existing.count += count;
+        else
+            round.tickets.push({ userId, name, count });
+    }
+    potState(user, now = Date.now()) {
+        const round = this.ensurePot(now);
+        const totalTickets = round.tickets.reduce((sum, t) => sum + t.count, 0);
+        return {
+            roundId: round.id,
+            endsAt: round.endsAt,
+            secondsLeft: Math.max(0, Math.ceil((round.endsAt - now) / 1000)),
+            ticketPriceNano: GameService.POT_TICKET,
+            rake: GameService.POT_RAKE,
+            totalNano: GameService.POT_TICKET * BigInt(totalTickets),
+            totalTickets,
+            myTickets: round.tickets.find((t) => t.userId === user.id)?.count ?? 0,
+            commitment: round.commitment,
+            participants: round.tickets
+                .map((t) => ({
+                name: t.name,
+                count: t.count,
+                share: totalTickets > 0 ? t.count / totalTickets : 0,
+            }))
+                .sort((a, b) => b.count - a.count),
+            history: this.potHistory.slice(-5).reverse(),
+        };
+    }
+    buyPotTickets(user, count, now = Date.now()) {
+        if (!Number.isInteger(count) || count <= 0 || count > 50) {
+            throw new Error("Билетов должно быть от 1 до 50");
+        }
+        const round = this.ensurePot(now);
+        const price = GameService.POT_TICKET * BigInt(count);
+        if (this.balances(user).available < price)
+            throw new Error("Недостаточно средств");
+        this.ledger.post({
+            id: this.nextTxId("pot-buy"),
+            entries: [
+                { account: ACCOUNT.userAvailable(user.id), delta: -price },
+                { account: ACCOUNT.houseBank, delta: price },
+            ],
+            meta: { type: "pot_ticket", roundId: round.id, count },
+        });
+        this.addTickets(round, user.id, user.name || "Игрок", count);
+    }
+    /** Закрывает раунд, если время вышло. Возвращает true, если был розыгрыш. */
+    settlePotIfDue(now = Date.now()) {
+        const round = this.pot;
+        if (!round || now < round.endsAt)
+            return false;
+        const totalTickets = round.tickets.reduce((sum, t) => sum + t.count, 0);
+        const players = round.tickets.filter((t) => t.userId !== "house");
+        this.pot = null;
+        // никто не купил — просто начинаем новый раунд
+        if (players.length === 0 || totalTickets === 0) {
+            this.ensurePot(now);
+            return false;
+        }
+        const roll = rollFloat({
+            serverSeed: round.serverSeed,
+            clientSeed: round.id,
+            nonce: 0,
+            game: "pot",
+        });
+        let cursor = Math.floor(roll * totalTickets);
+        let winner = round.tickets[0];
+        for (const ticket of round.tickets) {
+            if (cursor < ticket.count) {
+                winner = ticket;
+                break;
+            }
+            cursor -= ticket.count;
+        }
+        const totalNano = GameService.POT_TICKET * BigInt(totalTickets);
+        const payoutNano = (totalNano * BigInt(Math.round((1 - GameService.POT_RAKE) * 1000))) / 1000n;
+        if (winner.userId !== "house") {
+            this.ledger.post({
+                id: this.nextTxId("pot-payout"),
+                entries: [
+                    { account: ACCOUNT.houseBank, delta: -payoutNano },
+                    { account: ACCOUNT.userAvailable(winner.userId), delta: payoutNano },
+                ],
+                meta: { type: "pot_win", roundId: round.id },
+            });
+        }
+        this.potHistory.push({
+            roundId: round.id,
+            winnerName: winner.userId === "house" ? "Дом" : winner.name,
+            payoutNano: winner.userId === "house" ? totalNano.toString() : payoutNano.toString(),
+            totalNano: totalNano.toString(),
+            at: now,
+        });
+        this.potHistory = this.potHistory.slice(-20);
+        this.ensurePot(now);
+        return true;
+    }
+    potHasRound() {
+        return this.pot !== null;
     }
     ownedItems(user) {
         return this.inventory
