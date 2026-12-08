@@ -69,7 +69,7 @@ export function homeScreen(snapshot, actions) {
         subtitle: "призы из вольта",
         iconName: "box",
         onClick: () => actions.navigate("boxes"),
-    }), tile({ title: "Котёл", subtitle: "общий банк", iconName: "swords", onClick: () => actions.navigate("pot") })), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Перед игрой публикуется хеш секретного сида. Любой исход можно пересчитать после раскрытия."), el("code", { class: "note__code" }, snapshot.commitment.slice(0, 32))));
+    }), tile({ title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", onClick: () => actions.navigate("plinko") }), tile({ title: "Котёл", subtitle: "общий банк", iconName: "swords", onClick: () => actions.navigate("pot") })), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Перед игрой публикуется хеш секретного сида. Любой исход можно пересчитать после раскрытия."), el("code", { class: "note__code" }, snapshot.commitment.slice(0, 32))));
 }
 function cubeFace(cls, dots, red = false) {
     return el("div", { class: `cube__face ${cls}` }, ...dots.map(([row, col]) => el("span", {
@@ -198,6 +198,55 @@ export function potScreen(snapshot, actions) {
         },
     }, `${count} бил.`))), el("div", { class: "field-label" }, "Участники"), participants, history, el("p", { class: "footnote" }, "Победитель забирает весь банк минус комиссия. Шанс пропорционален числу билетов. Если живых игроков нет, в котле участвует дом."));
 }
+export function plinkoScreen(snapshot, ui, actions) {
+    const rows = snapshot.plinko?.rows ?? 12;
+    const table = snapshot.plinko?.tables[ui.plinkoRisk];
+    const mults = table?.multipliers ?? [];
+    const step = 100 / 13;
+    const last = snapshot.lastPlinko;
+    const pegs = [];
+    for (let row = 0; row < rows; row++) {
+        const count = row + 2;
+        for (let j = 0; j < count; j++) {
+            const x = 50 + (j - (count - 1) / 2) * step;
+            const y = ((row + 1) / (rows + 1)) * 100;
+            pegs.push(el("span", { class: "plinko__peg", style: { left: `${x}%`, top: `${y}%` } }));
+        }
+    }
+    const board = el("section", { class: "plinko__board" }, ...pegs, el("div", { class: "plinko__ball", id: "plinko-ball" }), el("div", { class: "plinko__slots" }, ...mults.map((value, index) => el("div", {
+        class: `plinko__slot${last?.slot === index ? " is-hit" : ""}`,
+        style: { left: `${50 + (index - (mults.length - 1) / 2) * step}%` },
+    }, `×${value}`))));
+    const risks = [
+        { id: "low", label: "Легко" },
+        { id: "medium", label: "Средне" },
+        { id: "high", label: "Сложно" },
+    ];
+    const amounts = [1n, 5n, 10n, 25n];
+    const result = last
+        ? el("section", { class: `banner${last.payoutNano >= last.amountNano ? " is-win" : " is-lose"}` }, el("div", { class: "banner__title" }, `Лунка ${last.slot} · ×${last.multiplier}`), el("div", { class: "banner__text" }, `Выплата ${fmt(last.payoutNano)} GRAM`))
+        : null;
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Плинко"), el("span", { class: "screen__hint" }, `RTP ${((table?.rtp ?? 0.97) * 100).toFixed(1)}%`)), board, result, el("div", { class: "segmented" }, ...risks.map((risk) => el("button", {
+        class: `segmented__item${ui.plinkoRisk === risk.id ? " is-active" : ""}`,
+        onClick: () => {
+            haptic("light");
+            actions.setPlinkoRisk(risk.id);
+        },
+    }, risk.label))), el("div", { class: "field-label" }, "Ставка"), el("div", { class: "chips" }, ...amounts.map((amount) => el("button", {
+        class: `chip${amount * GRAM === ui.plinkoAmount ? " is-active" : ""}`,
+        onClick: () => {
+            haptic("light");
+            actions.setPlinkoAmount(amount * GRAM);
+        },
+    }, `${amount} GRAM`))), el("button", {
+        class: "btn btn--primary",
+        disabled: snapshot.busy || undefined,
+        onClick: () => {
+            haptic("medium");
+            actions.playPlinko();
+        },
+    }, snapshot.busy ? "Шарик летит…" : `Бросить · ${fmt(ui.plinkoAmount)} GRAM`), el("p", { class: "footnote" }, "Шарик на каждом ряду уходит влево или вправо с равным шансом. Лунка определяет выплату, крайние — самые дорогие."));
+}
 export function renderScreen(snapshot, ui, actions) {
     switch (ui.tab) {
         case "dice":
@@ -210,6 +259,8 @@ export function renderScreen(snapshot, ui, actions) {
             return profileScreen(snapshot, actions);
         case "pot":
             return potScreen(snapshot, actions);
+        case "plinko":
+            return plinkoScreen(snapshot, ui, actions);
         default:
             return homeScreen(snapshot, actions);
     }

@@ -1980,3 +1980,71 @@ button:disabled {
   color: var(--ton-light);
   font-variant-numeric: tabular-nums;
 }
+
+/* ========== v31: ?????? ========== */
+
+.plinko__board {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(0, 152, 234, 0.16), rgba(255, 255, 255, 0.02) 60%),
+    rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(69, 193, 255, 0.18);
+  overflow: hidden;
+}
+
+.plinko__peg {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #eaf6ff, #7fb6d8 70%);
+  box-shadow: 0 0 8px rgba(120, 200, 255, 0.55);
+  transform: translate(-50%, -50%);
+}
+
+.plinko__ball {
+  position: absolute;
+  left: 50%;
+  top: 0%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff3b0, #ffb800 55%, #e07b00 100%);
+  box-shadow: 0 0 18px rgba(255, 196, 0, 0.85);
+  transition: left 0.085s linear, top 0.085s linear;
+  z-index: 3;
+}
+
+.plinko__slots {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 42px;
+}
+
+.plinko__slot {
+  position: absolute;
+  bottom: 6px;
+  transform: translateX(-50%);
+  min-width: 26px;
+  padding: 5px 3px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 10px;
+  font-weight: 700;
+  color: #cfe4f5;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.plinko__slot.is-hit {
+  background: linear-gradient(180deg, #00a6ff, #0072b8);
+  border-color: #8fd6ff;
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(0, 152, 234, 0.9);
+}

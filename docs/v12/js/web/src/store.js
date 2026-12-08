@@ -25,6 +25,8 @@ const empty = () => ({
     nonce: 0,
     boxes: [],
     pot: null,
+    plinko: null,
+    lastPlinko: null,
     history: [],
     lastDice: null,
     lastUpgrade: null,
@@ -88,11 +90,13 @@ class GameStore {
     async init() {
         this.patch({ busy: true });
         try {
-            const [state, boxes] = await Promise.all([
+            const [state, boxes, plinko] = await Promise.all([
                 this.request("/api/state"),
                 this.request("/api/boxes").catch(() => ({ boxes: [] })),
+                this.request("/api/plinko").catch(() => null),
             ]);
             this.patch({
+                plinko,
                 boxes: boxes.boxes.map((box) => ({
                     ...box,
                     priceNano: BigInt(box.priceNano),
@@ -207,6 +211,29 @@ class GameStore {
             const data = await this.request("/api/pot/buy", { count });
             this.applyState(data.state);
             this.applyPot(data.pot);
+        }
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
+        }
+        finally {
+            this.patch({ busy: false });
+        }
+    }
+    async playPlinko(amountNano, risk) {
+        if (this.snapshot.busy)
+            return;
+        this.patch({ busy: true, error: null });
+        try {
+            const data = await this.request("/api/plinko", { amount: amountNano.toString(), risk });
+            this.snapshot = {
+                ...this.snapshot,
+                lastPlinko: {
+                    ...data.result,
+                    payoutNano: BigInt(data.result.payoutNano),
+                    amountNano: BigInt(data.result.amountNano),
+                },
+            };
+            this.applyState(data.state);
         }
         catch (error) {
             this.patch({ error: error instanceof Error ? error.message : String(error) });

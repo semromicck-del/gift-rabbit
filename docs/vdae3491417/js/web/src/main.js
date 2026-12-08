@@ -12,6 +12,8 @@ const ui = {
     diceChance: 0.5,
     diceAmount: 5n * GRAM,
     rolling: false,
+    plinkoRisk: "medium",
+    plinkoAmount: 5n * GRAM,
 };
 const store = game();
 const actions = {
@@ -76,6 +78,31 @@ const actions = {
     buyPot(count) {
         void store.buyPot(count);
     },
+    setPlinkoRisk(risk) {
+        ui.plinkoRisk = risk;
+        render();
+    },
+    setPlinkoAmount(amount) {
+        ui.plinkoAmount = amount;
+        render();
+    },
+    playPlinko() {
+        if (plinkoRunning)
+            return;
+        plinkoRunning = true;
+        void (async () => {
+            try {
+                await store.playPlinko(ui.plinkoAmount, ui.plinkoRisk);
+                const result = store.getSnapshot().lastPlinko;
+                if (result)
+                    await animatePlinko(result.path);
+            }
+            finally {
+                plinkoRunning = false;
+                render();
+            }
+        })();
+    },
     reset() {
         store.reset();
     },
@@ -88,6 +115,31 @@ let rollingMounted = false;
 let mountedTab = null;
 let opening = false;
 let loadingUntil = 0;
+let plinkoRunning = false;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function animatePlinko(path) {
+    const ball = document.getElementById("plinko-ball");
+    if (!ball)
+        return;
+    const rows = path.length;
+    const step = 100 / 13;
+    ball.style.left = "50%";
+    ball.style.top = "0%";
+    await sleep(30);
+    let rights = 0;
+    for (let i = 0; i < rows; i++) {
+        if (path[i])
+            rights += 1;
+        const lefts = i + 1 - rights;
+        ball.style.left = `${50 + (rights - lefts) * (step / 2)}%`;
+        ball.style.top = `${((i + 1) / (rows + 1)) * 100}%`;
+        await sleep(85);
+    }
+    const slot = path.filter(Boolean).length;
+    ball.style.left = `${50 + (slot - 6) * step}%`;
+    ball.style.top = "100%";
+    await sleep(180);
+}
 const MIN_LOADING_MS = 2000;
 function stopDiceAnimation() {
     if (diceAnimation) {
@@ -177,6 +229,8 @@ function render() {
     const snapshot = store.getSnapshot();
     // Пока кубик крутится, не перерисовываем экран — иначе анимация начнётся заново.
     if (ui.rolling && rollingMounted && ui.tab === mountedTab)
+        return;
+    if (plinkoRunning && ui.tab === mountedTab)
         return;
     if (!snapshot.ready) {
         if (!loadingUntil)
