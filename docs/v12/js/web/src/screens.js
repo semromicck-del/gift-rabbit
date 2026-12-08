@@ -54,7 +54,7 @@ export function homeScreen(snapshot, actions) {
             node.classList.add("is-tapped");
             setTimeout(() => node.classList.remove("is-tapped"), 800);
         },
-    }, el("img", { src: "./rabbit-hero.webp", alt: "" })), el("div", { class: "hero__body" }, el("h1", { class: "hero__title" }, "Крути. Забирай.", el("br"), "Коллекционируй."), el("p", { class: "hero__sub" }, "Подарки, апгрейды и батлы — внутри Telegram"))), balanceCard(snapshot), el("div", { class: "tiles" }, tile({
+    }, el("img", { src: "./rabbit-hero.webp", alt: "" })), el("div", { class: "hero__body" }, el("h1", { class: "hero__title" }, "Крути. Забирай.", el("br"), "Зарабатывай."), el("p", { class: "hero__sub" }, "Подарки, апгрейды и батлы — внутри Telegram"))), balanceCard(snapshot), el("div", { class: "tiles" }, tile({
         title: "Dice",
         subtitle: "честный бросок",
         iconName: "dice",
