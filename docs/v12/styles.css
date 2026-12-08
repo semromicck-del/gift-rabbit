@@ -1797,3 +1797,51 @@ button:disabled {
     padding-right: 8px;
   }
 }
+
+/* ========== v28: ?????????? ??? ? ?????? ?????? ========== */
+
+.hero {
+  min-height: 196px;
+  padding: 20px 18px 22px;
+}
+
+.hero__art {
+  position: absolute;
+  right: -22px;
+  top: -16px;
+  bottom: auto;
+  left: auto;
+  width: 202px;
+  max-height: none;
+  transform: none;
+}
+
+.hero__art img {
+  max-height: none;
+  width: 100%;
+  height: auto;
+}
+
+.hero__body {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  max-width: 54%;
+}
+
+@media (max-width: 380px) {
+  .hero__art {
+    width: 168px;
+    right: -16px;
+    top: -12px;
+    max-height: none;
+  }
+  .hero__art img {
+    max-height: none;
+  }
+  .hero__body {
+    max-width: 56%;
+    padding: 0;
+  }
+}
