@@ -24,6 +24,7 @@ const empty = () => ({
     commitment: "",
     nonce: 0,
     boxes: [],
+    pot: null,
     history: [],
     lastDice: null,
     lastUpgrade: null,
@@ -162,6 +163,50 @@ class GameStore {
                 lastUpgrade: null,
             };
             this.applyState(data.state);
+        }
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
+        }
+        finally {
+            this.patch({ busy: false });
+        }
+    }
+    applyPot(data) {
+        this.snapshot = {
+            ...this.snapshot,
+            pot: {
+                roundId: data.roundId,
+                endsAt: data.endsAt,
+                secondsLeft: data.secondsLeft,
+                ticketPriceNano: BigInt(data.ticketPriceNano),
+                rake: data.rake,
+                totalNano: BigInt(data.totalNano),
+                totalTickets: data.totalTickets,
+                myTickets: data.myTickets,
+                commitment: data.commitment,
+                participants: data.participants,
+                history: data.history,
+            },
+        };
+        this.emit();
+    }
+    async loadPot() {
+        try {
+            const data = await this.request("/api/pot");
+            this.applyPot(data);
+        }
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
+        }
+    }
+    async buyPot(count) {
+        if (this.snapshot.busy)
+            return;
+        this.patch({ busy: true, error: null });
+        try {
+            const data = await this.request("/api/pot/buy", { count });
+            this.applyState(data.state);
+            this.applyPot(data.pot);
         }
         catch (error) {
             this.patch({ error: error instanceof Error ? error.message : String(error) });

@@ -73,6 +73,9 @@ const actions = {
     upgrade(model) {
         void store.upgrade(model);
     },
+    buyPot(count) {
+        void store.buyPot(count);
+    },
     reset() {
         store.reset();
     },
@@ -199,6 +202,21 @@ function render() {
     mountedTab = ui.tab;
     if (ui.rolling)
         playDiceAnimation();
+    syncPotPolling();
+}
+let potTimer = null;
+function syncPotPolling() {
+    const need = ui.tab === "pot";
+    if (need && potTimer === null) {
+        void store.loadPot();
+        potTimer = window.setInterval(() => {
+            void store.loadPot();
+        }, 2000);
+    }
+    else if (!need && potTimer !== null) {
+        window.clearInterval(potTimer);
+        potTimer = null;
+    }
 }
 store.subscribe(render);
 render();

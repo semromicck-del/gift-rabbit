@@ -69,7 +69,7 @@ export function homeScreen(snapshot, actions) {
         subtitle: "призы из вольта",
         iconName: "box",
         onClick: () => actions.navigate("boxes"),
-    }), tile({ title: "Батлы", subtitle: "2–4 игрока", iconName: "swords", soon: true })), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Перед игрой публикуется хеш секретного сида. Любой исход можно пересчитать после раскрытия."), el("code", { class: "note__code" }, snapshot.commitment.slice(0, 32))));
+    }), tile({ title: "Котёл", subtitle: "общий банк", iconName: "swords", onClick: () => actions.navigate("pot") })), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Перед игрой публикуется хеш секретного сида. Любой исход можно пересчитать после раскрытия."), el("code", { class: "note__code" }, snapshot.commitment.slice(0, 32))));
 }
 function cubeFace(cls, dots, red = false) {
     return el("div", { class: `cube__face ${cls}` }, ...dots.map(([row, col]) => el("span", {
@@ -172,6 +172,32 @@ export function boxesScreen(snapshot, actions) {
         }, snapshot.busy ? "Открываем…" : `Открыть за ${fmt(box.priceNano)} GRAM`))));
     return el("div", { class: "screen" }, header, balanceCard(snapshot), result, list, el("p", { class: "footnote" }, "Цена бокса считается от среднего содержимого с наценкой дома. Шансы показаны честно."));
 }
+export function potScreen(snapshot, actions) {
+    const pot = snapshot.pot;
+    const header = el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Котёл"), el("span", { class: "screen__hint" }, pot ? `${pot.secondsLeft} сек` : "загрузка"));
+    if (!pot) {
+        return el("div", { class: "screen" }, header, el("div", { class: "empty" }, "Загружаем котёл…"));
+    }
+    const tickets = [1, 3, 5, 10];
+    const participants = pot.participants.length === 0
+        ? el("div", { class: "empty" }, "Пока никого")
+        : el("div", { class: "pot__people" }, ...pot.participants.map((person) => el("div", { class: `pot__person${person.name === snapshot.name ? " is-me" : ""}` }, el("span", { class: "pot__person-name" }, person.name), el("span", { class: "pot__person-count" }, `${person.count} бил.`), el("span", { class: "pot__person-share" }, `${(person.share * 100).toFixed(0)}%`))));
+    const history = pot.history.length === 0
+        ? null
+        : el("section", { class: "note" }, el("div", { class: "note__title" }, "Последние розыгрыши"), ...pot.history.map((win) => el("div", { class: "pot__history-row" }, el("span", {}, win.winnerName), el("span", { class: "pot__history-sum" }, `${fmt(BigInt(win.payoutNano))} GRAM`))));
+    return el("div", { class: "screen" }, header, el("section", { class: `pot${pot.secondsLeft <= 10 ? " is-ending" : ""}` }, el("div", { class: "pot__label" }, "Общий банк"), el("div", { class: "pot__sum" }, `${fmt(pot.totalNano)} GRAM`), el("div", { class: "pot__meta" }, `${pot.totalTickets} билетов · комиссия ${(pot.rake * 100).toFixed(0)}%`), el("div", { class: "pot__bar" }, ...pot.participants.map((person) => el("div", {
+        class: "pot__bar-part",
+        style: { width: `${person.share * 100}%` },
+        title: person.name,
+    }))), el("div", { class: "pot__mine" }, pot.myTickets > 0 ? `У вас билетов: ${pot.myTickets}` : "Вы пока не участвуете")), el("div", { class: "field-label" }, `Билет · ${fmt(pot.ticketPriceNano)} GRAM`), el("div", { class: "chips" }, ...tickets.map((count) => el("button", {
+        class: "chip",
+        disabled: snapshot.busy || undefined,
+        onClick: () => {
+            haptic("medium");
+            actions.buyPot(count);
+        },
+    }, `${count} бил.`))), el("div", { class: "field-label" }, "Участники"), participants, history, el("p", { class: "footnote" }, "Победитель забирает весь банк минус комиссия. Шанс пропорционален числу билетов. Если живых игроков нет, в котле участвует дом."));
+}
 export function renderScreen(snapshot, ui, actions) {
     switch (ui.tab) {
         case "dice":
@@ -182,6 +208,8 @@ export function renderScreen(snapshot, ui, actions) {
             return upgradeScreen(snapshot, ui, actions);
         case "profile":
             return profileScreen(snapshot, actions);
+        case "pot":
+            return potScreen(snapshot, actions);
         default:
             return homeScreen(snapshot, actions);
     }

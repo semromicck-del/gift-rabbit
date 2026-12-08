@@ -1853,3 +1853,130 @@ button:disabled {
     right: -14px;
   }
 }
+
+/* ========== v30: ????? ????? ========== */
+
+.pot {
+  border-radius: 26px;
+  padding: 20px 18px 18px;
+  background:
+    radial-gradient(130% 120% at 50% 0%, rgba(0, 152, 234, 0.22), rgba(255, 255, 255, 0.02) 62%),
+    rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(69, 193, 255, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.pot.is-ending {
+  border-color: rgba(255, 91, 120, 0.5);
+  box-shadow: 0 0 30px -8px rgba(255, 91, 120, 0.6);
+}
+
+.pot__label {
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pot__sum {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -1.6px;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #ffffff 20%, #9fd9ff 130%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: 1.1;
+}
+
+.pot__meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pot__bar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  margin-top: 4px;
+}
+
+.pot__bar-part {
+  height: 100%;
+  background: linear-gradient(90deg, #0098ea, #45c1ff);
+  border-right: 1px solid rgba(5, 6, 10, 0.6);
+}
+
+.pot__bar-part:nth-child(2n) {
+  background: linear-gradient(90deg, #7b5cff, #b18cff);
+}
+
+.pot__bar-part:nth-child(3n) {
+  background: linear-gradient(90deg, #ff7a45, #ffb27a);
+}
+
+.pot__mine {
+  font-size: 12.5px;
+  color: #9fd9ff;
+  font-weight: 600;
+}
+
+.pot__people {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pot__person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--stroke);
+  font-size: 13px;
+}
+
+.pot__person.is-me {
+  border-color: rgba(69, 193, 255, 0.55);
+  background: rgba(0, 152, 234, 0.12);
+}
+
+.pot__person-name {
+  flex: 1;
+  text-align: left;
+  font-weight: 600;
+}
+
+.pot__person-count {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pot__person-share {
+  color: var(--ton-light);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 42px;
+  text-align: right;
+}
+
+.pot__history-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 3px 0;
+}
+
+.pot__history-sum {
+  color: var(--ton-light);
+  font-variant-numeric: tabular-nums;
+}
