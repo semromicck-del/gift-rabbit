@@ -1737,3 +1737,37 @@ button:disabled {
     right: auto;
   }
 }
+
+/* ========== v26: ??????????????? ????? ????? ?????? ? ??????? ========== */
+
+.hero__art {
+  width: 164px;
+  max-height: 172px;
+  left: 6px;
+  right: auto;
+}
+
+.hero__art img {
+  max-height: 172px;
+}
+
+.hero__body {
+  margin-left: auto;
+  max-width: 48%;
+  padding-left: 10px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 380px) {
+  .hero__art {
+    width: 140px;
+    max-height: 148px;
+  }
+  .hero__art img {
+    max-height: 148px;
+  }
+  .hero__body {
+    max-width: 50%;
+    padding-left: 8px;
+  }
+}
