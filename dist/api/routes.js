@@ -186,6 +186,29 @@ export async function handleApi(req, res, ctx) {
             });
             return true;
         }
+        if (req.method === "GET" && url.pathname === "/api/plinko") {
+            json(res, 200, ctx.service.plinkoTables());
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/plinko") {
+            const body = await readBody(req);
+            const amount = BigInt(String(body.amount ?? "0"));
+            const risk = String(body.risk ?? "medium");
+            const result = ctx.service.playPlinko(user, amount, risk);
+            ctx.persist();
+            json(res, 200, {
+                result: {
+                    path: result.path,
+                    slot: result.slot,
+                    multiplier: result.multiplier,
+                    payoutNano: result.payoutNano.toString(),
+                    amountNano: result.amountNano.toString(),
+                    risk: result.risk,
+                },
+                state: statePayload(ctx.service, user),
+            });
+            return true;
+        }
         json(res, 404, { error: "Неизвестный метод" });
         return true;
     }
