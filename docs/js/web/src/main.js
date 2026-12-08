@@ -122,7 +122,8 @@ async function animatePlinko(path) {
     if (!ball)
         return;
     const rows = path.length;
-    const step = 100 / 13;
+    const slots = rows + 1;
+    const step = 100 / slots;
     ball.style.left = "50%";
     ball.style.top = "0%";
     await sleep(30);
@@ -132,11 +133,11 @@ async function animatePlinko(path) {
             rights += 1;
         const lefts = i + 1 - rights;
         ball.style.left = `${50 + (rights - lefts) * (step / 2)}%`;
-        ball.style.top = `${((i + 1) / (rows + 1)) * 100}%`;
+        ball.style.top = `${((i + 1) / (rows + 1)) * 78}%`;
         await sleep(85);
     }
     const slot = path.filter(Boolean).length;
-    ball.style.left = `${50 + (slot - 6) * step}%`;
+    ball.style.left = `${50 + (slot - (slots - 1) / 2) * step}%`;
     ball.style.top = "100%";
     await sleep(180);
 }

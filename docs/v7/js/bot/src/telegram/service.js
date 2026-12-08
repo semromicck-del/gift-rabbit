@@ -9,7 +9,7 @@ import { commit, newServerSeed, rollFloat, rollFloatAt } from "../core/rng.js";
 import { playDiceRound } from "../engine/diceEngine.js";
 import { runUpgrade } from "../engine/upgradeEngine.js";
 import { BOXES, boxPrice, buildPool, drawModel, poolChances, poolEv } from "../games/boxes.js";
-import { PLINKO_ROWS, PLINKO_RTP, actualRtp, multiplierFor, multipliers } from "../games/plinko.js";
+import { ROWS, RTP, actualRtp, multiplierFor, multipliers } from "../games/plinko.js";
 const DEMO_DEPOSIT = toNano("100");
 const STARTER_MODEL = "basic";
 const STARTER_PRICE = toNano("8");
@@ -191,9 +191,9 @@ export class GameService {
         const risks = ["low", "medium", "high"];
         const tables = {};
         for (const risk of risks) {
-            tables[risk] = { multipliers: multipliers(risk), rtp: actualRtp(risk) };
+            tables[risk] = { rows: ROWS[risk], multipliers: multipliers(risk), rtp: actualRtp(risk) };
         }
-        return { rows: PLINKO_ROWS, rtp: PLINKO_RTP, tables };
+        return { rtp: RTP, tables };
     }
     playPlinko(user, amountNano, risk) {
         if (amountNano <= 0n)
@@ -213,7 +213,7 @@ export class GameService {
         });
         const ctx = this.ctxFor(user, "plinko");
         const path = [];
-        for (let i = 0; i < PLINKO_ROWS; i++) {
+        for (let i = 0; i < ROWS[risk]; i++) {
             path.push(rollFloatAt(ctx, i) >= 0.5);
         }
         const slot = path.reduce((sum, right) => sum + (right ? 1 : 0), 0);

@@ -199,24 +199,36 @@ export function potScreen(snapshot, actions) {
     }, `${count} бил.`))), el("div", { class: "field-label" }, "Участники"), participants, history, el("p", { class: "footnote" }, "Победитель забирает весь банк минус комиссия. Шанс пропорционален числу билетов. Если живых игроков нет, в котле участвует дом."));
 }
 export function plinkoScreen(snapshot, ui, actions) {
-    const rows = snapshot.plinko?.rows ?? 12;
     const table = snapshot.plinko?.tables[ui.plinkoRisk];
+    const rows = table?.rows ?? 12;
     const mults = table?.multipliers ?? [];
-    const step = 100 / 13;
+    const slots = Math.max(mults.length, 1);
+    const step = 100 / slots;
     const last = snapshot.lastPlinko;
     const pegs = [];
     for (let row = 0; row < rows; row++) {
         const count = row + 2;
         for (let j = 0; j < count; j++) {
             const x = 50 + (j - (count - 1) / 2) * step;
-            const y = ((row + 1) / (rows + 1)) * 100;
+            const y = ((row + 1) / (rows + 1)) * 78;
             pegs.push(el("span", { class: "plinko__peg", style: { left: `${x}%`, top: `${y}%` } }));
         }
     }
-    const board = el("section", { class: "plinko__board" }, ...pegs, el("div", { class: "plinko__ball", id: "plinko-ball" }), el("div", { class: "plinko__slots" }, ...mults.map((value, index) => el("div", {
-        class: `plinko__slot${last?.slot === index ? " is-hit" : ""}`,
-        style: { left: `${50 + (index - (mults.length - 1) / 2) * step}%` },
-    }, `×${value}`))));
+    const slotClass = (value) => {
+        if (value >= 10)
+            return " is-gold";
+        if (value >= 5)
+            return " is-red";
+        if (value >= 2)
+            return " is-purple";
+        if (value >= 1)
+            return " is-blue";
+        return "";
+    };
+    const board = el("section", { class: "plinko__board" }, el("div", { class: "plinko__drop" }), ...pegs, el("div", { class: "plinko__ball", id: "plinko-ball" }), el("div", { class: "plinko__slots" }, ...mults.map((value, index) => el("div", {
+        class: `plinko__slot${slotClass(value)}${last?.slot === index ? " is-hit" : ""}`,
+        style: { left: `${50 + (index - (slots - 1) / 2) * step}%`, width: `calc(${step}% - 3px)` },
+    }, `${value}`))));
     const risks = [
         { id: "low", label: "Легко" },
         { id: "medium", label: "Средне" },

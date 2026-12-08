@@ -2048,3 +2048,81 @@ button:disabled {
   color: #ffffff;
   box-shadow: 0 0 18px rgba(0, 152, 234, 0.9);
 }
+
+/* ========== v32: ?????? ??? ???????? ========== */
+
+.plinko__board {
+  height: 340px;
+  padding-bottom: 46px;
+  box-sizing: border-box;
+}
+
+.plinko__drop {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 14px;
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(180deg, #ffffff, #cfd6e0);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+}
+
+.plinko__peg {
+  width: 6px;
+  height: 6px;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #b9c3cf 75%);
+  box-shadow: 0 0 6px rgba(200, 220, 255, 0.35);
+}
+
+.plinko__ball {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: radial-gradient(circle at 32% 28%, #ffffff, #ffd45e 55%, #f5a300 100%);
+  box-shadow: 0 0 16px rgba(255, 200, 60, 0.95);
+}
+
+.plinko__slot {
+  min-width: 0;
+  padding: 5px 1px;
+  font-size: 9.5px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #dfe7f3;
+  box-sizing: border-box;
+  text-align: center;
+  overflow: hidden;
+}
+
+.plinko__slot.is-gold {
+  background: linear-gradient(180deg, #f4c81a, #c08f00);
+  color: #1a1400;
+  font-weight: 800;
+}
+
+.plinko__slot.is-red {
+  background: linear-gradient(180deg, #e24444, #9e1414);
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.plinko__slot.is-purple {
+  background: linear-gradient(180deg, #8a3ffc, #5a1fb0);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.plinko__slot.is-blue {
+  background: linear-gradient(180deg, #4a5ce0, #232f8c);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.plinko__slot.is-hit {
+  outline: 2px solid #ffffff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.75);
+}
