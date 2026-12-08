@@ -1717,3 +1717,23 @@ button:disabled {
     font-size: 22px;
   }
 }
+
+/* ========== v25: ???? ? ?????? ????, ????? ?????? ========== */
+
+.hero__art {
+  left: 6px;
+  right: auto;
+  bottom: 4px;
+}
+
+.hero__body {
+  margin-left: auto;
+  max-width: 52%;
+}
+
+@media (max-width: 380px) {
+  .hero__art {
+    left: 4px;
+    right: auto;
+  }
+}
