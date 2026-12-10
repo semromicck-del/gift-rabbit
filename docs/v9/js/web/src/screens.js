@@ -241,9 +241,9 @@ export function plinkoBoard(rows, mults, hitSlot, slotWidth) {
         rx: 5,
         fill: "#e8edf4",
     }));
-    // колы
+    // колы: первый ряд — 3 пина, дальше на один больше (как в игре-референсе)
     for (let row = 0; row < rows; row++) {
-        const count = row + 2;
+        const count = row + 3;
         const y = PLINKO_TOP + (row + 1) * PLINKO_ROW_GAP;
         for (let j = 0; j < count; j++) {
             const x = PLINKO_W / 2 + (j - (count - 1) / 2) * step;
