@@ -193,8 +193,8 @@ export async function handleApi(req, res, ctx) {
         if (req.method === "POST" && url.pathname === "/api/plinko") {
             const body = await readBody(req);
             const amount = BigInt(String(body.amount ?? "0"));
-            const risk = String(body.risk ?? "medium");
-            const result = ctx.service.playPlinko(user, amount, risk);
+            const rows = Number(body.rows ?? 12);
+            const result = ctx.service.playPlinko(user, amount, rows);
             ctx.persist();
             json(res, 200, {
                 result: {
@@ -203,7 +203,7 @@ export async function handleApi(req, res, ctx) {
                     multiplier: result.multiplier,
                     payoutNano: result.payoutNano.toString(),
                     amountNano: result.amountNano.toString(),
-                    risk: result.risk,
+                    rows: result.rows,
                 },
                 state: statePayload(ctx.service, user),
             });

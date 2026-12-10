@@ -219,12 +219,12 @@ class GameStore {
             this.patch({ busy: false });
         }
     }
-    async playPlinko(amountNano, risk) {
+    async playPlinko(amountNano, rows) {
         if (this.snapshot.busy)
             return;
         this.patch({ busy: true, error: null });
         try {
-            const data = await this.request("/api/plinko", { amount: amountNano.toString(), risk });
+            const data = await this.request("/api/plinko", { amount: amountNano.toString(), rows });
             this.snapshot = {
                 ...this.snapshot,
                 lastPlinko: {

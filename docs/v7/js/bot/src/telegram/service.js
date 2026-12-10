@@ -9,7 +9,7 @@ import { commit, newServerSeed, rollFloat, rollFloatAt } from "../core/rng.js";
 import { playDiceRound } from "../engine/diceEngine.js";
 import { runUpgrade } from "../engine/upgradeEngine.js";
 import { BOXES, boxPrice, buildPool, drawModel, poolChances, poolEv } from "../games/boxes.js";
-import { ROWS, RTP, actualRtp, multiplierFor, multipliers } from "../games/plinko.js";
+import { ROW_OPTIONS, actualRtp, assertRows, multiplierFor, multipliers } from "../games/plinko.js";
 const DEMO_DEPOSIT = toNano("100");
 const STARTER_MODEL = "basic";
 const STARTER_PRICE = toNano("8");
@@ -188,18 +188,16 @@ export class GameService {
     }
     // ---------- Плинко ----------
     plinkoTables() {
-        const risks = ["low", "medium", "high"];
         const tables = {};
-        for (const risk of risks) {
-            tables[risk] = { rows: ROWS[risk], multipliers: multipliers(risk), rtp: actualRtp(risk) };
+        for (const rows of ROW_OPTIONS) {
+            tables[String(rows)] = { rows, multipliers: multipliers(rows), rtp: actualRtp(rows) };
         }
-        return { rtp: RTP, tables };
+        return { options: [...ROW_OPTIONS], tables };
     }
-    playPlinko(user, amountNano, risk) {
+    playPlinko(user, amountNano, rowsInput) {
         if (amountNano <= 0n)
             throw new Error("Ставка должна быть больше нуля");
-        if (!["low", "medium", "high"].includes(risk))
-            throw new Error("Неизвестный риск");
+        const rows = assertRows(rowsInput);
         if (this.balances(user).available < amountNano)
             throw new Error("Недостаточно средств");
         const roundId = this.nextTxId("plinko");
@@ -213,11 +211,11 @@ export class GameService {
         });
         const ctx = this.ctxFor(user, "plinko");
         const path = [];
-        for (let i = 0; i < ROWS[risk]; i++) {
+        for (let i = 0; i < rows; i++) {
             path.push(rollFloatAt(ctx, i) >= 0.5);
         }
         const slot = path.reduce((sum, right) => sum + (right ? 1 : 0), 0);
-        const multiplier = multiplierFor(risk, slot);
+        const multiplier = multiplierFor(rows, slot);
         const payoutNano = mulFloatFloor(amountNano, multiplier);
         this.ledger.post({
             id: `${roundId}:settle`,
@@ -228,7 +226,7 @@ export class GameService {
             ],
             meta: { type: "plinko", roundId, slot },
         });
-        return { path, slot, multiplier, payoutNano, amountNano, risk };
+        return { path, slot, multiplier, payoutNano, amountNano, rows };
     }
     // ---------- Общий котёл ----------
     ensurePot(now = Date.now()) {

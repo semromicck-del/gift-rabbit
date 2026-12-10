@@ -287,8 +287,9 @@ export function plinkoBoard(rows, mults, hitSlot, slotWidth) {
     return { node: svg, height, width: PLINKO_W };
 }
 export function plinkoScreen(snapshot, ui, actions) {
-    const table = snapshot.plinko?.tables[ui.plinkoRisk];
-    const rows = table?.rows ?? 12;
+    const options = snapshot.plinko?.options ?? [8, 12, 16];
+    const table = snapshot.plinko?.tables[String(ui.plinkoRows)];
+    const rows = table?.rows ?? ui.plinkoRows;
     const mults = table?.multipliers ?? [];
     const slots = Math.max(mults.length, 1);
     const last = snapshot.lastPlinko;
@@ -306,12 +307,7 @@ export function plinkoScreen(snapshot, ui, actions) {
         "data-slot-h": String(PLINKO_SLOT_H),
     });
     boardWrap.append(board.node);
-    const risks = [
-        { id: "low", label: "Легко" },
-        { id: "medium", label: "Средне" },
-        { id: "high", label: "Сложно" },
-    ];
-    const amounts = [1n, 5n, 10n, 25n];
+    const amountChips = [1n, 5n, 10n, 25n];
     const result = last
         ? el("section", { class: `banner${last.payoutNano >= last.amountNano ? " is-win" : " is-lose"}` }, el("div", { class: "banner__title" }, `Лунка ${last.slot} · ×${last.multiplier}`), el("div", { class: "banner__text" }, `Выплата ${fmt(last.payoutNano)} GRAM`))
         : null;
@@ -321,13 +317,13 @@ export function plinkoScreen(snapshot, ui, actions) {
             haptic("light");
             openTutorial();
         },
-    }, "Как играть")), boardWrap, result, el("div", { class: "segmented" }, ...risks.map((risk) => el("button", {
-        class: `segmented__item${ui.plinkoRisk === risk.id ? " is-active" : ""}`,
+    }, "Как играть")), boardWrap, result, el("div", { class: "field-label" }, "Рядов"), el("div", { class: "chips" }, ...options.map((value) => el("button", {
+        class: `chip${ui.plinkoRows === value ? " is-active" : ""}`,
         onClick: () => {
             haptic("light");
-            actions.setPlinkoRisk(risk.id);
+            actions.setPlinkoRows(value);
         },
-    }, risk.label))), el("div", { class: "field-label" }, "Ставка"), el("div", { class: "chips" }, ...amounts.map((amount) => el("button", {
+    }, `${value} рядов`))), el("div", { class: "field-label" }, "Ставка"), el("div", { class: "chips" }, ...amountChips.map((amount) => el("button", {
         class: `chip${amount * GRAM === ui.plinkoAmount ? " is-active" : ""}`,
         onClick: () => {
             haptic("light");

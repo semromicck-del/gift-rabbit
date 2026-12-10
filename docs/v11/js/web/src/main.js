@@ -12,7 +12,7 @@ const ui = {
     diceChance: 0.5,
     diceAmount: 5n * GRAM,
     rolling: false,
-    plinkoRisk: "medium",
+    plinkoRows: 12,
     plinkoAmount: 5n * GRAM,
 };
 const store = game();
@@ -78,8 +78,8 @@ const actions = {
     buyPot(count) {
         void store.buyPot(count);
     },
-    setPlinkoRisk(risk) {
-        ui.plinkoRisk = risk;
+    setPlinkoRows(rows) {
+        ui.plinkoRows = rows;
         render();
     },
     setPlinkoAmount(amount) {
@@ -92,7 +92,7 @@ const actions = {
         plinkoRunning = true;
         void (async () => {
             try {
-                await store.playPlinko(ui.plinkoAmount, ui.plinkoRisk);
+                await store.playPlinko(ui.plinkoAmount, ui.plinkoRows);
                 const result = store.getSnapshot().lastPlinko;
                 if (result)
                     await animatePlinko(result.path);
