@@ -143,7 +143,7 @@ async function animatePlinko(path) {
     }
     const slot = path.filter(Boolean).length;
     const finalX = width / 2 + (slot - (slots - 1) / 2) * step;
-    const finalY = top + rows * gap + 16 + slotH / 2;
+    const finalY = top + rows * gap + 14 + slotH / 2;
     ball.style.transform = `translate(${finalX}px, ${finalY}px)`;
     await sleep(180);
 }

@@ -201,8 +201,9 @@ export function potScreen(snapshot, actions) {
 }
 const PLINKO_W = 400;
 const PLINKO_TOP = 26;
-const PLINKO_ROW_GAP = 26;
+const PLINKO_BOARD_H = 380;
 const PLINKO_SLOT_H = 24;
+const PLINKO_SLOTS_GAP = 14;
 const SVG_NS = "http://www.w3.org/2000/svg";
 function svgNode(tag, attrs) {
     const node = document.createElementNS(SVG_NS, tag);
@@ -224,9 +225,13 @@ function slotColor(value) {
 export function plinkoBoard(rows, mults, hitSlot, slotWidth) {
     const slots = Math.max(mults.length, 1);
     const step = PLINKO_W / slots;
-    const rowsHeight = rows * PLINKO_ROW_GAP;
-    const slotsY = PLINKO_TOP + rowsHeight + 16;
-    const height = slotsY + PLINKO_SLOT_H + 10;
+    // окно постоянной высоты: треугольник вписывается в него при любом числе рядов
+    const height = PLINKO_BOARD_H;
+    const top = PLINKO_TOP;
+    const slotsY = height - PLINKO_SLOT_H - 16;
+    const gap = (slotsY - PLINKO_SLOTS_GAP - top) / rows;
+    const pegR = Math.min(5, Math.max(2.6, gap * 0.13));
+    const ballR = Math.min(8, Math.max(5, gap * 0.2));
     const svg = svgNode("svg", {
         viewBox: `0 0 ${PLINKO_W} ${height}`,
         class: "plinko__svg",
@@ -244,10 +249,10 @@ export function plinkoBoard(rows, mults, hitSlot, slotWidth) {
     // колы: первый ряд — 3 пина, дальше на один больше (как в игре-референсе)
     for (let row = 0; row < rows; row++) {
         const count = row + 3;
-        const y = PLINKO_TOP + (row + 1) * PLINKO_ROW_GAP;
+        const y = top + (row + 1) * gap;
         for (let j = 0; j < count; j++) {
             const x = PLINKO_W / 2 + (j - (count - 1) / 2) * step;
-            svg.append(svgNode("circle", { cx: x, cy: y, r: 3.2, fill: "#c9d3e2", opacity: 0.9 }));
+            svg.append(svgNode("circle", { cx: x, cy: y, r: pegR, fill: "#c9d3e2", opacity: 0.9 }));
         }
     }
     // лунки
@@ -280,14 +285,20 @@ export function plinkoBoard(rows, mults, hitSlot, slotWidth) {
     }
     // шарик
     const ball = svgNode("g", { class: "plinko__ball", id: "plinko-ball" });
-    ball.append(svgNode("circle", { cx: 0, cy: 0, r: 7, fill: "#ffd45e" }));
-    ball.append(svgNode("circle", { cx: -2, cy: -2, r: 2.6, fill: "#fff6cf", opacity: 0.9 }));
-    ball.style.transform = `translate(${PLINKO_W / 2}px, ${PLINKO_TOP / 2}px)`;
+    ball.append(svgNode("circle", { cx: 0, cy: 0, r: ballR, fill: "#ffd45e" }));
+    ball.append(svgNode("circle", {
+        cx: -ballR * 0.3,
+        cy: -ballR * 0.3,
+        r: ballR * 0.38,
+        fill: "#fff6cf",
+        opacity: 0.9,
+    }));
+    ball.style.transform = `translate(${PLINKO_W / 2}px, ${top / 2}px)`;
     svg.append(ball);
-    return { node: svg, height, width: PLINKO_W };
+    return { node: svg, height, width: PLINKO_W, top, gap };
 }
 export function plinkoScreen(snapshot, ui, actions) {
-    const options = snapshot.plinko?.options ?? [8, 12, 16];
+    const options = snapshot.plinko?.options ?? [6, 8, 12];
     const table = snapshot.plinko?.tables[String(ui.plinkoRows)];
     const rows = table?.rows ?? ui.plinkoRows;
     const mults = table?.multipliers ?? [];
@@ -302,8 +313,8 @@ export function plinkoScreen(snapshot, ui, actions) {
         "data-w": String(board.width),
         "data-rows": String(rows),
         "data-slots": String(slots),
-        "data-top": String(PLINKO_TOP),
-        "data-gap": String(PLINKO_ROW_GAP),
+        "data-top": String(board.top),
+        "data-gap": String(board.gap),
         "data-slot-h": String(PLINKO_SLOT_H),
     });
     boardWrap.append(board.node);
