@@ -336,22 +336,21 @@ export function plinkoScreen(snapshot, ui, actions) {
     });
     boardWrap.append(board.node);
     const amountChips = [1n, 5n, 10n, 25n];
-    const result = last
-        ? el("section", { class: `banner${last.payoutNano >= last.amountNano ? " is-win" : " is-lose"}` }, el("div", { class: "banner__title" }, `Лунка ${last.slot} · ×${last.multiplier}`), el("div", { class: "banner__text" }, `Выплата ${fmt(last.payoutNano)} GRAM`))
-        : null;
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Плинко"), el("button", {
+    return el("div", { class: "screen screen--plinko" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Плинко"), el("button", {
         class: "tut__link",
         onClick: () => {
             haptic("light");
             openTutorial();
         },
-    }, "Как играть")), boardWrap, result, el("div", { class: "field-label" }, "Рядов"), el("div", { class: "chips" }, ...options.map((value) => el("button", {
-        class: `chip${ui.plinkoRows === value ? " is-active" : ""}`,
+    }, "Как играть")), 
+    // выбор рядов — сверху, чтобы не листать к кнопке
+    el("div", { class: "plinko__rows" }, ...options.map((value) => el("button", {
+        class: `plinko__row-btn${ui.plinkoRows === value ? " is-active" : ""}`,
         onClick: () => {
             haptic("light");
             actions.setPlinkoRows(value);
         },
-    }, `${value} рядов`))), el("div", { class: "field-label" }, "Ставка"), el("div", { class: "chips" }, ...amountChips.map((amount) => el("button", {
+    }, `${value}`)), el("span", { class: "plinko__rtp" }, `RTP ${((table?.rtp ?? 0.95) * 100).toFixed(1)}%`)), boardWrap, el("div", { class: "field-label" }, "Ставка"), el("div", { class: "chips" }, ...amountChips.map((amount) => el("button", {
         class: `chip${amount * GRAM === ui.plinkoAmount ? " is-active" : ""}`,
         onClick: () => {
             haptic("light");

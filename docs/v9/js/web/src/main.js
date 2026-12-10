@@ -1,8 +1,8 @@
 import { el, mount, qs } from "./dom.js";
-import { game } from "./store.js";
+import { game, fmt } from "./store.js";
 import { openReel } from "./reel.js";
 import { renderScreen, tabBar } from "./screens.js";
-import { isRealTelegram, telegram } from "./telegram.js";
+import { isRealTelegram, haptic, telegram } from "./telegram.js";
 const GRAM = 1000000000n;
 /** Анимация кролика 2.5 секунды; чуть замедляем и держим паузу до результата. */
 const MIN_ROLL_MS = 2750;
@@ -94,8 +94,13 @@ const actions = {
             try {
                 await store.playPlinko(ui.plinkoAmount, ui.plinkoRows);
                 const result = store.getSnapshot().lastPlinko;
-                if (result)
+                if (result) {
                     await animatePlinko(result.path);
+                    const win = result.payoutNano >= result.amountNano;
+                    const delta = win ? result.payoutNano - result.amountNano : result.amountNano - result.payoutNano;
+                    showToast(`${win ? "+" : "−"}${fmt(delta)} GRAM · ×${result.multiplier}`, win ? "win" : "lose");
+                    haptic(win ? "success" : "error");
+                }
             }
             finally {
                 plinkoRunning = false;
@@ -117,6 +122,20 @@ let opening = false;
 let loadingUntil = 0;
 let plinkoRunning = false;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Плашка сверху: чтобы результат был виден без прокрутки к кнопке. */
+function showToast(text, kind) {
+    for (const old of document.querySelectorAll(".toast-top"))
+        old.remove();
+    const node = document.createElement("div");
+    node.className = `toast-top is-${kind}`;
+    node.textContent = text;
+    document.body.append(node);
+    requestAnimationFrame(() => node.classList.add("is-visible"));
+    window.setTimeout(() => {
+        node.classList.remove("is-visible");
+        window.setTimeout(() => node.remove(), 320);
+    }, 2600);
+}
 async function animatePlinko(path) {
     const ball = document.getElementById("plinko-ball");
     const board = document.querySelector(".plinko__board");

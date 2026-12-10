@@ -2394,3 +2394,77 @@ button:disabled {
 .plinko__ball {
   filter: drop-shadow(0 0 5px rgba(120, 200, 255, 0.85));
 }
+
+/* ========== v35: ????? ????? ??????? ? ??????????? ????????? ========== */
+
+.screen--plinko {
+  gap: 10px;
+}
+
+.plinko__rows {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.plinko__row-btn {
+  flex: 0 0 auto;
+  min-width: 46px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--stroke);
+  color: #cfd8e6;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.plinko__row-btn.is-active {
+  background: linear-gradient(180deg, #00a6ff, #0072b8);
+  border-color: #8fd6ff;
+  color: #ffffff;
+  box-shadow: 0 6px 16px -6px rgba(0, 152, 234, 0.9);
+}
+
+.plinko__rtp {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.toast-top {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 80;
+  padding: 12px 18px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -160%);
+  transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.24s ease;
+  pointer-events: none;
+}
+
+.toast-top.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.toast-top.is-win {
+  background: linear-gradient(180deg, #23c47f, #0f8b55);
+  color: #ffffff;
+  box-shadow: 0 10px 26px -10px rgba(35, 196, 127, 0.9);
+}
+
+.toast-top.is-lose {
+  background: linear-gradient(180deg, #3a4152, #212836);
+  color: #d5deeb;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.8);
+}
