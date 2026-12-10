@@ -2126,3 +2126,45 @@ button:disabled {
   outline: 2px solid #ffffff;
   box-shadow: 0 0 18px rgba(255, 255, 255, 0.75);
 }
+
+/* ========== v33: ?????? ?? SVG — ?????? ?? ???????? ========== */
+
+.plinko__board {
+  padding: 8px 6px 6px;
+  height: auto;
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(0, 152, 234, 0.14), rgba(255, 255, 255, 0.02) 60%),
+    rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(69, 193, 255, 0.18);
+}
+
+.plinko__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.plinko__ball {
+  transition: transform 85ms linear;
+  filter: drop-shadow(0 0 6px rgba(255, 200, 60, 0.85));
+}
+
+.plinko__peg,
+.plinko__slot,
+.plinko__drop,
+.plinko__slots {
+  display: none;
+}
+
+/* ????? ?????? ?????? SVG — ?????????? ?????? ????? ????? */
+.plinko__ball {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}

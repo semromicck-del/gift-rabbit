@@ -119,26 +119,32 @@ let plinkoRunning = false;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function animatePlinko(path) {
     const ball = document.getElementById("plinko-ball");
-    if (!ball)
+    const board = document.querySelector(".plinko__board");
+    if (!ball || !board)
         return;
+    const width = Number(board.dataset.w ?? 400);
+    const top = Number(board.dataset.top ?? 26);
+    const gap = Number(board.dataset.gap ?? 26);
+    const slotH = Number(board.dataset.slotH ?? 24);
     const rows = path.length;
     const slots = rows + 1;
-    const step = 100 / slots;
-    ball.style.left = "50%";
-    ball.style.top = "0%";
-    await sleep(30);
+    const step = width / slots;
+    ball.style.transition = "transform 85ms linear";
+    ball.style.transform = `translate(${width / 2}px, ${top / 2}px)`;
+    await sleep(20);
     let rights = 0;
-    for (let i = 0; i < rows; i++) {
-        if (path[i])
+    for (let i = 1; i <= rows; i++) {
+        if (path[i - 1])
             rights += 1;
-        const lefts = i + 1 - rights;
-        ball.style.left = `${50 + (rights - lefts) * (step / 2)}%`;
-        ball.style.top = `${((i + 1) / (rows + 1)) * 78}%`;
+        const lefts = i - rights;
+        const x = width / 2 + (rights - lefts) * (step / 2);
+        ball.style.transform = `translate(${x}px, ${top + i * gap}px)`;
         await sleep(85);
     }
     const slot = path.filter(Boolean).length;
-    ball.style.left = `${50 + (slot - (slots - 1) / 2) * step}%`;
-    ball.style.top = "100%";
+    const finalX = width / 2 + (slot - (slots - 1) / 2) * step;
+    const finalY = top + rows * gap + 16 + slotH / 2;
+    ball.style.transform = `translate(${finalX}px, ${finalY}px)`;
     await sleep(180);
 }
 const MIN_LOADING_MS = 2000;

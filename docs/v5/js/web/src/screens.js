@@ -198,37 +198,113 @@ export function potScreen(snapshot, actions) {
         },
     }, `${count} бил.`))), el("div", { class: "field-label" }, "Участники"), participants, history, el("p", { class: "footnote" }, "Победитель забирает весь банк минус комиссия. Шанс пропорционален числу билетов. Если живых игроков нет, в котле участвует дом."));
 }
+const PLINKO_W = 400;
+const PLINKO_TOP = 26;
+const PLINKO_ROW_GAP = 26;
+const PLINKO_SLOT_H = 24;
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svgNode(tag, attrs) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [key, value] of Object.entries(attrs))
+        node.setAttribute(key, String(value));
+    return node;
+}
+function slotColor(value) {
+    if (value >= 10)
+        return { fill: "#f4c81a", text: "#1a1400" };
+    if (value >= 5)
+        return { fill: "#d13b3b", text: "#ffffff" };
+    if (value >= 2)
+        return { fill: "#7c3aed", text: "#ffffff" };
+    if (value >= 1)
+        return { fill: "#3b4fd8", text: "#ffffff" };
+    return { fill: "#2a2f3a", text: "#c9d3e0" };
+}
+export function plinkoBoard(rows, mults, hitSlot, slotWidth) {
+    const slots = Math.max(mults.length, 1);
+    const step = PLINKO_W / slots;
+    const rowsHeight = rows * PLINKO_ROW_GAP;
+    const slotsY = PLINKO_TOP + rowsHeight + 16;
+    const height = slotsY + PLINKO_SLOT_H + 10;
+    const svg = svgNode("svg", {
+        viewBox: `0 0 ${PLINKO_W} ${height}`,
+        class: "plinko__svg",
+        preserveAspectRatio: "xMidYMid meet",
+    });
+    // капсула, из которой выпадает шарик
+    svg.append(svgNode("rect", {
+        x: PLINKO_W / 2 - 13,
+        y: 0,
+        width: 26,
+        height: 12,
+        rx: 5,
+        fill: "#e8edf4",
+    }));
+    // колы
+    for (let row = 0; row < rows; row++) {
+        const count = row + 2;
+        const y = PLINKO_TOP + (row + 1) * PLINKO_ROW_GAP;
+        for (let j = 0; j < count; j++) {
+            const x = PLINKO_W / 2 + (j - (count - 1) / 2) * step;
+            svg.append(svgNode("circle", { cx: x, cy: y, r: 3.2, fill: "#c9d3e2", opacity: 0.9 }));
+        }
+    }
+    // лунки
+    const rectW = Math.max(step - 4, 12);
+    for (let i = 0; i < slots; i++) {
+        const x = PLINKO_W / 2 + (i - (slots - 1) / 2) * step;
+        const colors = slotColor(mults[i]);
+        const hit = hitSlot === i;
+        svg.append(svgNode("rect", {
+            x: x - rectW / 2,
+            y: slotsY,
+            width: rectW,
+            height: PLINKO_SLOT_H,
+            rx: 6,
+            fill: colors.fill,
+            stroke: hit ? "#ffffff" : "rgba(255,255,255,0.10)",
+            "stroke-width": hit ? 2 : 1,
+        }));
+        const label = svgNode("text", {
+            x,
+            y: slotsY + PLINKO_SLOT_H / 2 + 0.5,
+            "text-anchor": "middle",
+            "dominant-baseline": "middle",
+            fill: colors.text,
+            "font-size": slotWidth,
+            "font-weight": 700,
+        });
+        label.textContent = `${mults[i]}`;
+        svg.append(label);
+    }
+    // шарик
+    const ball = svgNode("g", { class: "plinko__ball", id: "plinko-ball" });
+    ball.append(svgNode("circle", { cx: 0, cy: 0, r: 7, fill: "#ffd45e" }));
+    ball.append(svgNode("circle", { cx: -2, cy: -2, r: 2.6, fill: "#fff6cf", opacity: 0.9 }));
+    ball.style.transform = `translate(${PLINKO_W / 2}px, ${PLINKO_TOP / 2}px)`;
+    svg.append(ball);
+    return { node: svg, height, width: PLINKO_W };
+}
 export function plinkoScreen(snapshot, ui, actions) {
     const table = snapshot.plinko?.tables[ui.plinkoRisk];
     const rows = table?.rows ?? 12;
     const mults = table?.multipliers ?? [];
     const slots = Math.max(mults.length, 1);
-    const step = 100 / slots;
     const last = snapshot.lastPlinko;
-    const pegs = [];
-    for (let row = 0; row < rows; row++) {
-        const count = row + 2;
-        for (let j = 0; j < count; j++) {
-            const x = 50 + (j - (count - 1) / 2) * step;
-            const y = ((row + 1) / (rows + 1)) * 78;
-            pegs.push(el("span", { class: "plinko__peg", style: { left: `${x}%`, top: `${y}%` } }));
-        }
-    }
-    const slotClass = (value) => {
-        if (value >= 10)
-            return " is-gold";
-        if (value >= 5)
-            return " is-red";
-        if (value >= 2)
-            return " is-purple";
-        if (value >= 1)
-            return " is-blue";
-        return "";
-    };
-    const board = el("section", { class: "plinko__board" }, el("div", { class: "plinko__drop" }), ...pegs, el("div", { class: "plinko__ball", id: "plinko-ball" }), el("div", { class: "plinko__slots" }, ...mults.map((value, index) => el("div", {
-        class: `plinko__slot${slotClass(value)}${last?.slot === index ? " is-hit" : ""}`,
-        style: { left: `${50 + (index - (slots - 1) / 2) * step}%`, width: `calc(${step}% - 3px)` },
-    }, `${value}`))));
+    // кегль подписи подбираем под ширину лунки, чтобы «24.4» не наезжало
+    const step = PLINKO_W / slots;
+    const fontSize = Math.min(11, Math.max(7.5, (step - 6) * 0.42));
+    const board = plinkoBoard(rows, mults, last?.slot ?? null, fontSize);
+    const boardWrap = el("section", {
+        class: "plinko__board",
+        "data-w": String(board.width),
+        "data-rows": String(rows),
+        "data-slots": String(slots),
+        "data-top": String(PLINKO_TOP),
+        "data-gap": String(PLINKO_ROW_GAP),
+        "data-slot-h": String(PLINKO_SLOT_H),
+    });
+    boardWrap.append(board.node);
     const risks = [
         { id: "low", label: "Легко" },
         { id: "medium", label: "Средне" },
@@ -238,7 +314,7 @@ export function plinkoScreen(snapshot, ui, actions) {
     const result = last
         ? el("section", { class: `banner${last.payoutNano >= last.amountNano ? " is-win" : " is-lose"}` }, el("div", { class: "banner__title" }, `Лунка ${last.slot} · ×${last.multiplier}`), el("div", { class: "banner__text" }, `Выплата ${fmt(last.payoutNano)} GRAM`))
         : null;
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Плинко"), el("span", { class: "screen__hint" }, `RTP ${((table?.rtp ?? 0.97) * 100).toFixed(1)}%`)), board, result, el("div", { class: "segmented" }, ...risks.map((risk) => el("button", {
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Плинко"), el("span", { class: "screen__hint" }, `RTP ${((table?.rtp ?? 0.97) * 100).toFixed(1)}%`)), boardWrap, result, el("div", { class: "segmented" }, ...risks.map((risk) => el("button", {
         class: `segmented__item${ui.plinkoRisk === risk.id ? " is-active" : ""}`,
         onClick: () => {
             haptic("light");
