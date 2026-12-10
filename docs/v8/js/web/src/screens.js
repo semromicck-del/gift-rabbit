@@ -231,7 +231,7 @@ export function plinkoBoard(rows, mults, hitSlot, slotWidth) {
     const slotsY = height - PLINKO_SLOT_H - 16;
     const gap = (slotsY - PLINKO_SLOTS_GAP - top) / rows;
     const pegR = Math.min(5, Math.max(2.6, gap * 0.13));
-    const ballR = Math.min(8, Math.max(5, gap * 0.2));
+    const ballR = Math.min(13, Math.max(8, gap * 0.34));
     const svg = svgNode("svg", {
         viewBox: `0 0 ${PLINKO_W} ${height}`,
         class: "plinko__svg",
@@ -283,15 +283,32 @@ export function plinkoBoard(rows, mults, hitSlot, slotWidth) {
         label.textContent = `${mults[i]}`;
         svg.append(label);
     }
-    // шарик
+    // шарик — заяц в синем круге
+    const clipId = "plinko-ball-clip";
+    const defs = svgNode("defs", {});
+    const clip = svgNode("clipPath", { id: clipId });
+    clip.append(svgNode("circle", { cx: 0, cy: 0, r: ballR }));
+    defs.append(clip);
+    svg.append(defs);
     const ball = svgNode("g", { class: "plinko__ball", id: "plinko-ball" });
-    ball.append(svgNode("circle", { cx: 0, cy: 0, r: ballR, fill: "#ffd45e" }));
+    const image = svgNode("image", {
+        x: -ballR,
+        y: -ballR,
+        width: ballR * 2,
+        height: ballR * 2,
+        preserveAspectRatio: "xMidYMid slice",
+        "clip-path": `url(#${clipId})`,
+    });
+    image.setAttribute("href", "./plinko-ball.webp");
+    image.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "./plinko-ball.webp");
+    ball.append(image);
     ball.append(svgNode("circle", {
-        cx: -ballR * 0.3,
-        cy: -ballR * 0.3,
-        r: ballR * 0.38,
-        fill: "#fff6cf",
-        opacity: 0.9,
+        cx: 0,
+        cy: 0,
+        r: ballR,
+        fill: "none",
+        stroke: "rgba(255,255,255,0.85)",
+        "stroke-width": Math.max(0.7, ballR * 0.08),
     }));
     ball.style.transform = `translate(${PLINKO_W / 2}px, ${top / 2}px)`;
     svg.append(ball);
