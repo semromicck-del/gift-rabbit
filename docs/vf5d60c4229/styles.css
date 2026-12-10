@@ -2468,3 +2468,61 @@ button:disabled {
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.8);
 }
+
+/* ========== v36: ???? ?????? ?? ???? ????? ========== */
+
+.bet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bet__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--stroke);
+  transition: border-color 0.18s ease;
+}
+
+.bet__field:focus-within {
+  border-color: rgba(69, 193, 255, 0.65);
+  box-shadow: 0 0 0 3px rgba(0, 152, 234, 0.14);
+}
+
+.bet__input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  color: #eef2f9;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.3px;
+  padding: 0;
+}
+
+.bet__input::placeholder {
+  color: #5d6779;
+}
+
+.bet__unit {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+
+.chips--tight .chip {
+  padding: 9px 12px;
+  font-size: 12px;
+  flex: 1;
+  min-width: 0;
+}

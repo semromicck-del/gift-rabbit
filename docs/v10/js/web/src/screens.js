@@ -83,6 +83,35 @@ function diceCube() {
     // Если библиотека не загрузилась — main.ts подставит эмодзи.
     return el("div", { class: "cube-stage" }, el("div", { class: "lottie-dice", id: "dice-anim" }));
 }
+/** Поле своей ставки + быстрые суммы одним блоком. */
+function betControl(value, presets, onChange) {
+    const input = el("input", {
+        class: "bet__input",
+        type: "text",
+        inputmode: "decimal",
+        autocomplete: "off",
+        value: fmt(value),
+        "aria-label": "Сумма ставки",
+        onChange: (event) => {
+            const target = event.target;
+            const raw = target.value.replace(",", ".").replace(/[^\d.]/g, "");
+            const parsed = Number(raw);
+            if (!Number.isFinite(parsed) || parsed <= 0) {
+                target.value = fmt(value);
+                return;
+            }
+            // не больше девяти знаков после запятой — точность нано-GRAM
+            onChange(BigInt(Math.round(parsed * 1e9)));
+        },
+    });
+    return el("div", { class: "bet" }, el("label", { class: "bet__field" }, input, el("span", { class: "bet__unit" }, "GRAM")), el("div", { class: "chips chips--tight" }, ...presets.map((preset) => el("button", {
+        class: `chip${preset === value ? " is-active" : ""}`,
+        onClick: () => {
+            haptic("light");
+            onChange(preset);
+        },
+    }, fmt(preset)))));
+}
 export function diceScreen(snapshot, ui, actions) {
     const last = snapshot.lastDice;
     const multiplier = 1 / ui.diceChance * 0.985;
@@ -97,13 +126,7 @@ export function diceScreen(snapshot, ui, actions) {
             haptic("light");
             actions.setChance(chance);
         },
-    }, `${(chance * 100).toFixed(0)}%`, el("small", {}, `×${(1 / chance * 0.985).toFixed(2)}`)))), el("div", { class: "field-label" }, "Ставка"), el("div", { class: "chips" }, ...amounts.map((amount) => el("button", {
-        class: `chip${amount * GRAM === ui.diceAmount ? " is-active" : ""}`,
-        onClick: () => {
-            haptic("light");
-            actions.setAmount(amount * GRAM);
-        },
-    }, `${amount} GRAM`))), el("button", {
+    }, `${(chance * 100).toFixed(0)}%`, el("small", {}, `×${(1 / chance * 0.985).toFixed(2)}`)))), el("div", { class: "field-label" }, "Ставка"), betControl(ui.diceAmount, amounts.map((amount) => amount * GRAM), actions.setAmount), el("button", {
         class: "btn btn--primary",
         disabled: snapshot.busy || undefined,
         onClick: () => {
@@ -350,13 +373,7 @@ export function plinkoScreen(snapshot, ui, actions) {
             haptic("light");
             actions.setPlinkoRows(value);
         },
-    }, `${value}`)), el("span", { class: "plinko__rtp" }, `RTP ${((table?.rtp ?? 0.95) * 100).toFixed(1)}%`)), boardWrap, el("div", { class: "field-label" }, "Ставка"), el("div", { class: "chips" }, ...amountChips.map((amount) => el("button", {
-        class: `chip${amount * GRAM === ui.plinkoAmount ? " is-active" : ""}`,
-        onClick: () => {
-            haptic("light");
-            actions.setPlinkoAmount(amount * GRAM);
-        },
-    }, `${amount} GRAM`))), el("button", {
+    }, `${value}`)), el("span", { class: "plinko__rtp" }, `RTP ${((table?.rtp ?? 0.95) * 100).toFixed(1)}%`)), boardWrap, el("div", { class: "field-label" }, "Ставка"), betControl(ui.plinkoAmount, amountChips.map((amount) => amount * GRAM), actions.setPlinkoAmount), el("button", {
         class: "btn btn--primary",
         disabled: snapshot.busy || undefined,
         onClick: () => {
