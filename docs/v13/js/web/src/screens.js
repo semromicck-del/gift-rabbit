@@ -3,6 +3,7 @@
  * Никаких фреймворков — только el() и данные из стора.
  */
 import { el } from "./dom.js";
+import { openTutorial } from "./tutorial.js";
 import { fmt, percent } from "./store.js";
 import { haptic } from "./telegram.js";
 const GRAM = 1000000000n;
@@ -314,7 +315,13 @@ export function plinkoScreen(snapshot, ui, actions) {
     const result = last
         ? el("section", { class: `banner${last.payoutNano >= last.amountNano ? " is-win" : " is-lose"}` }, el("div", { class: "banner__title" }, `Лунка ${last.slot} · ×${last.multiplier}`), el("div", { class: "banner__text" }, `Выплата ${fmt(last.payoutNano)} GRAM`))
         : null;
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Плинко"), el("span", { class: "screen__hint" }, `RTP ${((table?.rtp ?? 0.97) * 100).toFixed(1)}%`)), boardWrap, result, el("div", { class: "segmented" }, ...risks.map((risk) => el("button", {
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Плинко"), el("button", {
+        class: "tut__link",
+        onClick: () => {
+            haptic("light");
+            openTutorial();
+        },
+    }, "Как играть")), boardWrap, result, el("div", { class: "segmented" }, ...risks.map((risk) => el("button", {
         class: `segmented__item${ui.plinkoRisk === risk.id ? " is-active" : ""}`,
         onClick: () => {
             haptic("light");
