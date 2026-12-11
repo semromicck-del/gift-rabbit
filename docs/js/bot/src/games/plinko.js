@@ -1,17 +1,20 @@
 /**
  * Плинко. Число рядов выбирает игрок: 8, 10 или 12.
- * У каждого варианта своя таблица множителей и свой RTP.
+ *
+ * Формы таблиц фиксированы, а масштаб считается так, чтобы матожидание
+ * было ровно TARGET_RTP. Чтобы поменять маржу — достаточно одной цифры.
  */
 export const ROW_OPTIONS = [8, 10, 12];
-/** Таблицы множителей по числу рядов (симметричные). */
-export const TABLES = {
-    // 9 лунок, RTP ≈ 97.0%
+/** Сколько возвращается игрокам. 0.92 = маржа заведения 8%. */
+export const TARGET_RTP = 0.92;
+/** Базовые формы выплат по лункам (симметричные), до масштабирования. */
+export const SHAPES = {
     8: [32, 4, 1.3, 0.3, 0.2, 0.3, 1.3, 4, 32],
-    // 11 лунок, RTP ≈ 95.0%
     10: [42, 8, 2, 1.2, 0.5, 0.2, 0.5, 1.2, 2, 8, 42],
-    // 13 лунок, RTP ≈ 95.0%
     12: [18, 9.2, 3.2, 1.6, 1.2, 0.6, 0.4, 0.6, 1.2, 1.6, 3.2, 9.2, 18],
 };
+/** Совместимый экспорт: те же формы, что и раньше. */
+export const TABLES = SHAPES;
 export function isRows(value) {
     return ROW_OPTIONS.includes(value);
 }
@@ -24,10 +27,13 @@ export function slotCount(rows) {
     return rows + 1;
 }
 export function multipliers(rows) {
-    const table = TABLES[rows];
-    if (!table)
+    const shape = SHAPES[rows];
+    if (!shape)
         throw new Error(`Нет таблицы для ${rows} рядов`);
-    return table;
+    const probabilities = slotProbabilities(rows);
+    const baseEv = shape.reduce((sum, value, index) => sum + value * probabilities[index], 0);
+    const scale = TARGET_RTP / baseEv;
+    return shape.map((value) => Math.max(0.1, Math.round(value * scale * 100) / 100));
 }
 /** Биномиальное распределение: шанс попасть в лунку k из n рядов. */
 export function slotProbabilities(rows) {
