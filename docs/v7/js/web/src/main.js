@@ -98,8 +98,18 @@ const actions = {
                     await animatePlinko(result.path);
                     const win = result.payoutNano >= result.amountNano;
                     const delta = win ? result.payoutNano - result.amountNano : result.amountNano - result.payoutNano;
-                    showToast(`${win ? "+" : "−"}${fmt(delta)} GRAM · ×${result.multiplier}`, win ? "win" : "lose");
-                    haptic(win ? "success" : "error");
+                    if (result.payoutNano === result.amountNano) {
+                        showToast(`Возврат ставки · ×${result.multiplier}`, "even");
+                        haptic("light");
+                    }
+                    else if (win) {
+                        showToast(`+${fmt(delta)} GRAM · ×${result.multiplier}`, "win");
+                        haptic("success");
+                    }
+                    else {
+                        showToast(`−${fmt(delta)} GRAM · ×${result.multiplier}`, "lose");
+                        haptic("error");
+                    }
                 }
             }
             finally {
