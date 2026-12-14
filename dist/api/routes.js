@@ -47,6 +47,10 @@ function statePayload(service, user) {
         stake: stake ? { id: stake.id, model: stake.model, priceNano: stake.priceNano.toString() } : null,
         commitment: user.commitment,
         nonce: user.nonce,
+        guarantee: {
+            losses: user.plinkoLosses ?? 0,
+            at: 4,
+        },
     };
 }
 function potPayload(service, user) {
@@ -204,6 +208,7 @@ export async function handleApi(req, res, ctx) {
                     payoutNano: result.payoutNano.toString(),
                     amountNano: result.amountNano.toString(),
                     rows: result.rows,
+                    guaranteed: result.guaranteed,
                 },
                 state: statePayload(ctx.service, user),
             });

@@ -2534,3 +2534,22 @@ button:disabled {
   border: 1px solid rgba(140, 200, 255, 0.25);
   box-shadow: 0 10px 26px -12px rgba(0, 90, 160, 0.9);
 }
+
+/* ========== v37: ??????? ???????? ? ?????? ========== */
+
+.plinko__guarantee {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--stroke);
+}
+
+.plinko__guarantee.is-ready {
+  color: #9ff0c6;
+  background: rgba(47, 212, 138, 0.1);
+  border-color: rgba(47, 212, 138, 0.45);
+}
