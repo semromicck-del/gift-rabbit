@@ -7,6 +7,7 @@
  */
 import { el, clear } from "./dom.js";
 import { haptic } from "./telegram.js";
+import { multipliers as plinkoMultipliers } from "../../bot/src/games/plinko.js";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const LEVELS = [
     {
@@ -84,7 +85,7 @@ const LEVELS = [
             "Вероятность ячейки — это число путей, ведущих в неё, делённое на 256.",
             "Крайние лунки выпадают примерно раз в 256 бросков, зато платят в 5 раз больше ставки.",
         ],
-        multipliers: [30.3, 3.8, 1.2, 0.3, 0.2, 0.3, 1.2, 3.8, 30.3],
+        multipliers: plinkoMultipliers(8),
         quiz: [
             {
                 text: "Вероятность крайней ячейки при 8 рядах?",
@@ -115,7 +116,7 @@ const LEVELS = [
             "Здесь C(n,k) — число сочетаний: сколько способов выбрать k отклонений вправо из n рядов.",
             "Порядок отклонений не важен, важно только их количество — поэтому пути «складываются» в одну ячейку.",
         ],
-        multipliers: [17.4, 8.9, 3.1, 1.6, 1.2, 0.6, 0.4, 0.6, 1.2, 1.6, 3.1, 8.9, 17.4],
+        multipliers: plinkoMultipliers(12),
         quiz: [
             {
                 text: "Что означает C(12,5)?",
