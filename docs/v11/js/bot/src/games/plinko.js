@@ -10,11 +10,11 @@ export const TARGET_RTP = 0.88;
 /** Базовые формы выплат по лункам (симметричные), до масштабирования. */
 export const SHAPES = {
     // центр 1× (возврат ставки), край ~20×
-    8: [19.6, 2, 0.9, 0.3, 1, 0.3, 0.9, 2, 19.6],
+    8: [19.6, 2, 0.9, 0.3, 1.1, 0.3, 0.9, 2, 19.6],
     // центр 1×, край ~99×
-    10: [98.6, 2.5, 1.2, 0.7, 0.3, 1, 0.3, 0.7, 1.2, 2.5, 98.6],
+    10: [98.6, 2.5, 1.2, 0.7, 0.3, 1.1, 0.3, 0.7, 1.2, 2.5, 98.6],
     // центр 1×, край ~457×
-    12: [456.6, 2.5, 1.5, 1.0, 0.6, 0.3, 1, 0.3, 0.6, 1.0, 1.5, 2.5, 456.6],
+    12: [456.6, 2.5, 1.5, 1.0, 0.6, 0.3, 1.1, 0.3, 0.6, 1.0, 1.5, 2.5, 456.6],
 };
 /** Совместимый экспорт: те же формы, что и раньше. */
 export const TABLES = SHAPES;
@@ -34,9 +34,12 @@ export function multipliers(rows) {
     if (!shape)
         throw new Error(`Нет таблицы для ${rows} рядов`);
     const probabilities = slotProbabilities(rows);
-    const baseEv = shape.reduce((sum, value, index) => sum + value * probabilities[index], 0);
-    const scale = TARGET_RTP / baseEv;
-    return shape.map((value) => Math.max(0.1, Math.round(value * scale * 100) / 100));
+    const center = Math.floor(rows / 2);
+    const centerValue = shape[center];
+    // центр фиксирован (1.1×), остальные лунки масштабируются под общий RTP
+    const othersEv = shape.reduce((sum, value, index) => (index === center ? sum : sum + value * probabilities[index]), 0);
+    const scale = Math.max(0, (TARGET_RTP - centerValue * probabilities[center]) / othersEv);
+    return shape.map((value, index) => index === center ? value : Math.max(0.1, Math.round(value * scale * 100) / 100));
 }
 /** Биномиальное распределение: шанс попасть в лунку k из n рядов. */
 export function slotProbabilities(rows) {
