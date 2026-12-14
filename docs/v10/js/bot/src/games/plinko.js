@@ -35,10 +35,10 @@ export function multipliers(rows) {
     if (!shape)
         throw new Error(`Нет таблицы для ${rows} рядов`);
     const probabilities = slotProbabilities(rows);
-    const baseEv = shape.reduce((sum, value, index) => sum + value * probabilities[index], 0);
-    const scale = TARGET_RTP / baseEv;
     const center = Math.floor(rows / 2);
-    // остальные лунки считаются как раньше; центр просто заменяется на 1.1×
+    // центр фиксирован (1.1×), остальные лунки масштабируются под RTP 88%
+    const othersEv = shape.reduce((sum, value, index) => (index === center ? sum : sum + value * probabilities[index]), 0);
+    const scale = Math.max(0, (TARGET_RTP - CENTER_MULTIPLIER * probabilities[center]) / othersEv);
     return shape.map((value, index) => index === center ? CENTER_MULTIPLIER : Math.max(0.1, Math.round(value * scale * 100) / 100));
 }
 /** Биномиальное распределение: шанс попасть в лунку k из n рядов. */
