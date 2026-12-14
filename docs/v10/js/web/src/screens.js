@@ -3,7 +3,6 @@
  * Никаких фреймворков — только el() и данные из стора.
  */
 import { el } from "./dom.js";
-import { openTutorial } from "./tutorial.js";
 import { fmt, percent } from "./store.js";
 import { haptic } from "./telegram.js";
 const GRAM = 1000000000n;
@@ -359,13 +358,7 @@ export function plinkoScreen(snapshot, ui, actions) {
     });
     boardWrap.append(board.node);
     const amountChips = [1n, 5n, 10n, 25n];
-    return el("div", { class: "screen screen--plinko" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Плинко"), el("button", {
-        class: "tut__link",
-        onClick: () => {
-            haptic("light");
-            openTutorial();
-        },
-    }, "Как играть")), 
+    return el("div", { class: "screen screen--plinko" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Плинко")), 
     // выбор рядов — сверху, чтобы не листать к кнопке
     el("div", { class: "plinko__rows" }, ...options.map((value) => el("button", {
         class: `plinko__row-btn${ui.plinkoRows === value ? " is-active" : ""}`,
@@ -373,16 +366,14 @@ export function plinkoScreen(snapshot, ui, actions) {
             haptic("light");
             actions.setPlinkoRows(value);
         },
-    }, `${value}`)), el("span", { class: "plinko__rtp" }, `RTP ${((table?.rtp ?? 0.95) * 100).toFixed(1)}%`)), el("div", { class: `plinko__guarantee${snapshot.guarantee.losses >= snapshot.guarantee.at ? " is-ready" : ""}` }, snapshot.guarantee.losses >= snapshot.guarantee.at
-        ? `Гарантия готова: следующий бросок с прибылью (ставка не выше проигранных)`
-        : `Гарантия: ${snapshot.guarantee.losses} из ${snapshot.guarantee.at} проигрышей подряд`), boardWrap, el("div", { class: "field-label" }, "Ставка"), betControl(ui.plinkoAmount, amountChips.map((amount) => amount * GRAM), actions.setPlinkoAmount), el("button", {
+    }, `${value}`)), el("span", { class: "plinko__rtp" }, `RTP ${((table?.rtp ?? 0.95) * 100).toFixed(1)}%`)), boardWrap, el("div", { class: "field-label" }, "Ставка"), betControl(ui.plinkoAmount, amountChips.map((amount) => amount * GRAM), actions.setPlinkoAmount), el("button", {
         class: "btn btn--primary",
         disabled: snapshot.busy || undefined,
         onClick: () => {
             haptic("medium");
             actions.playPlinko();
         },
-    }, snapshot.busy ? "Шарик летит…" : `Бросить · ${fmt(ui.plinkoAmount)} GRAM`), el("p", { class: "footnote" }, "Шарик на каждом ряду уходит влево или вправо с равным шансом. Лунка определяет выплату, крайние — самые дорогие. После 4 проигрышей подряд следующий бросок гарантированно попадает в наименьший прибыльный слот, если ставка не выше каждой из этих четырёх."));
+    }, snapshot.busy ? "Шарик летит…" : `Бросить · ${fmt(ui.plinkoAmount)} GRAM`), el("p", { class: "footnote" }, "Шарик на каждом ряду уходит влево или вправо с равным шансом. Лунка определяет выплату, крайние — самые дорогие."));
 }
 export function renderScreen(snapshot, ui, actions) {
     switch (ui.tab) {

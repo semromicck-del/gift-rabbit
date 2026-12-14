@@ -23,7 +23,6 @@ const empty = () => ({
     stake: null,
     commitment: "",
     nonce: 0,
-    guarantee: { losses: 0, at: 4 },
     boxes: [],
     pot: null,
     plinko: null,
@@ -64,7 +63,6 @@ class GameStore {
             stake: state.stake ? { ...state.stake, priceNano: BigInt(state.stake.priceNano), state: "vaulted" } : null,
             commitment: state.commitment,
             nonce: state.nonce,
-            guarantee: state.guarantee ?? { losses: 0, at: 4 },
             history: this.history.slice(-14),
             error: null,
         };

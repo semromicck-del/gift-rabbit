@@ -103,7 +103,7 @@ const actions = {
                         haptic("light");
                     }
                     else if (win) {
-                        showToast(`${result.guaranteed ? "Гарантия · " : ""}+${fmt(delta)} GRAM · ×${result.multiplier}`, "win");
+                        showToast(`+${fmt(delta)} GRAM · ×${result.multiplier}`, "win");
                         haptic("success");
                     }
                     else {

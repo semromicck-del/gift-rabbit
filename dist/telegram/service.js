@@ -210,40 +210,13 @@ export class GameService {
             meta: { type: "plinko", roundId },
         });
         const ctx = this.ctxFor(user, "plinko");
-        // Честная гарантия: после четырёх проигрышей подряд следующий бросок
-        // гарантированно попадает в наименьший прибыльный слот, но только если
-        // ставка не больше самой маленькой из этих четырёх.
-        const stakes = (user.plinkoStakes ?? []).map((value) => BigInt(value));
-        const minStake = stakes.length > 0 ? stakes.reduce((a, b) => (a < b ? a : b)) : 0n;
-        const guaranteed = (user.plinkoLosses ?? 0) >= 4 && stakes.length === 4 && amountNano <= minStake;
-        let path;
-        if (guaranteed) {
-            let bestSlot = -1;
-            const table = multipliers(rows);
-            for (let i = 0; i < table.length; i++) {
-                if (table[i] > 1 && (bestSlot === -1 || table[i] < table[bestSlot]))
-                    bestSlot = i;
-            }
-            path = this.pathToSlot(ctx, rows, bestSlot < 0 ? 0 : bestSlot, 500);
-        }
-        else {
-            path = [];
-            for (let i = 0; i < rows; i++) {
-                path.push(rollFloatAt(ctx, i) >= 0.5);
-            }
+        const path = [];
+        for (let i = 0; i < rows; i++) {
+            path.push(rollFloatAt(ctx, i) >= 0.5);
         }
         const slot = path.reduce((sum, right) => sum + (right ? 1 : 0), 0);
         const multiplier = multiplierFor(rows, slot);
         const payoutNano = mulFloatFloor(amountNano, multiplier);
-        // Обновляем серию проигрышей.
-        if (payoutNano < amountNano) {
-            user.plinkoLosses = (user.plinkoLosses ?? 0) + 1;
-            user.plinkoStakes = [...(user.plinkoStakes ?? []), amountNano.toString()].slice(-4);
-        }
-        else {
-            user.plinkoLosses = 0;
-            user.plinkoStakes = [];
-        }
         this.ledger.post({
             id: `${roundId}:settle`,
             entries: [
@@ -253,21 +226,7 @@ export class GameService {
             ],
             meta: { type: "plinko", roundId, slot },
         });
-        return { path, slot, multiplier, payoutNano, amountNano, rows, guaranteed };
-    }
-    /** Случайный путь с ровно `slot` правыми шагами. */
-    pathToSlot(ctx, rows, slot, nonceBase) {
-        const path = [];
-        let rightsLeft = slot;
-        for (let i = 0; i < rows; i++) {
-            const stepsLeft = rows - i;
-            const roll = rollFloatAt(ctx, nonceBase + i);
-            const right = rightsLeft > 0 && (rightsLeft >= stepsLeft || roll < rightsLeft / stepsLeft);
-            path.push(right);
-            if (right)
-                rightsLeft -= 1;
-        }
-        return path;
+        return { path, slot, multiplier, payoutNano, amountNano, rows };
     }
     // ---------- Общий котёл ----------
     ensurePot(now = Date.now()) {
