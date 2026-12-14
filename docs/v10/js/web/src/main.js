@@ -14,6 +14,8 @@ const ui = {
     rolling: false,
     plinkoRows: 12,
     plinkoAmount: 5n * GRAM,
+    coinSide: "heads",
+    coinAmount: 5n * GRAM,
 };
 const store = game();
 const actions = {
@@ -86,6 +88,44 @@ const actions = {
         ui.plinkoAmount = amount;
         render();
     },
+    setCoinSide(side) {
+        ui.coinSide = side;
+        render();
+    },
+    setCoinAmount(amount) {
+        ui.coinAmount = amount;
+        render();
+    },
+    flipCoin() {
+        if (coinFlipping)
+            return;
+        coinFlipping = true;
+        void (async () => {
+            try {
+                await store.playCoin(ui.coinAmount, ui.coinSide);
+                const result = store.getSnapshot().lastCoin;
+                if (result) {
+                    haptic(result.win ? "success" : "error");
+                    const coin = document.getElementById("coin");
+                    if (coin) {
+                        const deg = 4 * 360 + (result.side === "tails" ? 180 : 0);
+                        coin.style.transform = `rotateY(${deg}deg)`;
+                        await sleep(1150);
+                    }
+                    if (result.win) {
+                        showToast(`+${fmt(result.payoutNano - result.amountNano)} GRAM · ×1.9`, "win");
+                    }
+                    else {
+                        showToast(`−${fmt(result.amountNano)} GRAM`, "lose");
+                    }
+                }
+            }
+            finally {
+                coinFlipping = false;
+                render();
+            }
+        })();
+    },
     playPlinko() {
         if (plinkoRunning)
             return;
@@ -131,6 +171,7 @@ let mountedTab = null;
 let opening = false;
 let loadingUntil = 0;
 let plinkoRunning = false;
+let coinFlipping = false;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /** Плашка сверху: чтобы результат был виден без прокрутки к кнопке. */
 function showToast(text, kind) {
@@ -267,6 +308,8 @@ function render() {
     if (ui.rolling && rollingMounted && ui.tab === mountedTab)
         return;
     if (plinkoRunning && ui.tab === mountedTab)
+        return;
+    if (coinFlipping && ui.tab === mountedTab)
         return;
     if (!snapshot.ready) {
         if (!loadingUntil)

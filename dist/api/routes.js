@@ -209,6 +209,24 @@ export async function handleApi(req, res, ctx) {
             });
             return true;
         }
+        if (req.method === "POST" && url.pathname === "/api/coin") {
+            const body = await readBody(req);
+            const amount = BigInt(String(body.amount ?? "0"));
+            const side = String(body.side ?? "heads");
+            const result = ctx.service.playCoin(user, amount, side);
+            ctx.persist();
+            json(res, 200, {
+                result: {
+                    side: result.side,
+                    win: result.win,
+                    multiplier: result.multiplier,
+                    payoutNano: result.payoutNano.toString(),
+                    amountNano: result.amountNano.toString(),
+                },
+                state: statePayload(ctx.service, user),
+            });
+            return true;
+        }
         json(res, 404, { error: "Неизвестный метод" });
         return true;
     }

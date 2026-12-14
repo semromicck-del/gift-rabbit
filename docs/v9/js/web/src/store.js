@@ -27,6 +27,7 @@ const empty = () => ({
     pot: null,
     plinko: null,
     lastPlinko: null,
+    lastCoin: null,
     history: [],
     lastDice: null,
     lastUpgrade: null,
@@ -228,6 +229,29 @@ class GameStore {
             this.snapshot = {
                 ...this.snapshot,
                 lastPlinko: {
+                    ...data.result,
+                    payoutNano: BigInt(data.result.payoutNano),
+                    amountNano: BigInt(data.result.amountNano),
+                },
+            };
+            this.applyState(data.state);
+        }
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
+        }
+        finally {
+            this.patch({ busy: false });
+        }
+    }
+    async playCoin(amountNano, side) {
+        if (this.snapshot.busy)
+            return;
+        this.patch({ busy: true, error: null });
+        try {
+            const data = await this.request("/api/coin", { amount: amountNano.toString(), side });
+            this.snapshot = {
+                ...this.snapshot,
+                lastCoin: {
                     ...data.result,
                     payoutNano: BigInt(data.result.payoutNano),
                     amountNano: BigInt(data.result.amountNano),

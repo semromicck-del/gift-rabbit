@@ -69,7 +69,7 @@ export function homeScreen(snapshot, actions) {
         subtitle: "призы из вольта",
         iconName: "box",
         onClick: () => actions.navigate("boxes"),
-    }), tile({ title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", onClick: () => actions.navigate("plinko") }), tile({ title: "Котёл", subtitle: "общий банк", iconName: "swords", onClick: () => actions.navigate("pot") })), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Перед игрой публикуется хеш секретного сида. Любой исход можно пересчитать после раскрытия."), el("code", { class: "note__code" }, snapshot.commitment.slice(0, 32))));
+    }), tile({ title: "Монетка", subtitle: "орёл или решка", iconName: "dice", onClick: () => actions.navigate("coin") }), tile({ title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", onClick: () => actions.navigate("plinko") }), tile({ title: "Котёл", subtitle: "общий банк", iconName: "swords", onClick: () => actions.navigate("pot") })), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Перед игрой публикуется хеш секретного сида. Любой исход можно пересчитать после раскрытия."), el("code", { class: "note__code" }, snapshot.commitment.slice(0, 32))));
 }
 function cubeFace(cls, dots, red = false) {
     return el("div", { class: `cube__face ${cls}` }, ...dots.map(([row, col]) => el("span", {
@@ -375,6 +375,37 @@ export function plinkoScreen(snapshot, ui, actions) {
         },
     }, snapshot.busy ? "Шарик летит…" : `Бросить · ${fmt(ui.plinkoAmount)} GRAM`), el("p", { class: "footnote" }, "Шарик на каждом ряду уходит влево или вправо с равным шансом. Лунка определяет выплату, крайние — самые дорогие."));
 }
+export function coinScreen(snapshot, ui, actions) {
+    const last = snapshot.lastCoin;
+    const sideName = (side) => (side === "heads" ? "Орёл" : "Решка");
+    const coin = el("div", {
+        class: `coin${last ? (last.side === "heads" ? " is-heads" : " is-tails") : ""}`,
+        id: "coin",
+    }, el("div", { class: "coin__face coin__face--heads" }, "О"), el("div", { class: "coin__face coin__face--tails" }, "Р"));
+    const sides = [
+        { id: "heads", label: "Орёл" },
+        { id: "tails", label: "Решка" },
+    ];
+    const hint = last
+        ? last.win
+            ? `Выпал ${sideName(last.side)} — вы угадали`
+            : `Выпал ${sideName(last.side)} — не угадали`
+        : "Выберите сторону и подбросьте";
+    return el("div", { class: "screen screen--coin" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Монетка")), el("div", { class: "coin-wrap" }, coin), el("div", { class: "coin__hint", id: "coin-hint" }, hint), el("div", { class: "chips" }, ...sides.map((side) => el("button", {
+        class: `chip${ui.coinSide === side.id ? " is-active" : ""}`,
+        onClick: () => {
+            haptic("light");
+            actions.setCoinSide(side.id);
+        },
+    }, side.label))), el("div", { class: "field-label" }, "Ставка"), betControl(ui.coinAmount, [1n * GRAM, 5n * GRAM, 10n * GRAM, 25n * GRAM], actions.setCoinAmount), el("button", {
+        class: "btn btn--primary",
+        disabled: snapshot.busy || undefined,
+        onClick: () => {
+            haptic("medium");
+            actions.flipCoin();
+        },
+    }, snapshot.busy ? "Монетка крутится…" : `Подбросить · ${fmt(ui.coinAmount)} GRAM`), el("p", { class: "footnote" }, "Честный 50/50 через проверяемый генератор. Угадали сторону — выплата ×1.9, не угадали — ставка сгорает."));
+}
 export function renderScreen(snapshot, ui, actions) {
     switch (ui.tab) {
         case "dice":
@@ -389,6 +420,8 @@ export function renderScreen(snapshot, ui, actions) {
             return potScreen(snapshot, actions);
         case "plinko":
             return plinkoScreen(snapshot, ui, actions);
+        case "coin":
+            return coinScreen(snapshot, ui, actions);
         default:
             return homeScreen(snapshot, actions);
     }

@@ -228,6 +228,46 @@ export class GameService {
         });
         return { path, slot, multiplier, payoutNano, amountNano, rows };
     }
+    /** Монетка: орёл/решка, честный 50/50, выплата ×1.9 (RTP 95%). */
+    static COIN_MULTIPLIER = 1.9;
+    playCoin(user, amountNano, sideInput) {
+        if (amountNano <= 0n)
+            throw new Error("Ставка должна быть больше нуля");
+        if (sideInput !== "heads" && sideInput !== "tails")
+            throw new Error("Неизвестная сторона монеты");
+        const side = sideInput;
+        if (this.balances(user).available < amountNano)
+            throw new Error("Недостаточно средств");
+        const roundId = this.nextTxId("coin");
+        this.ledger.post({
+            id: `${roundId}:lock`,
+            entries: [
+                { account: ACCOUNT.userAvailable(user.id), delta: -amountNano },
+                { account: ACCOUNT.userLocked(user.id), delta: amountNano },
+            ],
+            meta: { type: "coin", roundId },
+        });
+        const ctx = this.ctxFor(user, "coin");
+        const landed = rollFloatAt(ctx, 0) >= 0.5 ? "heads" : "tails";
+        const win = landed === side;
+        const payoutNano = win ? mulFloatFloor(amountNano, GameService.COIN_MULTIPLIER) : 0n;
+        this.ledger.post({
+            id: `${roundId}:settle`,
+            entries: [
+                { account: ACCOUNT.userLocked(user.id), delta: -amountNano },
+                { account: ACCOUNT.userAvailable(user.id), delta: payoutNano },
+                { account: ACCOUNT.houseBank, delta: -(payoutNano - amountNano) },
+            ],
+            meta: { type: "coin", roundId, landed },
+        });
+        return {
+            side: landed,
+            win,
+            multiplier: win ? GameService.COIN_MULTIPLIER : 0,
+            payoutNano,
+            amountNano,
+        };
+    }
     // ---------- Общий котёл ----------
     ensurePot(now = Date.now()) {
         if (this.pot && this.pot.endsAt > now)
