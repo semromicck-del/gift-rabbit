@@ -228,8 +228,9 @@ export class GameService {
         });
         return { path, slot, multiplier, payoutNano, amountNano, rows };
     }
-    /** Монетка: орёл/решка, честный 50/50, выплата ×1.9 (RTP 95%). */
+    /** Монетка: шанс угадать сторону 40%, выплата ×1.9 (RTP 76%). */
     static COIN_MULTIPLIER = 1.9;
+    static COIN_WIN_CHANCE = 0.4;
     playCoin(user, amountNano, sideInput) {
         if (amountNano <= 0n)
             throw new Error("Ставка должна быть больше нуля");
@@ -248,8 +249,9 @@ export class GameService {
             meta: { type: "coin", roundId },
         });
         const ctx = this.ctxFor(user, "coin");
-        const landed = rollFloatAt(ctx, 0) >= 0.5 ? "heads" : "tails";
-        const win = landed === side;
+        // шанс выигрыша для выбранной стороны — COIN_WIN_CHANCE (40%)
+        const win = rollFloatAt(ctx, 0) < GameService.COIN_WIN_CHANCE;
+        const landed = win ? side : side === "heads" ? "tails" : "heads";
         const payoutNano = win ? mulFloatFloor(amountNano, GameService.COIN_MULTIPLIER) : 0n;
         this.ledger.post({
             id: `${roundId}:settle`,

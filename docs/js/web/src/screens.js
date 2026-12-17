@@ -407,7 +407,7 @@ export function coinScreen(snapshot, ui, actions) {
             haptic("medium");
             actions.flipCoin();
         },
-    }, snapshot.busy ? "Монетка крутится…" : `Подбросить · ${fmt(ui.coinAmount)} GRAM`), el("p", { class: "footnote" }, "Честный 50/50 через проверяемый генератор. Угадали сторону — выплата ×1.9, не угадали — ставка сгорает."));
+    }, snapshot.busy ? "Монетка крутится…" : `Подбросить · ${fmt(ui.coinAmount)} GRAM`), el("p", { class: "footnote" }, "Шанс угадать сторону — 40% (проверяемый генератор). Угадали — выплата ×1.9, не угадали — ставка сгорает. Возврат игрокам — 76%."));
 }
 export function renderScreen(snapshot, ui, actions) {
     switch (ui.tab) {
