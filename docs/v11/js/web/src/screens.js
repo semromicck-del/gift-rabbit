@@ -378,10 +378,13 @@ export function plinkoScreen(snapshot, ui, actions) {
 export function coinScreen(snapshot, ui, actions) {
     const last = snapshot.lastCoin;
     const sideName = (side) => (side === "heads" ? "Орёл" : "Решка");
-    const coin = el("div", {
-        class: `coin${last ? (last.side === "heads" ? " is-heads" : " is-tails") : ""}`,
-        id: "coin",
-    }, el("div", { class: "coin__face coin__face--heads" }, "О"), el("div", { class: "coin__face coin__face--tails" }, "Р"));
+    const hasLottie = Boolean(window.lottie);
+    const coin = hasLottie
+        ? el("div", { class: "coin-lottie", id: "coin-anim" })
+        : el("div", {
+            class: `coin${last ? (last.side === "heads" ? " is-heads" : " is-tails") : ""}`,
+            id: "coin",
+        }, el("div", { class: "coin__face coin__face--heads" }, "О"), el("div", { class: "coin__face coin__face--tails" }, "Р"));
     const sides = [
         { id: "heads", label: "Орёл" },
         { id: "tails", label: "Решка" },

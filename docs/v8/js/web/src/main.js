@@ -172,6 +172,41 @@ let opening = false;
 let loadingUntil = 0;
 let plinkoRunning = false;
 let coinFlipping = false;
+let coinAnimation = null;
+function stopCoinAnimation() {
+    if (coinAnimation) {
+        coinAnimation.destroy();
+        coinAnimation = null;
+    }
+}
+function coinPath(side) {
+    return side === "tails" ? "./coin-crown.json" : "./coin-rabbit.json";
+}
+/** Статичный кадр монетки после броска (или в начале). */
+function mountCoinStill() {
+    const host = document.getElementById("coin-anim");
+    if (!host)
+        return;
+    const player = window.lottie;
+    if (!player)
+        return;
+    const last = store.getSnapshot().lastCoin;
+    const path = coinPath(last?.side ?? "heads");
+    stopCoinAnimation();
+    const animation = player.loadAnimation({
+        container: host,
+        renderer: "svg",
+        loop: false,
+        autoplay: false,
+        path,
+    });
+    coinAnimation = animation;
+    animation.addEventListener?.("DOMLoaded", () => {
+        const total = animation.totalFrames ?? 0;
+        const frame = last ? Math.max(0, total - 1) : 0;
+        animation.goToAndStop?.(frame, true);
+    });
+}
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /** Плашка сверху: чтобы результат был виден без прокрутки к кнопке. */
 function showToast(text, kind) {
@@ -333,6 +368,13 @@ function render() {
     mount(root, ...children);
     rollingMounted = ui.rolling;
     mountedTab = ui.tab;
+    if (ui.tab === "coin") {
+        if (!coinFlipping)
+            mountCoinStill();
+    }
+    else {
+        stopCoinAnimation();
+    }
     if (ui.rolling)
         playDiceAnimation();
     syncPotPolling();

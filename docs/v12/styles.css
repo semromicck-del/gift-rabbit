@@ -2612,3 +2612,18 @@ button:disabled {
   color: #c7d2e2;
   min-height: 20px;
 }
+
+/* ========== v39: Lottie-???????? ??????? ========== */
+
+.coin-lottie {
+  width: 220px;
+  max-width: 62vw;
+  aspect-ratio: 1 / 1;
+  display: block;
+}
+
+.coin-lottie svg {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
