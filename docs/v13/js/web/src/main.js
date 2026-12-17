@@ -106,11 +106,38 @@ const actions = {
                 const result = store.getSnapshot().lastCoin;
                 if (result) {
                     haptic(result.win ? "success" : "error");
-                    const coin = document.getElementById("coin");
-                    if (coin) {
-                        const deg = 4 * 360 + (result.side === "tails" ? 180 : 0);
-                        coin.style.transform = `rotateY(${deg}deg)`;
-                        await sleep(1150);
+                    const host = document.getElementById("coin-anim");
+                    const player = window.lottie;
+                    if (host && player) {
+                        stopCoinAnimation();
+                        const animation = player.loadAnimation({
+                            container: host,
+                            renderer: "svg",
+                            loop: false,
+                            autoplay: true,
+                            path: coinPath(result.side),
+                        });
+                        coinAnimation = animation;
+                        animation.setSpeed(1.5);
+                        await new Promise((resolve) => {
+                            let done = false;
+                            const finish = () => {
+                                if (done)
+                                    return;
+                                done = true;
+                                resolve();
+                            };
+                            animation.addEventListener?.("complete", finish);
+                            window.setTimeout(finish, 2600);
+                        });
+                    }
+                    else {
+                        const coin = document.getElementById("coin");
+                        if (coin) {
+                            const deg = 4 * 360 + (result.side === "tails" ? 180 : 0);
+                            coin.style.transform = `rotateY(${deg}deg)`;
+                            await sleep(1150);
+                        }
                     }
                     if (result.win) {
                         showToast(`+${fmt(result.payoutNano - result.amountNano)} GRAM · ×1.9`, "win");
