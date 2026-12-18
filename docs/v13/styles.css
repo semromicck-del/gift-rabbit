@@ -2627,3 +2627,43 @@ button:disabled {
   width: 100% !important;
   height: 100% !important;
 }
+
+/* ========== v40: ????? ?? ???????? ========== */
+
+.case-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.case__prizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+
+.case__prize {
+  min-width: 44px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--stroke);
+  color: #cfd8e6;
+}
+
+.case__prize.is-lose {
+  color: #ff9aa8;
+  border-color: rgba(255, 91, 120, 0.25);
+  background: rgba(255, 91, 120, 0.08);
+}
+
+.case__prize.is-win {
+  color: #8ff0b8;
+  border-color: rgba(47, 212, 138, 0.3);
+  background: rgba(47, 212, 138, 0.1);
+}

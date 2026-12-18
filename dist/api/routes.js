@@ -209,6 +209,39 @@ export async function handleApi(req, res, ctx) {
             });
             return true;
         }
+        if (req.method === "GET" && url.pathname === "/api/cases") {
+            json(res, 200, {
+                cases: ctx.service.cases().map((item) => ({
+                    id: item.id,
+                    name: item.name,
+                    hint: item.hint,
+                    priceNano: item.priceNano.toString(),
+                    evNano: item.evNano.toString(),
+                    rtp: item.rtp,
+                    prizes: item.prizes.map((prize) => ({
+                        amountNano: prize.amountNano.toString(),
+                        chance: prize.chance,
+                    })),
+                })),
+            });
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/cases/open") {
+            const body = await readBody(req);
+            const caseId = String(body.caseId ?? "");
+            const result = ctx.service.openCase(user, caseId);
+            ctx.persist();
+            json(res, 200, {
+                result: {
+                    caseId: result.caseId,
+                    prizeNano: result.prizeNano.toString(),
+                    priceNano: result.priceNano.toString(),
+                    rtp: result.rtp,
+                },
+                state: statePayload(ctx.service, user),
+            });
+            return true;
+        }
         if (req.method === "POST" && url.pathname === "/api/coin") {
             const body = await readBody(req);
             const amount = BigInt(String(body.amount ?? "0"));

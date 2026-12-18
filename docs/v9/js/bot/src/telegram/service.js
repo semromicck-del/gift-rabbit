@@ -10,6 +10,7 @@ import { playDiceRound } from "../engine/diceEngine.js";
 import { runUpgrade } from "../engine/upgradeEngine.js";
 import { BOXES, boxPrice, buildPool, drawModel, poolChances, poolEv } from "../games/boxes.js";
 import { ROW_OPTIONS, actualRtp, assertRows, multiplierFor, multipliers } from "../games/plinko.js";
+import { CASES, caseEv, caseRtp, caseWeightTotal, findCase, pickCasePrize } from "../games/cases.js";
 const DEMO_DEPOSIT = toNano("100");
 const STARTER_MODEL = "basic";
 const STARTER_PRICE = toNano("8");
@@ -227,6 +228,50 @@ export class GameService {
             meta: { type: "plinko", roundId, slot },
         });
         return { path, slot, multiplier, payoutNano, amountNano, rows };
+    }
+    // ---------- Кейсы со звёздами ----------
+    cases() {
+        return CASES.map((def) => ({
+            id: def.id,
+            name: def.name,
+            hint: def.hint,
+            priceNano: def.priceNano,
+            evNano: caseEv(def),
+            rtp: caseRtp(def),
+            prizes: def.prizes.map((prize) => ({
+                amountNano: prize.amountNano,
+                chance: prize.weight / caseWeightTotal(def),
+            })),
+        }));
+    }
+    openCase(user, caseId) {
+        const def = findCase(caseId);
+        if (!def)
+            throw new Error("Кейс не найден");
+        if (this.balances(user).available < def.priceNano)
+            throw new Error("Недостаточно средств");
+        const roundId = this.nextTxId("case");
+        this.ledger.post({
+            id: `${roundId}:lock`,
+            entries: [
+                { account: ACCOUNT.userAvailable(user.id), delta: -def.priceNano },
+                { account: ACCOUNT.userLocked(user.id), delta: def.priceNano },
+            ],
+            meta: { type: "case", roundId, caseId },
+        });
+        const ctx = this.ctxFor(user, "case");
+        const roll = rollFloatAt(ctx, 0);
+        const prize = pickCasePrize(def, roll);
+        this.ledger.post({
+            id: `${roundId}:settle`,
+            entries: [
+                { account: ACCOUNT.userLocked(user.id), delta: -def.priceNano },
+                { account: ACCOUNT.userAvailable(user.id), delta: prize.amountNano },
+                { account: ACCOUNT.houseBank, delta: def.priceNano - prize.amountNano },
+            ],
+            meta: { type: "case", roundId, caseId },
+        });
+        return { caseId: def.id, prizeNano: prize.amountNano, priceNano: def.priceNano, rtp: caseRtp(def) };
     }
     /** Монетка: шанс угадать сторону 40%, выплата ×1.9 (RTP 76%). */
     static COIN_MULTIPLIER = 1.9;

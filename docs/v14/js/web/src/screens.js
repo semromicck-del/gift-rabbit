@@ -193,7 +193,22 @@ export function boxesScreen(snapshot, actions) {
                 actions.openBox(box.id);
             },
         }, snapshot.busy ? "Открываем…" : `Открыть за ${fmt(box.priceNano)} GRAM`))));
-    return el("div", { class: "screen" }, header, balanceCard(snapshot), result, list, el("p", { class: "footnote" }, "Цена бокса считается от среднего содержимого с наценкой дома. Шансы показаны честно."));
+    const lastCase = snapshot.lastCase
+        ? el("section", { class: `banner${snapshot.lastCase.prizeNano > snapshot.lastCase.priceNano ? " is-win" : " is-lose"}` }, el("div", { class: "banner__title" }, `Кейс: выпало ${fmt(snapshot.lastCase.prizeNano)} GRAM`), el("div", { class: "banner__text" }, snapshot.lastCase.prizeNano > snapshot.lastCase.priceNano
+            ? "Больше цены кейса"
+            : "Меньше цены кейса"))
+        : null;
+    const casesSection = snapshot.cases.length === 0
+        ? null
+        : el("div", { class: "case-list" }, el("div", { class: "field-label" }, "Кейсы со звёздами"), ...snapshot.cases.map((item) => el("section", { class: "box case" }, el("div", { class: "box__top" }, el("div", { class: "box__head" }, el("div", {}, el("div", { class: "box__name" }, item.name), el("div", { class: "box__hint" }, item.hint))), el("div", { class: "box__price" }, `${fmt(item.priceNano)} GRAM`)), el("div", { class: "case__prizes" }, ...item.prizes.map((prize) => el("span", { class: `case__prize${prize.amountNano < item.priceNano ? " is-lose" : " is-win"}` }, `${fmt(prize.amountNano)}`))), el("div", { class: "box__chances" }, el("span", { class: "box__chance" }, `возврат ${(item.rtp * 100).toFixed(0)}%`), el("span", { class: "box__chance" }, `в среднем ${fmt(item.evNano)} GRAM`)), el("button", {
+            class: "btn btn--primary",
+            disabled: snapshot.busy || undefined,
+            onClick: () => {
+                haptic("medium");
+                actions.openCase(item.id);
+            },
+        }, snapshot.busy ? "Открываем…" : `Открыть за ${fmt(item.priceNano)} GRAM`))));
+    return el("div", { class: "screen" }, header, balanceCard(snapshot), result, lastCase, casesSection, list, el("p", { class: "footnote" }, "Цена бокса считается от среднего содержимого с наценкой дома. Шансы показаны честно."));
 }
 export function potScreen(snapshot, actions) {
     const pot = snapshot.pot;

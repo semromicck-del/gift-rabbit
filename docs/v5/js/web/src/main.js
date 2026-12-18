@@ -88,6 +88,18 @@ const actions = {
         ui.plinkoAmount = amount;
         render();
     },
+    openCase(caseId) {
+        void (async () => {
+            await store.openCase(caseId);
+            const result = store.getSnapshot().lastCase;
+            if (!result)
+                return;
+            const win = result.prizeNano > result.priceNano;
+            const delta = win ? result.prizeNano - result.priceNano : result.priceNano - result.priceNano;
+            showToast(win ? `+${fmt(delta)} GRAM` : `${fmt(result.prizeNano)} GRAM`, win ? "win" : "lose");
+            haptic(win ? "success" : "error");
+        })();
+    },
     setCoinSide(side) {
         ui.coinSide = side;
         render();

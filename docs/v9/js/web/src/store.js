@@ -24,6 +24,8 @@ const empty = () => ({
     commitment: "",
     nonce: 0,
     boxes: [],
+    cases: [],
+    lastCase: null,
     pot: null,
     plinko: null,
     lastPlinko: null,
@@ -91,13 +93,23 @@ class GameStore {
     async init() {
         this.patch({ busy: true });
         try {
-            const [state, boxes, plinko] = await Promise.all([
+            const [state, boxes, plinko, cases] = await Promise.all([
                 this.request("/api/state"),
                 this.request("/api/boxes").catch(() => ({ boxes: [] })),
                 this.request("/api/plinko").catch(() => null),
+                this.request("/api/cases").catch(() => ({ cases: [] })),
             ]);
             this.patch({
                 plinko,
+                cases: cases.cases.map((item) => ({
+                    id: item.id,
+                    name: item.name,
+                    hint: item.hint,
+                    priceNano: BigInt(item.priceNano),
+                    evNano: BigInt(item.evNano),
+                    rtp: item.rtp,
+                    prizes: item.prizes.map((prize) => ({ amountNano: BigInt(prize.amountNano), chance: prize.chance })),
+                })),
                 boxes: boxes.boxes.map((box) => ({
                     ...box,
                     priceNano: BigInt(box.priceNano),
@@ -255,6 +267,30 @@ class GameStore {
                     ...data.result,
                     payoutNano: BigInt(data.result.payoutNano),
                     amountNano: BigInt(data.result.amountNano),
+                },
+            };
+            this.applyState(data.state);
+        }
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
+        }
+        finally {
+            this.patch({ busy: false });
+        }
+    }
+    async openCase(caseId) {
+        if (this.snapshot.busy)
+            return;
+        this.patch({ busy: true, error: null });
+        try {
+            const data = await this.request("/api/cases/open", { caseId });
+            this.snapshot = {
+                ...this.snapshot,
+                lastCase: {
+                    caseId: data.result.caseId,
+                    prizeNano: BigInt(data.result.prizeNano),
+                    priceNano: BigInt(data.result.priceNano),
+                    rtp: data.result.rtp,
                 },
             };
             this.applyState(data.state);
