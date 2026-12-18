@@ -1,6 +1,7 @@
 import { el, mount, qs } from "./dom.js";
 import { game, fmt } from "./store.js";
 import { openReel } from "./reel.js";
+import { openCaseReel } from "./caseReel.js";
 import { renderScreen, tabBar } from "./screens.js";
 import { isRealTelegram, haptic, telegram } from "./telegram.js";
 const GRAM = 1000000000n;
@@ -89,15 +90,41 @@ const actions = {
         render();
     },
     openCase(caseId) {
+        if (caseOpening)
+            return;
+        const def = store.getSnapshot().cases.find((item) => item.id === caseId);
+        if (!def)
+            return;
+        caseOpening = true;
+        const reel = openCaseReel(def);
         void (async () => {
-            await store.openCase(caseId);
-            const result = store.getSnapshot().lastCase;
-            if (!result)
-                return;
-            const win = result.prizeNano > result.priceNano;
-            const delta = win ? result.prizeNano - result.priceNano : result.priceNano - result.priceNano;
-            showToast(win ? `+${fmt(delta)} GRAM` : `${fmt(result.prizeNano)} GRAM`, win ? "win" : "lose");
-            haptic(win ? "success" : "error");
+            try {
+                await store.openCase(caseId);
+                const result = store.getSnapshot().lastCase;
+                if (result) {
+                    await reel.play(result.prizeNano);
+                    reel.showPrize(result);
+                    const win = result.prizeNano > result.priceNano;
+                    if (win) {
+                        showToast(`+${fmt(result.prizeNano - result.priceNano)} GRAM`, "win");
+                        haptic("success");
+                    }
+                    else {
+                        showToast(`Выпало ${fmt(result.prizeNano)} GRAM`, "lose");
+                        haptic("error");
+                    }
+                }
+                else {
+                    reel.close();
+                }
+            }
+            catch {
+                reel.close();
+            }
+            finally {
+                caseOpening = false;
+                render();
+            }
         })();
     },
     setCoinSide(side) {
