@@ -211,6 +211,7 @@ let opening = false;
 let loadingUntil = 0;
 let plinkoRunning = false;
 let coinFlipping = false;
+let caseOpening = false;
 let coinAnimation = null;
 function stopCoinAnimation() {
     if (coinAnimation) {

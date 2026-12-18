@@ -2667,3 +2667,108 @@ button:disabled {
   border-color: rgba(47, 212, 138, 0.3);
   background: rgba(47, 212, 138, 0.1);
 }
+
+/* ========== v41: ??????? ?????? ========== */
+
+.case-reel__window {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--stroke);
+  padding: 18px 0;
+}
+
+.case-reel__strip {
+  display: flex;
+  gap: 10px;
+  will-change: transform;
+}
+
+.case-reel__cell {
+  flex: 0 0 88px;
+  height: 108px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--stroke);
+}
+
+.case-reel__star {
+  color: #ffd45e;
+  filter: drop-shadow(0 0 8px rgba(255, 200, 60, 0.5));
+  line-height: 0;
+}
+
+.case-reel__star svg {
+  display: block;
+}
+
+.case-reel__cell.is-lose .case-reel__star {
+  color: #8a93a8;
+  filter: none;
+}
+
+.case-reel__cell.is-win {
+  background: linear-gradient(180deg, rgba(255, 212, 94, 0.16), rgba(255, 212, 94, 0.04));
+  border-color: rgba(255, 212, 94, 0.45);
+}
+
+.case-reel__value {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #e6eefb;
+}
+
+.case-reel__pointer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent, #45c1ff, transparent);
+  box-shadow: 0 0 14px rgba(69, 193, 255, 0.9);
+}
+
+.case-reel__result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--stroke);
+}
+
+.case-reel__result.is-win {
+  border-color: rgba(255, 212, 94, 0.5);
+  background: radial-gradient(120% 120% at 50% 0%, rgba(255, 212, 94, 0.18), rgba(255, 255, 255, 0.02) 70%);
+}
+
+.case-reel__star--big {
+  color: #ffd45e;
+}
+
+.case-reel__star--big svg {
+  width: 64px;
+  height: 64px;
+}
+
+.case-reel__result.is-lose .case-reel__star--big {
+  color: #8a93a8;
+  filter: none;
+}
+
+.case-reel__result-value {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}

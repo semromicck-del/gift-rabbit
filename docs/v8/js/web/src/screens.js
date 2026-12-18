@@ -13,6 +13,7 @@ const ICONS = {
     profile: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>`,
     box: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 12 3l9 5.5v7L12 21l-9-5.5z"/><path d="M3 8.5 12 14l9-5.5"/><path d="M12 14v7"/></svg>`,
     swords: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4"/><path d="M14 4h6v6"/><path d="M4 14v6h6"/></svg>`,
+    star: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2l3 6.2 6.8.9-5 4.8 1.2 6.8L12 17.6 6 20.9 7.2 14 2.2 9.3 9 8.4z"/></svg>`,
 };
 function icon(name) {
     return el("span", { class: "icon", html: ICONS[name] ?? "" });
@@ -22,6 +23,7 @@ export function tabBar(active, actions) {
         { tab: "home", label: "Главная", icon: "home" },
         { tab: "dice", label: "Dice", icon: "dice" },
         { tab: "boxes", label: "Боксы", icon: "box" },
+        { tab: "cases", label: "Кейсы", icon: "star" },
         { tab: "upgrade", label: "Апгрейд", icon: "upgrade" },
         { tab: "profile", label: "Профиль", icon: "profile" },
     ];
@@ -69,7 +71,7 @@ export function homeScreen(snapshot, actions) {
         subtitle: "призы из вольта",
         iconName: "box",
         onClick: () => actions.navigate("boxes"),
-    }), tile({ title: "Монетка", subtitle: "орёл или решка", iconName: "dice", onClick: () => actions.navigate("coin") }), tile({ title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", onClick: () => actions.navigate("plinko") }), tile({ title: "Котёл", subtitle: "общий банк", iconName: "swords", onClick: () => actions.navigate("pot") })), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Перед игрой публикуется хеш секретного сида. Любой исход можно пересчитать после раскрытия."), el("code", { class: "note__code" }, snapshot.commitment.slice(0, 32))));
+    }), tile({ title: "Кейсы", subtitle: "звёзды и призы", iconName: "star", onClick: () => actions.navigate("cases") }), tile({ title: "Монетка", subtitle: "орёл или решка", iconName: "dice", onClick: () => actions.navigate("coin") }), tile({ title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", onClick: () => actions.navigate("plinko") }), tile({ title: "Котёл", subtitle: "общий банк", iconName: "swords", onClick: () => actions.navigate("pot") })), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Перед игрой публикуется хеш секретного сида. Любой исход можно пересчитать после раскрытия."), el("code", { class: "note__code" }, snapshot.commitment.slice(0, 32))));
 }
 function cubeFace(cls, dots, red = false) {
     return el("div", { class: `cube__face ${cls}` }, ...dots.map(([row, col]) => el("span", {
@@ -193,22 +195,25 @@ export function boxesScreen(snapshot, actions) {
                 actions.openBox(box.id);
             },
         }, snapshot.busy ? "Открываем…" : `Открыть за ${fmt(box.priceNano)} GRAM`))));
-    const lastCase = snapshot.lastCase
-        ? el("section", { class: `banner${snapshot.lastCase.prizeNano > snapshot.lastCase.priceNano ? " is-win" : " is-lose"}` }, el("div", { class: "banner__title" }, `Кейс: выпало ${fmt(snapshot.lastCase.prizeNano)} GRAM`), el("div", { class: "banner__text" }, snapshot.lastCase.prizeNano > snapshot.lastCase.priceNano
-            ? "Больше цены кейса"
-            : "Меньше цены кейса"))
+    return el("div", { class: "screen" }, header, balanceCard(snapshot), result, list, el("p", { class: "footnote" }, "Цена бокса считается от среднего содержимого с наценкой дома. Шансы показаны честно."));
+}
+export function casesScreen(snapshot, actions) {
+    const last = snapshot.lastCase;
+    const header = el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Кейсы"), el("span", { class: "screen__hint" }, "звёздные ящики"));
+    const result = last
+        ? el("section", { class: `banner${last.prizeNano > last.priceNano ? " is-win" : " is-lose"}` }, el("div", { class: "banner__title" }, `Выпало ${fmt(last.prizeNano)} GRAM`), el("div", { class: "banner__text" }, last.prizeNano > last.priceNano ? "Больше цены кейса" : "Меньше цены кейса"))
         : null;
-    const casesSection = snapshot.cases.length === 0
-        ? null
-        : el("div", { class: "case-list" }, el("div", { class: "field-label" }, "Кейсы со звёздами"), ...snapshot.cases.map((item) => el("section", { class: "box case" }, el("div", { class: "box__top" }, el("div", { class: "box__head" }, el("div", {}, el("div", { class: "box__name" }, item.name), el("div", { class: "box__hint" }, item.hint))), el("div", { class: "box__price" }, `${fmt(item.priceNano)} GRAM`)), el("div", { class: "case__prizes" }, ...item.prizes.map((prize) => el("span", { class: `case__prize${prize.amountNano < item.priceNano ? " is-lose" : " is-win"}` }, `${fmt(prize.amountNano)}`))), el("div", { class: "box__chances" }, el("span", { class: "box__chance" }, `возврат ${(item.rtp * 100).toFixed(0)}%`), el("span", { class: "box__chance" }, `в среднем ${fmt(item.evNano)} GRAM`)), el("button", {
+    const list = snapshot.cases.length === 0
+        ? el("div", { class: "empty" }, "Кейсов пока нет.")
+        : el("div", { class: "case-list" }, ...snapshot.cases.map((item) => el("section", { class: "box case" }, el("div", { class: "box__top" }, el("div", { class: "box__head" }, el("div", {}, el("div", { class: "box__name" }, item.name), el("div", { class: "box__hint" }, item.hint))), el("div", { class: "box__price" }, `${fmt(item.priceNano)} GRAM`)), el("div", { class: "case__prizes" }, ...item.prizes.map((prize) => el("span", { class: `case__prize${prize.amountNano < item.priceNano ? " is-lose" : " is-win"}` }, `${fmt(prize.amountNano)}`))), el("div", { class: "box__chances" }, el("span", { class: "box__chance" }, `возврат ${(item.rtp * 100).toFixed(0)}%`), el("span", { class: "box__chance" }, `в среднем ${fmt(item.evNano)} GRAM`)), el("button", {
             class: "btn btn--primary",
             disabled: snapshot.busy || undefined,
             onClick: () => {
                 haptic("medium");
                 actions.openCase(item.id);
             },
-        }, snapshot.busy ? "Открываем…" : `Открыть за ${fmt(item.priceNano)} GRAM`))));
-    return el("div", { class: "screen" }, header, balanceCard(snapshot), result, lastCase, casesSection, list, el("p", { class: "footnote" }, "Цена бокса считается от среднего содержимого с наценкой дома. Шансы показаны честно."));
+        }, snapshot.busy ? "Крутим…" : `Открыть за ${fmt(item.priceNano)} GRAM`))));
+    return el("div", { class: "screen" }, header, balanceCard(snapshot), result, list, el("p", { class: "footnote" }, "Призы распределены по весам: проигрышные выпадают чаще, выигрышные — реже. Шансы и средний возврат показаны на карточке."));
 }
 export function potScreen(snapshot, actions) {
     const pot = snapshot.pot;
@@ -430,6 +435,8 @@ export function renderScreen(snapshot, ui, actions) {
             return diceScreen(snapshot, ui, actions);
         case "boxes":
             return boxesScreen(snapshot, actions);
+        case "cases":
+            return casesScreen(snapshot, actions);
         case "upgrade":
             return upgradeScreen(snapshot, ui, actions);
         case "profile":
