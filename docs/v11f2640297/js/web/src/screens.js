@@ -40,7 +40,7 @@ function tile(opts) {
     return el("button", {
         class: `tile${opts.soon ? " is-soon" : ""}${opts.className ? " " + opts.className : ""}`,
         onClick: opts.soon ? () => haptic("error") : opts.onClick,
-    }, el("div", { class: "tile__icon" }, icon(opts.iconName)), el("div", { class: "tile__title" }, opts.title), el("div", { class: "tile__sub" }, opts.soon ? "скоро" : opts.subtitle));
+    }, el("div", { class: "tile__icon" }, icon(opts.iconName)), el("div", { class: "tile__body" }, el("div", { class: "tile__title" }, opts.title), el("div", { class: "tile__sub" }, opts.soon ? "скоро" : opts.subtitle)));
 }
 export function homeScreen(snapshot, actions) {
     return el("div", { class: "screen" }, el("header", { class: "topbar" }, el("div", { class: "topbar__brand" }, el("span", { class: "topbar__logo" }, el("img", { src: "./rabbit-hero.webp", alt: "" })), el("span", { class: "topbar__name" }, "Rabbit Gifts")), el("div", { class: "topbar__balance" }, el("span", { class: "topbar__sum" }, fmt(snapshot.balance)), el("span", { class: "topbar__unit" }, "GRAM"))), el("section", { class: "hero" }, el("div", {
@@ -60,7 +60,7 @@ export function homeScreen(snapshot, actions) {
             haptic("light");
             actions.navigate("games");
         },
-    }, "Играть"), el("p", { class: "hero__sub" }, "Проверяемый рандом · RTP 88–95%"))), el("div", { class: "tiles tiles--arcade" }, tile({
+    }, "Играть"), el("p", { class: "hero__sub" }, "RTP 88–95%"))), el("div", { class: "tiles tiles--arcade" }, tile({
         title: "Кейсы",
         subtitle: "Звёздные ящики · от 50 GRAM",
         iconName: "star",

@@ -3524,3 +3524,19 @@ body {
   background: linear-gradient(180deg, #F2C14E, #D9A62E);
   color: #1A1400;
 }
+
+/* ???? ??????: ????????? ? ??????? ????????? */
+.tile__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tiles--arcade > .tile--wide .tile__body {
+  flex: 1;
+}
+
+.tiles--arcade > .tile--mini .tile__body {
+  gap: 0;
+}
