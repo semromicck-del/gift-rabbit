@@ -2780,3 +2780,22 @@ button:disabled {
   -webkit-backface-visibility: hidden;
   transform: translate3d(0, 0, 0);
 }
+
+/* ========== v42: Lottie-??????? ????? ========== */
+
+.reel--wide {
+  max-width: 94vw;
+  width: 560px;
+}
+
+.case-lottie {
+  width: 100%;
+  aspect-ratio: 800 / 360;
+  display: block;
+}
+
+.case-lottie svg {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}

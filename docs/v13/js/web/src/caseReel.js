@@ -2,9 +2,14 @@
  * Рулетка кейса: горизонтальная лента звёзд, которая крутится и
  * останавливается на выпавшем призе. Overlay в body, как у боксов,
  * чтобы перерисовки экрана не сбивали анимацию.
+ *
+ * Основной вариант — Lottie (prize-roulette.json).
+ * Если библиотека Lottie не загрузилась — запасная лента на CSS.
  */
 import { el, clear } from "./dom.js";
 import { fmt } from "./store.js";
+const LOTTIE_PATH = "./prize-roulette.json";
+const LOTTIE_TIMEOUT_MS = 3400;
 const CELL = 88;
 const GAP = 10;
 const STEP = CELL + GAP;
@@ -18,7 +23,59 @@ function cell(amountNano, priceNano) {
     const win = amountNano > priceNano;
     return el("div", { class: `case-reel__cell${win ? " is-win" : " is-lose"}` }, el("div", { class: "case-reel__star", html: STAR }), el("div", { class: "case-reel__value" }, fmt(amountNano)));
 }
-export function openCaseReel(def) {
+function prizeView(result, onClose) {
+    const win = result.prizeNano > result.priceNano;
+    return [
+        el("div", { class: "reel__title" }, win ? "Выигрыш!" : "Приз"),
+        el("div", { class: `case-reel__result${win ? " is-win" : " is-lose"}` }, el("div", { class: "case-reel__star case-reel__star--big", html: STAR }), el("div", { class: "case-reel__result-value" }, `${fmt(result.prizeNano)} GRAM`)),
+        el("button", { class: "btn btn--primary", onClick: onClose }, "Забрать"),
+    ];
+}
+// ---------- основной вариант: Lottie ----------
+function openLottieCaseReel(def, player) {
+    const host = el("div", { class: "case-lottie", id: "case-lottie" });
+    const body = el("div", { class: "reel__body" }, el("div", { class: "reel__title" }, def.name), host, el("div", { class: "reel__hint" }, `Цена ${fmt(def.priceNano)} GRAM`));
+    const overlay = el("div", { class: "reel-overlay" }, el("div", { class: "reel reel--wide" }, body));
+    document.body.append(overlay);
+    let animation = null;
+    const api = {
+        play(_prizeNano) {
+            return new Promise((resolve) => {
+                let done = false;
+                const finish = () => {
+                    if (done)
+                        return;
+                    done = true;
+                    resolve();
+                };
+                animation = player.loadAnimation({
+                    container: host,
+                    renderer: "svg",
+                    loop: false,
+                    autoplay: true,
+                    path: LOTTIE_PATH,
+                });
+                animation.setSpeed(1);
+                animation.addEventListener?.("complete", finish);
+                window.setTimeout(finish, LOTTIE_TIMEOUT_MS);
+            });
+        },
+        showPrize(result) {
+            animation?.destroy();
+            animation = null;
+            clear(body);
+            body.append(...prizeView(result, () => api.close()));
+        },
+        close() {
+            animation?.destroy();
+            animation = null;
+            overlay.remove();
+        },
+    };
+    return api;
+}
+// ---------- запасной вариант: лента на CSS ----------
+function openCssCaseReel(def) {
     const strip = el("div", { class: "case-reel__strip" });
     for (let i = 0; i < WINNER_INDEX + 1 + TAIL_CELLS; i++) {
         const prize = def.prizes[Math.floor(Math.random() * def.prizes.length)];
@@ -40,7 +97,6 @@ export function openCaseReel(def) {
             strip.style.transition = "none";
             strip.style.transform = "translate3d(0,0,0)";
             // Двухфазный ход: быстрый разгон, затем длинное мягкое торможение.
-            // Только transform — он идёт через GPU и не вызывает перерисовку кадра.
             if (typeof strip.animate === "function") {
                 const animation = strip.animate([
                     { transform: "translate3d(0,0,0)", offset: 0, easing: "cubic-bezier(0.3, 0.05, 0.3, 1)" },
@@ -64,16 +120,16 @@ export function openCaseReel(def) {
             });
         },
         showPrize(result) {
-            const win = result.prizeNano > result.priceNano;
             clear(body);
-            body.append(el("div", { class: "reel__title" }, win ? "Выигрыш!" : "Приз"), el("div", { class: `case-reel__result${win ? " is-win" : " is-lose"}` }, el("div", { class: "case-reel__star case-reel__star--big", html: STAR }), el("div", { class: "case-reel__result-value" }, `${fmt(result.prizeNano)} GRAM`)), el("button", {
-                class: "btn btn--primary",
-                onClick: () => api.close(),
-            }, "Забрать"));
+            body.append(...prizeView(result, () => api.close()));
         },
         close() {
             overlay.remove();
         },
     };
     return api;
+}
+export function openCaseReel(def) {
+    const player = window.lottie;
+    return player ? openLottieCaseReel(def, player) : openCssCaseReel(def);
 }
