@@ -157,30 +157,46 @@ const actions = {
                             container: host,
                             renderer: "svg",
                             loop: false,
-                            autoplay: true,
+                            autoplay: false,
                             path: coinPath(result.side),
                         });
                         coinAnimation = animation;
-                        animation.setSpeed(0.9);
+                        // кадры идут с замедлением к финалу — монетка «затухает»
                         await new Promise((resolve) => {
-                            let done = false;
-                            const finish = () => {
-                                if (done)
+                            let started = false;
+                            const run = () => {
+                                if (started)
                                     return;
-                                done = true;
-                                resolve();
+                                started = true;
+                                const totalFrames = animation.totalFrames && animation.totalFrames > 0 ? animation.totalFrames : 210;
+                                const duration = 3800;
+                                const startTime = performance.now();
+                                const frame = (now) => {
+                                    const t = Math.min(1, (now - startTime) / duration);
+                                    const eased = 1 - Math.pow(1 - t, 2.4);
+                                    const index = Math.min(totalFrames, Math.round(eased * (totalFrames - 1)));
+                                    animation.goToAndStop?.(index, true);
+                                    if (t < 1) {
+                                        requestAnimationFrame(frame);
+                                    }
+                                    else {
+                                        animation.goToAndStop?.(totalFrames - 1, true);
+                                        resolve();
+                                    }
+                                };
+                                requestAnimationFrame(frame);
                             };
-                            animation.addEventListener?.("complete", finish);
-                            window.setTimeout(finish, 4600);
+                            animation.addEventListener?.("DOMLoaded", run);
+                            window.setTimeout(run, 1200);
                         });
                     }
                     else {
                         const coin = document.getElementById("coin");
                         if (coin) {
                             const deg = 4 * 360 + (result.side === "tails" ? 180 : 0);
-                            coin.style.transition = "transform 1.8s cubic-bezier(0.25, 0.8, 0.3, 1)";
+                            coin.style.transition = "transform 2s cubic-bezier(0.16, 0.72, 0.2, 1)";
                             coin.style.transform = `rotateY(${deg}deg)`;
-                            await sleep(1900);
+                            await sleep(2100);
                         }
                     }
                     if (result.win) {
@@ -309,24 +325,56 @@ async function animatePlinko(path) {
     const rows = path.length;
     const slots = rows + 1;
     const step = width / slots;
-    ball.style.transition = "transform 85ms linear";
-    ball.style.transform = `translate(${width / 2}px, ${top / 2}px)`;
-    await sleep(20);
+    // точки пути: старт → каждый ряд → лунка
+    const points = [{ x: width / 2, y: top / 2 }];
     let rights = 0;
     for (let i = 1; i <= rows; i++) {
         if (path[i - 1])
             rights += 1;
         const lefts = i - rights;
-        const x = width / 2 + (rights - lefts) * (step / 2);
-        ball.style.transform = `translate(${x}px, ${top + i * gap}px)`;
-        // к последним рядам шарик замедляется — ожидание результата
-        await sleep(80 + (i / rows) * 90);
+        points.push({ x: width / 2 + (rights - lefts) * (step / 2), y: top + i * gap });
     }
     const slot = path.filter(Boolean).length;
-    const finalX = width / 2 + (slot - (slots - 1) / 2) * step;
-    const finalY = top + rows * gap + 14 + slotH / 2;
-    ball.style.transform = `translate(${finalX}px, ${finalY}px)`;
-    await sleep(320);
+    points.push({
+        x: width / 2 + (slot - (slots - 1) / 2) * step,
+        y: top + rows * gap + 14 + slotH / 2,
+    });
+    // длина ломаной — скорость равномерна вдоль всей траектории
+    const lengths = [0];
+    for (let i = 1; i < points.length; i++) {
+        const dx = points[i].x - points[i - 1].x;
+        const dy = points[i].y - points[i - 1].y;
+        lengths.push(lengths[i - 1] + Math.hypot(dx, dy));
+    }
+    const total = lengths[lengths.length - 1];
+    const duration = 2300;
+    const easeOut = (t) => 1 - Math.pow(1 - t, 2.6);
+    ball.style.transition = "none";
+    await new Promise((resolve) => {
+        const startTime = performance.now();
+        const frame = (now) => {
+            const t = Math.min(1, (now - startTime) / duration);
+            const eased = easeOut(t);
+            const dist = eased * total;
+            let seg = 1;
+            while (seg < lengths.length - 1 && lengths[seg] < dist)
+                seg += 1;
+            const from = points[seg - 1];
+            const to = points[seg];
+            const span = lengths[seg] - lengths[seg - 1] || 1;
+            const k = (dist - lengths[seg - 1]) / span;
+            const x = from.x + (to.x - from.x) * k;
+            const y = from.y + (to.y - from.y) * k;
+            ball.style.transform = `translate(${x}px, ${y}px)`;
+            if (t < 1)
+                requestAnimationFrame(frame);
+            else
+                resolve();
+        };
+        requestAnimationFrame(frame);
+    });
+    // короткая пауза после остановки
+    await sleep(260);
 }
 const MIN_LOADING_MS = 2000;
 function stopDiceAnimation() {
