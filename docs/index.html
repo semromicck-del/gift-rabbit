@@ -6,18 +6,19 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#05060a" />
+    <meta name="theme-color" content="#141415" />
     <title>Gift Rabbit</title>
     <link rel="icon" type="image/png" href="./rabbit.png" />
     <!-- Анимация загрузки нужна сразу — начинаем качать её параллельно с кодом -->
     <link rel="preload" href="./rabbit-juggling.json" as="fetch" type="application/json" />
     <link rel="preload" href="./vendor/lottie.min.js" as="script" />
+    <link rel="preload" href="./vendor/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
     <style>
       html,
       body {
         margin: 0;
         padding: 0;
-        background: #05060a;
+        background: #141415;
         color: #eef2f9;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       }
@@ -60,7 +61,7 @@
     -->
     <script>
       (async function boot() {
-        var FALLBACK_BUILD = "c6705b2ccf";
+        var FALLBACK_BUILD = "4076b9dbdc";
         var root = document.getElementById("root");
 
         function fail(reason) {

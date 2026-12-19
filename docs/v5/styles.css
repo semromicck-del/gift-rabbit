@@ -956,7 +956,7 @@ button:disabled {
   50%      { transform: scale(1.18); opacity: 1; }
 }
 
-/* ?????? ???? ??? ???????, ????? «?????» ? ??????? */
+/* ?????? ???? ??? ???????, ????? ï¿½?????ï¿½ ? ??????? */
 .cube-stage::after {
   content: "";
   position: absolute;
@@ -1026,7 +1026,7 @@ button:disabled {
 .f-top    { transform: rotateX(90deg)  translateZ(52px); }
 .f-bottom { transform: rotateX(-90deg) translateZ(52px); }
 
-/* ???? ??????????? ???????? ?? ???????????? ??? — ??? ?????? ????? ????? */
+/* ???? ??????????? ???????? ?? ???????????? ??? ï¿½ ??? ?????? ????? ????? */
 @keyframes cube-tumble {
   from { transform: rotate3d(1, 1, 0.35, 0deg); }
   to   { transform: rotate3d(1, 1, 0.35, 1080deg); }
@@ -1063,7 +1063,7 @@ button:disabled {
   will-change: transform;
 }
 
-/* ????? ??????? ???? — ??? ????? ????????????? ? ????? ?? ????? */
+/* ????? ??????? ???? ï¿½ ??? ????? ????????????? ? ????? ?? ????? */
 .cube__face {
   position: absolute;
   inset: -3px;
@@ -1128,7 +1128,7 @@ button:disabled {
   animation: shadow-pulse 3s ease-in-out infinite;
 }
 
-/* ========== v8: ????? — ????????? ?????? ========== */
+/* ========== v8: ????? ï¿½ ????????? ?????? ========== */
 
 .dice-emoji {
   display: block;
@@ -1274,7 +1274,7 @@ button:disabled {
   }
 }
 
-/* ========== v13: Dice — ????????? ???? ? ??????? ??? ???? ????? ========== */
+/* ========== v13: Dice ï¿½ ????????? ???? ? ??????? ??? ???? ????? ========== */
 
 .segmented__item.is-active {
   background: linear-gradient(135deg, #00a6ff 0%, #0072b8 100%);
@@ -1568,7 +1568,7 @@ button:disabled {
   display: none;
 }
 
-/* ========== v19: ?????? ??? ????? «??????????» ?????????? ========== */
+/* ========== v19: ?????? ??? ????? ï¿½??????????ï¿½ ?????????? ========== */
 
 .loading__media {
   mix-blend-mode: screen;
@@ -2127,7 +2127,7 @@ button:disabled {
   box-shadow: 0 0 18px rgba(255, 255, 255, 0.75);
 }
 
-/* ========== v33: ?????? ?? SVG — ?????? ?? ???????? ========== */
+/* ========== v33: ?????? ?? SVG ï¿½ ?????? ?? ???????? ========== */
 
 .plinko__board {
   padding: 8px 6px 6px;
@@ -2158,7 +2158,7 @@ button:disabled {
   display: none;
 }
 
-/* ????? ?????? ?????? SVG — ?????????? ?????? ????? ????? */
+/* ????? ?????? ?????? SVG ï¿½ ?????????? ?????? ????? ????? */
 .plinko__ball {
   position: static;
   width: auto;
@@ -2527,7 +2527,7 @@ button:disabled {
   min-width: 0;
 }
 
-/* ??????? ??????: ??????????? ??????, ?? ??????? «??????» */
+/* ??????? ??????: ??????????? ??????, ?? ??????? ï¿½??????ï¿½ */
 .toast-top.is-even {
   background: linear-gradient(180deg, #3f6fa8, #27476f);
   color: #e6f1ff;
@@ -2830,7 +2830,7 @@ button:disabled {
   box-shadow: 0 10px 22px -10px rgba(90, 47, 240, 0.85);
 }
 
-/* ?????? ?????????? ?? ???? ????????? — ??????? */
+/* ?????? ?????????? ?? ???? ????????? ï¿½ ??????? */
 .case-reel__cell.is-lose .case-reel__star,
 .case-reel__cell.is-win .case-reel__star {
   color: #ffb400;
@@ -2896,7 +2896,7 @@ button:disabled {
   filter: drop-shadow(0 10px 22px -8px rgba(60, 140, 255, 0.75));
 }
 
-/* ???? «??????? ??????» — ??????????? */
+/* ???? ï¿½??????? ??????ï¿½ ï¿½ ??????????? */
 .case__prize.is-even {
   color: #e6eefb;
   border-color: rgba(255, 255, 255, 0.2);
@@ -2946,19 +2946,30 @@ button:disabled {
   contain: layout style;
 }
 
-/* ========== v46: ??????? ???? (oil-ui, ??????????? B) ========== */
+/* ========== v47: ?????? ???? ?? 1win DESIGN.md ========== */
+
+@font-face {
+  font-family: "Inter";
+  src: url("./vendor/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
-  --bg: #f4f6fb;
-  --card: #ffffff;
-  --stroke: rgba(15, 23, 42, 0.08);
-  --text: #0f172a;
-  --muted: #64748b;
-  --ton: #1f74ff;
-  --ton-light: #1f74ff;
-  --red: #e11d48;
-  --green: #16a34a;
-  --radius: 22px;
+  --bg: #141415;
+  --card: #2e3035;
+  --stroke: #2d2f33;
+  --text: #f0f2f5;
+  --muted: #9aa1b1;
+  --faint: #53575f;
+  --ton: #0075ff;
+  --ton-light: #3b9bff;
+  --red: #ff4d6a;
+  --green: #00b24b;
+  --primary: #00b24b;
+  --secondary: #0075ff;
+  --radius: 16px;
 }
 
 html,
@@ -2967,423 +2978,394 @@ body {
 }
 
 body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-weight: 600;
   color: var(--text);
 }
 
 .app::before {
-  background:
-    radial-gradient(620px 420px at 50% -12%, rgba(31, 116, 255, 0.1), transparent 70%),
-    radial-gradient(460px 340px at 104% 106%, rgba(31, 116, 255, 0.05), transparent 72%);
+  display: none;
 }
 
-/* ---------- ??????? ????? ---------- */
+/* ---------- ???????????: ??????, ??? ????? ---------- */
+
+.hero,
+.balance,
+.tile,
+.box,
+.pot,
+.stage,
+.target,
+.item,
+.banner,
+.note,
+.swap__side,
+.reel,
+.case-reel__result {
+  background: #2e3035;
+  border: 1px solid #2d2f33;
+  border-radius: 16px;
+  box-shadow: none;
+}
 
 .hero {
-  background: linear-gradient(160deg, #e9f2ff, #ffffff 62%);
-  border: 1px solid rgba(31, 116, 255, 0.14);
-  box-shadow: 0 18px 44px -30px rgba(31, 116, 255, 0.55);
+  background: linear-gradient(160deg, #33363d, #2e3035 62%);
 }
 
 .hero__title {
-  color: #0f172a;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
 }
 
 .hero__sub {
-  color: #64748b;
+  font-weight: 600;
+  color: #9aa1b1;
 }
 
 .hero__art img {
-  filter: drop-shadow(0 14px 20px rgba(31, 116, 255, 0.18));
-}
-
-.balance {
-  background: #ffffff;
-  border: 1px solid var(--stroke);
-  box-shadow: 0 12px 28px -24px rgba(15, 23, 42, 0.35);
+  filter: none;
 }
 
 .balance__value {
-  background: none;
-  -webkit-background-clip: initial;
-  background-clip: initial;
-  color: #0f172a;
-  -webkit-text-fill-color: #0f172a;
+  font-size: 33px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+}
+
+.balance__label,
+.balance__foot,
+.balance__fair {
+  color: #9aa1b1;
 }
 
 .balance__badge {
-  color: #1f74ff;
-  background: #eaf2ff;
-  border-color: rgba(31, 116, 255, 0.18);
-}
-
-.balance__foot,
-.balance__fair {
-  color: #7c8aa0;
-}
-
-.tile {
-  background: #ffffff;
-  border: 1px solid var(--stroke);
-  box-shadow: 0 10px 24px -22px rgba(15, 23, 42, 0.45);
+  color: #3b9bff;
+  background: rgba(0, 117, 255, 0.14);
+  border: 1px solid rgba(0, 117, 255, 0.35);
+  font-weight: 600;
 }
 
 .tile__icon {
-  background: #eaf2ff;
-  color: #1f74ff;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(0, 117, 255, 0.14);
+  color: #3b9bff;
 }
 
 .tile__title {
-  color: #0f172a;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .tile__sub {
-  color: #64748b;
+  font-weight: 600;
+  color: #9aa1b1;
 }
 
 .note {
-  background: #ffffff;
-  border: 1px solid var(--stroke);
+  background: #1c1d20;
+}
+
+.note__title {
+  font-weight: 800;
 }
 
 .note__text {
-  color: #64748b;
+  color: #9aa1b1;
 }
 
 .note__code {
-  color: #1f74ff;
-  background: #eef4ff;
+  color: #3b9bff;
+  background: rgba(0, 117, 255, 0.12);
+  border-radius: 8px;
+  font-weight: 600;
 }
 
 .screen__title {
-  color: #0f172a;
+  font-size: 22px;
+  font-weight: 800;
 }
 
 .screen__hint,
 .field-label,
 .footnote {
-  color: #7c8aa0;
+  color: #9aa1b1;
+  font-weight: 600;
 }
 
 .empty {
-  color: #7c8aa0;
-  border-color: rgba(15, 23, 42, 0.14);
+  color: #9aa1b1;
+  border-color: #2d2f33;
 }
 
-/* ---------- ?????? ? ???????? ---------- */
+/* ---------- ??????: ??????? — ???????, ????? — ????????? ---------- */
+
+.btn {
+  border-radius: 12px;
+  font-weight: 600;
+}
 
 .btn--primary {
-  background: linear-gradient(135deg, #4a95ff, #1f74ff);
+  background: #00b24b;
   color: #ffffff;
-  box-shadow: 0 14px 28px -16px rgba(31, 116, 255, 0.9);
+  box-shadow: none;
 }
 
 .btn--ghost {
-  background: #ffffff;
-  border: 1px solid var(--stroke);
-  color: #334155;
+  background: #2e3035;
+  border: 1px solid #2d2f33;
+  color: #f0f2f5;
+  box-shadow: none;
 }
 
 .chip {
-  background: #ffffff;
-  border-color: var(--stroke);
-  color: #334155;
+  background: #2e3035;
+  border: 1px solid #2d2f33;
+  color: #f0f2f5;
+  border-radius: 10px;
+  font-weight: 600;
 }
 
 .chip.is-active {
-  background: #1f74ff;
-  border-color: #1f74ff;
+  background: rgba(0, 117, 255, 0.2);
+  border-color: #0075ff;
   color: #ffffff;
-  box-shadow: 0 8px 16px -10px rgba(31, 116, 255, 0.8);
+  box-shadow: none;
 }
 
 .segmented {
-  background: #e9edf5;
-  border-color: var(--stroke);
+  background: #1c1d20;
+  border: 1px solid #2d2f33;
+  border-radius: 12px;
 }
 
 .segmented__item {
-  color: #64748b;
+  color: #9aa1b1;
+  border-radius: 10px;
+  font-weight: 600;
 }
 
 .segmented__item.is-active {
-  background: #ffffff;
-  color: #0f172a;
-  box-shadow: 0 8px 18px -14px rgba(15, 23, 42, 0.55);
+  background: #0075ff;
+  color: #ffffff;
+  box-shadow: none;
 }
 
 .bet__field {
-  background: #ffffff;
-  border-color: var(--stroke);
+  background: #2e3035;
+  border: 1px solid #2d2f33;
+  border-radius: 10px;
 }
 
 .bet__input {
-  color: #0f172a;
-}
-
-.bet__input::placeholder {
-  color: #9aa7bb;
+  color: #f0f2f5;
+  font-weight: 600;
 }
 
 .bet__unit {
-  color: #7c8aa0;
+  color: #9aa1b1;
 }
 
-/* ---------- ????????, ?????, ?????, ??????? ---------- */
-
-.box,
-.item,
-.banner,
-.pot,
-.target,
-.swap__side {
-  background: #ffffff;
-  border-color: var(--stroke);
-}
+/* ---------- ???????? ---------- */
 
 .banner.is-win {
-  background: #eaf7ef;
-  border-color: rgba(22, 163, 74, 0.25);
+  background: rgba(0, 178, 75, 0.12);
+  border-color: rgba(0, 178, 75, 0.35);
 }
 
 .banner.is-lose {
-  background: #fdecef;
-  border-color: rgba(225, 29, 72, 0.22);
+  background: rgba(255, 77, 106, 0.1);
+  border-color: rgba(255, 77, 106, 0.3);
 }
 
 .banner__text {
-  color: #64748b;
+  color: #9aa1b1;
 }
 
 .box__price,
-.pot__history-sum {
-  color: #1f74ff;
+.pot__history-sum,
+.target__price,
+.swap__price,
+.box__chance {
+  color: #3b9bff;
+}
+
+.box__chance {
+  background: #1c1d20;
+  border-color: #2d2f33;
 }
 
 .case__prize {
-  background: #f4f6fb;
-  border-color: var(--stroke);
-  color: #334155;
+  background: #1c1d20;
+  border-color: #2d2f33;
+  color: #f0f2f5;
+  border-radius: 10px;
 }
 
 .case__prize.is-lose {
-  background: #fdecef;
-  border-color: rgba(225, 29, 72, 0.2);
-  color: #e11d48;
+  background: rgba(255, 77, 106, 0.1);
+  border-color: rgba(255, 77, 106, 0.25);
+  color: #ff8da1;
 }
 
 .case__prize.is-win {
-  background: #eaf7ef;
-  border-color: rgba(22, 163, 74, 0.25);
-  color: #16a34a;
+  background: rgba(0, 178, 75, 0.12);
+  border-color: rgba(0, 178, 75, 0.3);
+  color: #52d68a;
 }
 
 .case__prize.is-even {
-  background: #eef4ff;
-  border-color: rgba(31, 116, 255, 0.2);
-  color: #1f74ff;
-}
-
-.pot {
-  background: #ffffff;
-  border: 1px solid var(--stroke);
+  background: rgba(0, 117, 255, 0.12);
+  border-color: rgba(0, 117, 255, 0.3);
+  color: #6cabff;
 }
 
 .pot__sum {
   background: none;
   -webkit-background-clip: initial;
   background-clip: initial;
-  color: #0f172a;
-  -webkit-text-fill-color: #0f172a;
+  color: #f0f2f5;
+  -webkit-text-fill-color: #f0f2f5;
+  font-size: 33px;
+  letter-spacing: -1.2px;
 }
 
 .pot__bar,
 .pot__person,
 .history__dot {
-  background: #f4f6fb;
+  background: #1c1d20;
 }
 
 .pot__person.is-me {
-  background: #eaf2ff;
-  border-color: rgba(31, 116, 255, 0.3);
+  background: rgba(0, 117, 255, 0.14);
+  border-color: rgba(0, 117, 255, 0.35);
 }
 
-/* ---------- ?????? ????: ????? ??????? ---------- */
+/* ---------- ?????? ???? ---------- */
 
 .tabbar {
   grid-template-columns: repeat(6, 1fr);
-  background: rgba(255, 255, 255, 0.94);
-  border-top: 1px solid var(--stroke);
-  box-shadow: 0 -10px 30px -24px rgba(15, 23, 42, 0.35);
+  background: #141415;
+  border-top: 1px solid #2d2f33;
+  box-shadow: none;
 }
 
 .tabbar__item {
-  color: #8c99ad;
+  color: #9aa1b1;
+  font-weight: 600;
 }
 
 .tabbar__item.is-active {
-  color: #1f74ff;
+  color: #0075ff;
 }
 
 /* ---------- Dice ---------- */
 
-.stage {
-  background: #ffffff;
-  border-color: var(--stroke);
+.stage__value {
+  color: #f0f2f5;
 }
 
 .cube__face {
-  background: linear-gradient(160deg, #f7f9fd, #e6ecf7);
-  border-color: rgba(31, 116, 255, 0.25);
-  box-shadow: inset 0 0 18px rgba(31, 116, 255, 0.08);
+  background: linear-gradient(160deg, #17202f, #0b101a);
+  border-color: rgba(0, 117, 255, 0.35);
+  box-shadow: inset 0 0 18px rgba(0, 117, 255, 0.18);
 }
 
 .cube__dot {
-  background: #1f74ff;
-  box-shadow: 0 0 8px rgba(31, 116, 255, 0.55);
-}
-
-.stage__value {
-  color: #0f172a;
+  background: #3b9bff;
+  box-shadow: none;
 }
 
 /* ---------- ?????? ---------- */
 
 .plinko__board {
-  background: #ffffff;
-  border-color: var(--stroke);
+  background: #2e3035;
+  border: 1px solid #2d2f33;
+  border-radius: 16px;
 }
 
 .plinko__row-btn {
-  background: #ffffff;
-  border-color: var(--stroke);
-  color: #334155;
+  background: #1c1d20;
+  border: 1px solid #2d2f33;
+  color: #f0f2f5;
+  border-radius: 10px;
 }
 
 .plinko__row-btn.is-active {
-  background: #1f74ff;
-  border-color: #1f74ff;
+  background: #0075ff;
+  border-color: #0075ff;
   color: #ffffff;
   box-shadow: none;
 }
 
-.plinko__rtp {
-  color: #7c8aa0;
-}
-
 .plinko__guarantee {
-  background: #f4f6fb;
-  border-color: var(--stroke);
-  color: #64748b;
-}
-
-.plinko__guarantee.is-ready {
-  background: #eaf7ef;
-  border-color: rgba(22, 163, 74, 0.3);
-  color: #16a34a;
-}
-
-/* ---------- ??????? ---------- */
-
-.coin__hint {
-  color: #334155;
+  background: #1c1d20;
+  border: 1px solid #2d2f33;
+  color: #9aa1b1;
 }
 
 /* ---------- ??????? ? ??????? ---------- */
 
 .reel-overlay {
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(0, 0, 0, 0.6);
 }
 
 .reel {
-  background: #ffffff;
-  border-color: var(--stroke);
-  box-shadow: 0 30px 70px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
 }
 
 .reel__title,
 .reel__hint {
-  color: #7c8aa0;
+  color: #9aa1b1;
 }
 
 .reel__window {
-  background: #f4f6fb;
-  border-color: transparent;
+  background: #1c1d20;
 }
 
 .reel__cell {
-  background: #ffffff;
-  border-color: var(--stroke);
+  background: #2e3035;
+  border: 1px solid #2d2f33;
+  border-radius: 16px;
 }
 
 .reel__prize {
-  background: radial-gradient(120% 120% at 50% 0%, #eaf2ff, #ffffff);
-  border-color: rgba(31, 116, 255, 0.25);
-}
-
-.reel__strip {
-  background: transparent;
-}
-
-.case-reel__arrow {
-  color: #334155;
+  background: rgba(0, 117, 255, 0.12);
+  border-color: rgba(0, 117, 255, 0.3);
 }
 
 .case-reel__cell:not(.case-reel__cell--icon) {
-  background: #f4f6fb;
-  border-color: var(--stroke);
+  background: #2e3035;
+  border: 1px solid #2d2f33;
 }
 
-.case-reel__cell.is-win {
-  background: linear-gradient(180deg, #6a9dff, #1f74ff);
-  border-color: rgba(31, 116, 255, 0.4);
-}
-
-.case-reel__value {
-  color: #0f172a;
-}
-
-.case-reel__cell.is-win .case-reel__value {
-  color: #ffffff;
+.case-reel__arrow {
+  color: #f0f2f5;
 }
 
 .case-reel__result {
-  background: #f4f6fb;
-  border-color: var(--stroke);
+  background: #1c1d20;
+  border: 1px solid #2d2f33;
 }
 
-.case-reel__result.is-win {
-  background: #eaf7ef;
-  border-color: rgba(22, 163, 74, 0.3);
-}
-
-.case-reel__result-value {
-  color: #0f172a;
+.case-reel__cell.is-win {
+  background: linear-gradient(180deg, #5a2ff0, #3a1cbd);
 }
 
 /* ---------- ????? ---------- */
 
 .toast {
-  background: #ffffff;
-  border: 1px solid rgba(225, 29, 72, 0.25);
-  color: #e11d48;
-  box-shadow: 0 16px 34px -22px rgba(15, 23, 42, 0.5);
+  background: #2e3035;
+  border: 1px solid #2d2f33;
+  color: #f0f2f5;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
 }
 
 .toast-top.is-lose {
-  background: #ffffff;
-  color: #0f172a;
-  border: 1px solid var(--stroke);
-  box-shadow: 0 16px 34px -20px rgba(15, 23, 42, 0.5);
-}
-
-/* ---------- ????????: ?????? ???????? ?? ??????? ???? ---------- */
-
-.loading {
-  background: #0b0f1a;
-  border-radius: 28px;
-  padding: 28px 20px;
-}
-
-.loading__text {
-  color: #cbd5e1;
+  background: #2e3035;
+  color: #f0f2f5;
+  border: 1px solid #2d2f33;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
 }
