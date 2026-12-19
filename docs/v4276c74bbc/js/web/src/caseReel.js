@@ -126,11 +126,13 @@ function openCssCaseReel(def) {
             strip.style.transform = "translate3d(0,0,0)";
             // Двухфазный ход: быстрый разгон, затем длинное мягкое торможение.
             if (typeof strip.animate === "function") {
+                // Одна плавная кривая на весь полёт: быстрый старт и длинное
+                // торможение. Без промежуточных keyframes, чтобы лента не
+                // «подкручивалась» в середине.
                 const animation = strip.animate([
-                    { transform: "translate3d(0,0,0)", offset: 0, easing: "cubic-bezier(0.3, 0.05, 0.3, 1)" },
-                    { transform: `translate3d(${-offset * 0.62}px,0,0)`, offset: 0.42, easing: "cubic-bezier(0.08, 0.55, 0.12, 1)" },
-                    { transform: `translate3d(${-offset}px,0,0)`, offset: 1 },
-                ], { duration: SPIN_MS, fill: "forwards" });
+                    { transform: "translate3d(0,0,0)" },
+                    { transform: `translate3d(${-offset}px,0,0)` },
+                ], { duration: SPIN_MS, easing: "cubic-bezier(0.16, 0.72, 0.2, 1)", fill: "forwards" });
                 return animation.finished
                     .then(() => {
                     strip.style.transform = `translate3d(${-offset}px,0,0)`;
