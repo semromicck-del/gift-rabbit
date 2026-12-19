@@ -96,7 +96,11 @@ const actions = {
         if (!def)
             return;
         caseOpening = true;
-        const reel = openCaseReel(def);
+        caseOverlayOpen = true;
+        const reel = openCaseReel(def, () => {
+            caseOverlayOpen = false;
+            render();
+        });
         void (async () => {
             try {
                 await store.openCase(caseId);
@@ -239,6 +243,7 @@ let loadingUntil = 0;
 let plinkoRunning = false;
 let coinFlipping = false;
 let caseOpening = false;
+let caseOverlayOpen = false;
 let caseIconsPreloaded = false;
 let coinAnimation = null;
 function stopCoinAnimation() {
@@ -413,6 +418,8 @@ function render() {
     if (plinkoRunning && ui.tab === mountedTab)
         return;
     if (coinFlipping && ui.tab === mountedTab)
+        return;
+    if (caseOverlayOpen)
         return;
     if (!snapshot.ready) {
         if (!loadingUntil)

@@ -15,9 +15,10 @@ const GAP = 10;
 const STEP = CELL + GAP;
 // Лента не должна превышать лимит размера слоя на мобильных (~4096 px):
 // 34 ячейки * 98 px ≈ 3332 px — весь путь помещается.
-const WINNER_INDEX = 24;
+// Меньше путь и больше времени — меньше пикселей на кадр, плавнее движение.
+const WINNER_INDEX = 18;
 const TAIL_CELLS = 9;
-const SPIN_MS = 2700;
+const SPIN_MS = 3200;
 const STAR = '<svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 2.2l3 6.2 6.8.9-5 4.8 1.2 6.8L12 17.6 6 20.9 7.2 14 2.2 9.3 9 8.4z" fill="currentColor"/></svg>';
 // Готовые иконки для выигрышных призов
 const CASE_ICONS = {
@@ -103,7 +104,7 @@ function openLottieCaseReel(def, player) {
     return api;
 }
 // ---------- запасной вариант: лента на CSS ----------
-function openCssCaseReel(def) {
+function openCssCaseReel(def, onClose) {
     const strip = el("div", { class: "case-reel__strip" });
     for (let i = 0; i < WINNER_INDEX + 1 + TAIL_CELLS; i++) {
         const prize = def.prizes[Math.floor(Math.random() * def.prizes.length)];
@@ -132,7 +133,7 @@ function openCssCaseReel(def) {
                 const animation = strip.animate([
                     { transform: "translate3d(0,0,0)" },
                     { transform: `translate3d(${-offset}px,0,0)` },
-                ], { duration: SPIN_MS, easing: "cubic-bezier(0.16, 0.72, 0.2, 1)", fill: "forwards" });
+                ], { duration: SPIN_MS, easing: "cubic-bezier(0.22, 0.55, 0.2, 1)", fill: "forwards" });
                 return animation.finished
                     .then(() => {
                     strip.style.transform = `translate3d(${-offset}px,0,0)`;
@@ -166,6 +167,6 @@ export function preloadCaseIcons() {
         img.src = src;
     }
 }
-export function openCaseReel(def) {
-    return openCssCaseReel(def);
+export function openCaseReel(def, onClose) {
+    return openCssCaseReel(def, onClose);
 }
