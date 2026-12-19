@@ -4,7 +4,7 @@
  */
 import { el } from "./dom.js";
 import { fmt, percent } from "./store.js";
-import { haptic } from "./telegram.js";
+import { haptic, telegramUser } from "./telegram.js";
 const GRAM = 1000000000n;
 const ICONS = {
     home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>`,
@@ -43,7 +43,12 @@ function tile(opts) {
     }, el("div", { class: "tile__icon" }, icon(opts.iconName)), el("div", { class: "tile__body" }, el("div", { class: "tile__title" }, opts.title), el("div", { class: "tile__sub" }, opts.soon ? "скоро" : opts.subtitle)));
 }
 export function homeScreen(snapshot, actions) {
-    return el("div", { class: "screen" }, el("header", { class: "topbar" }, el("div", { class: "topbar__brand" }, el("span", { class: "topbar__logo" }, el("img", { src: "./rabbit-hero.webp", alt: "" })), el("span", { class: "topbar__name" }, "Rabbit Gifts")), el("div", { class: "topbar__balance" }, el("span", { class: "topbar__sum" }, fmt(snapshot.balance)), el("span", { class: "topbar__unit" }, "GRAM"))), el("section", { class: "hero" }, el("div", {
+    const tgUser = telegramUser();
+    const nickname = tgUser.username ? `@${tgUser.username}` : tgUser.first_name || "Игрок";
+    const initials = (tgUser.first_name || nickname).trim().slice(0, 2).toUpperCase();
+    return el("div", { class: "screen" }, el("header", { class: "topbar" }, el("div", { class: "topbar__brand" }, tgUser.photo_url
+        ? el("span", { class: "topbar__avatar" }, el("img", { src: tgUser.photo_url, alt: "" }))
+        : el("span", { class: "topbar__avatar topbar__avatar--fallback" }, initials), el("span", { class: "topbar__name" }, nickname)), el("div", { class: "topbar__balance" }, el("span", { class: "topbar__sum" }, fmt(snapshot.balance)), el("span", { class: "topbar__unit" }, "GRAM"))), el("section", { class: "hero" }, el("div", {
         class: "hero__art",
         onClick: (event) => {
             haptic("medium");
