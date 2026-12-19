@@ -21,6 +21,13 @@ const SPIN_MS = 2700;
 const STAR = '<svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 2.2l3 6.2 6.8.9-5 4.8 1.2 6.8L12 17.6 6 20.9 7.2 14 2.2 9.3 9 8.4z" fill="currentColor"/></svg>';
 // Готовые иконки для выигрышных призов
 const CASE_ICONS = {
+    "15": "./case-icons/15.webp",
+    "20": "./case-icons/20.webp",
+    "25": "./case-icons/25.webp",
+    "30": "./case-icons/30.webp",
+    "35": "./case-icons/35.webp",
+    "40": "./case-icons/40.webp",
+    "45": "./case-icons/45.webp",
     "100": "./case-icons/100.webp",
     "200": "./case-icons/200.webp",
     "300": "./case-icons/300.webp",
