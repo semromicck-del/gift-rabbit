@@ -19,16 +19,34 @@ const WINNER_INDEX = 24;
 const TAIL_CELLS = 9;
 const SPIN_MS = 2700;
 const STAR = '<svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 2.2l3 6.2 6.8.9-5 4.8 1.2 6.8L12 17.6 6 20.9 7.2 14 2.2 9.3 9 8.4z" fill="currentColor"/></svg>';
+// Готовые иконки для выигрышных призов
+const CASE_ICONS = {
+    "100": "./case-icons/100.webp",
+    "200": "./case-icons/200.webp",
+    "300": "./case-icons/300.webp",
+    "400": "./case-icons/400.webp",
+};
+function iconFor(amountNano) {
+    if (amountNano % 1000000000n !== 0n)
+        return null;
+    return CASE_ICONS[(amountNano / 1000000000n).toString()] ?? null;
+}
 function cell(amountNano, priceNano) {
     const win = amountNano > priceNano;
-    return el("div", { class: `case-reel__cell${win ? " is-win" : " is-lose"}` }, el("div", { class: "case-reel__star", html: STAR }), el("div", { class: "case-reel__value" }, fmt(amountNano)));
+    const icon = iconFor(amountNano);
+    return el("div", { class: `case-reel__cell${win ? " is-win" : " is-lose"}${icon ? " has-icon" : ""}` }, icon
+        ? el("img", { class: "case-reel__icon", src: icon, alt: "" })
+        : el("div", { class: "case-reel__star", html: STAR }), el("div", { class: "case-reel__value" }, fmt(amountNano)));
 }
 const CHEVRON = (dir) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${dir === "down" ? "M5 9l7 7 7-7" : "M5 15l7-7 7 7"}"/></svg>`;
 function prizeView(result, onClose) {
     const win = result.prizeNano > result.priceNano;
+    const icon = iconFor(result.prizeNano);
     return [
         el("div", { class: "reel__title" }, win ? "Выигрыш!" : "Приз"),
-        el("div", { class: `case-reel__result${win ? " is-win" : " is-lose"}` }, el("div", { class: "case-reel__star case-reel__star--big", html: STAR }), el("div", { class: "case-reel__result-value" }, `${fmt(result.prizeNano)} GRAM`)),
+        el("div", { class: `case-reel__result${win ? " is-win" : " is-lose"}` }, icon
+            ? el("img", { class: "case-reel__result-icon", src: icon, alt: "" })
+            : el("div", { class: "case-reel__star case-reel__star--big", html: STAR }), el("div", { class: "case-reel__result-value" }, `${fmt(result.prizeNano)} GRAM`)),
         el("button", { class: "btn btn--primary", onClick: onClose }, "Забрать"),
     ];
 }

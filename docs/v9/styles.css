@@ -2871,3 +2871,27 @@ button:disabled {
 .case-reel__pointer {
   display: none;
 }
+
+/* ========== v44: ?????? ?????????? ?????? ? ??????? ========== */
+
+.case-reel__cell.has-icon .case-reel__star,
+.case-reel__cell.has-icon .case-reel__value {
+  display: none;
+}
+
+.case-reel__icon {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  display: block;
+  border-radius: 18px;
+}
+
+.case-reel__result-icon {
+  width: 132px;
+  height: 132px;
+  object-fit: contain;
+  display: block;
+  border-radius: 26px;
+  filter: drop-shadow(0 10px 22px -8px rgba(60, 140, 255, 0.75));
+}
