@@ -10,7 +10,7 @@ import { el, clear } from "./dom.js";
 import { fmt } from "./store.js";
 const LOTTIE_PATH = "./prize-roulette.json";
 const LOTTIE_TIMEOUT_MS = 3400;
-const CELL = 88;
+const CELL = 92;
 const GAP = 10;
 const STEP = CELL + GAP;
 // Лента не должна превышать лимит размера слоя на мобильных (~4096 px):
@@ -23,6 +23,7 @@ function cell(amountNano, priceNano) {
     const win = amountNano > priceNano;
     return el("div", { class: `case-reel__cell${win ? " is-win" : " is-lose"}` }, el("div", { class: "case-reel__star", html: STAR }), el("div", { class: "case-reel__value" }, fmt(amountNano)));
 }
+const CHEVRON = (dir) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${dir === "down" ? "M5 9l7 7 7-7" : "M5 15l7-7 7 7"}"/></svg>`;
 function prizeView(result, onClose) {
     const win = result.prizeNano > result.priceNano;
     return [
@@ -81,7 +82,7 @@ function openCssCaseReel(def) {
         const prize = def.prizes[Math.floor(Math.random() * def.prizes.length)];
         strip.append(cell(prize.amountNano, def.priceNano));
     }
-    const windowEl = el("div", { class: "case-reel__window" }, strip, el("div", { class: "case-reel__pointer" }));
+    const windowEl = el("div", { class: "case-reel__window" }, strip, el("div", { class: "case-reel__arrow case-reel__arrow--top", html: CHEVRON("down") }), el("div", { class: "case-reel__arrow case-reel__arrow--bottom", html: CHEVRON("up") }));
     const body = el("div", { class: "reel__body" }, el("div", { class: "reel__title" }, def.name), windowEl, el("div", { class: "reel__hint" }, `Цена ${fmt(def.priceNano)} GRAM`));
     const overlay = el("div", { class: "reel-overlay" }, el("div", { class: "reel" }, body));
     document.body.append(overlay);
@@ -130,6 +131,5 @@ function openCssCaseReel(def) {
     return api;
 }
 export function openCaseReel(def) {
-    const player = window.lottie;
-    return player ? openLottieCaseReel(def, player) : openCssCaseReel(def);
+    return openCssCaseReel(def);
 }
