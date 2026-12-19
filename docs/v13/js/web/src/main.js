@@ -161,7 +161,7 @@ const actions = {
                             path: coinPath(result.side),
                         });
                         coinAnimation = animation;
-                        animation.setSpeed(1.5);
+                        animation.setSpeed(0.9);
                         await new Promise((resolve) => {
                             let done = false;
                             const finish = () => {
@@ -171,15 +171,16 @@ const actions = {
                                 resolve();
                             };
                             animation.addEventListener?.("complete", finish);
-                            window.setTimeout(finish, 2600);
+                            window.setTimeout(finish, 4600);
                         });
                     }
                     else {
                         const coin = document.getElementById("coin");
                         if (coin) {
                             const deg = 4 * 360 + (result.side === "tails" ? 180 : 0);
+                            coin.style.transition = "transform 1.8s cubic-bezier(0.25, 0.8, 0.3, 1)";
                             coin.style.transform = `rotateY(${deg}deg)`;
-                            await sleep(1150);
+                            await sleep(1900);
                         }
                     }
                     if (result.win) {
@@ -206,6 +207,7 @@ const actions = {
                 const result = store.getSnapshot().lastPlinko;
                 if (result) {
                     await animatePlinko(result.path);
+                    await sleep(300);
                     const win = result.payoutNano >= result.amountNano;
                     const delta = win ? result.payoutNano - result.amountNano : result.amountNano - result.payoutNano;
                     if (result.payoutNano === result.amountNano) {
@@ -317,13 +319,14 @@ async function animatePlinko(path) {
         const lefts = i - rights;
         const x = width / 2 + (rights - lefts) * (step / 2);
         ball.style.transform = `translate(${x}px, ${top + i * gap}px)`;
-        await sleep(85);
+        // к последним рядам шарик замедляется — ожидание результата
+        await sleep(80 + (i / rows) * 90);
     }
     const slot = path.filter(Boolean).length;
     const finalX = width / 2 + (slot - (slots - 1) / 2) * step;
     const finalY = top + rows * gap + 14 + slotH / 2;
     ball.style.transform = `translate(${finalX}px, ${finalY}px)`;
-    await sleep(180);
+    await sleep(320);
 }
 const MIN_LOADING_MS = 2000;
 function stopDiceAnimation() {
