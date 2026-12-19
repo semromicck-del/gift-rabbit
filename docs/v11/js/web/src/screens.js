@@ -288,7 +288,7 @@ export function plinkoBoard(rows, mults, hitSlot, slotWidth) {
         width: 26,
         height: 12,
         rx: 5,
-        fill: "#e8edf4",
+        fill: "#cbd5e1",
     }));
     // колы: первый ряд — 3 пина, дальше на один больше (как в игре-референсе)
     for (let row = 0; row < rows; row++) {
@@ -296,7 +296,7 @@ export function plinkoBoard(rows, mults, hitSlot, slotWidth) {
         const y = top + (row + 1) * gap;
         for (let j = 0; j < count; j++) {
             const x = PLINKO_W / 2 + (j - (count - 1) / 2) * step;
-            svg.append(svgNode("circle", { cx: x, cy: y, r: pegR, fill: "#c9d3e2", opacity: 0.9 }));
+            svg.append(svgNode("circle", { cx: x, cy: y, r: pegR, fill: "#94a3b8", opacity: 0.95 }));
         }
     }
     // лунки
