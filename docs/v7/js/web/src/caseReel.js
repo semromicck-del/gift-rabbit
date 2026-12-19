@@ -42,9 +42,10 @@ function iconFor(amountNano) {
 function cell(amountNano, priceNano) {
     const win = amountNano > priceNano;
     const icon = iconFor(amountNano);
-    return el("div", { class: `case-reel__cell${win ? " is-win" : " is-lose"}${icon ? " has-icon" : ""}` }, icon
-        ? el("img", { class: "case-reel__icon", src: icon, alt: "" })
-        : el("div", { class: "case-reel__star", html: STAR }), el("div", { class: "case-reel__value" }, fmt(amountNano)));
+    if (icon) {
+        return el("div", { class: "case-reel__cell case-reel__cell--icon" }, el("img", { class: "case-reel__icon", src: icon, alt: "" }));
+    }
+    return el("div", { class: `case-reel__cell${win ? " is-win" : " is-lose"} has-icon` }, el("div", { class: "case-reel__star", html: STAR }), el("div", { class: "case-reel__value" }, fmt(amountNano)));
 }
 const CHEVRON = (dir) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${dir === "down" ? "M5 9l7 7 7-7" : "M5 15l7-7 7 7"}"/></svg>`;
 function prizeView(result, onClose) {
@@ -155,6 +156,13 @@ function openCssCaseReel(def) {
         },
     };
     return api;
+}
+/** Заранее греем картинки иконок (декодирование до анимации). */
+export function preloadCaseIcons() {
+    for (const src of Object.values(CASE_ICONS)) {
+        const img = new Image();
+        img.src = src;
+    }
 }
 export function openCaseReel(def) {
     return openCssCaseReel(def);
