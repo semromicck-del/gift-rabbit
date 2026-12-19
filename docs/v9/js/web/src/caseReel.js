@@ -30,13 +30,32 @@ export function openCaseReel(def) {
     const api = {
         play(prizeNano) {
             const winnerCell = strip.children[WINNER_INDEX];
-            clear(winnerCell);
-            winnerCell.append(cell(prizeNano, def.priceNano).children[0], cell(prizeNano, def.priceNano).children[1]);
+            const fresh = cell(prizeNano, def.priceNano);
+            winnerCell.replaceWith(fresh);
             const offset = WINNER_INDEX * STEP;
+            strip.style.transition = "none";
+            strip.style.transform = "translate3d(0,0,0)";
+            // Двухфазный ход: быстрый разгон, затем длинное мягкое торможение.
+            // Анимируем transform (композитор) + лёгкое размытие, чтобы движение
+            // читалось плавнее, чем ступенчатые кадры.
+            if (typeof strip.animate === "function") {
+                const animation = strip.animate([
+                    { transform: "translate3d(0,0,0)", filter: "blur(0px)", offset: 0, easing: "cubic-bezier(0.3, 0.05, 0.3, 1)" },
+                    { transform: `translate3d(${-offset * 0.62}px,0,0)`, filter: "blur(1.4px)", offset: 0.42, easing: "cubic-bezier(0.08, 0.55, 0.12, 1)" },
+                    { transform: `translate3d(${-offset}px,0,0)`, filter: "blur(0px)", offset: 1 },
+                ], { duration: SPIN_MS, fill: "forwards" });
+                return animation.finished
+                    .then(() => {
+                    strip.style.transform = `translate3d(${-offset}px,0,0)`;
+                    animation.cancel();
+                })
+                    .catch(() => undefined);
+            }
+            // старые WebView: обычный CSS-переход
             return new Promise((resolve) => {
                 requestAnimationFrame(() => {
                     strip.style.transition = `transform ${SPIN_MS}ms cubic-bezier(0.08, 0.62, 0.05, 1)`;
-                    strip.style.transform = `translateX(${-offset}px)`;
+                    strip.style.transform = `translate3d(${-offset}px,0,0)`;
                 });
                 setTimeout(resolve, SPIN_MS + 120);
             });
