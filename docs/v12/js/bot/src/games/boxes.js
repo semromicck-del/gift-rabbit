@@ -54,7 +54,7 @@ export function poolEv(pool) {
     const weighted = pool.reduce((sum, entry) => sum + entry.weight * Number(entry.priceNano), 0);
     return weighted / total;
 }
-/** Цена бокса: EV / markup, округлённая вверх до целого GRAM. */
+/** Цена бокса: EV / markup, округлённая вверх до целого ⭐. */
 export function boxPrice(def, house) {
     const pool = buildPool(def, house);
     if (pool.length === 0)

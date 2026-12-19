@@ -110,11 +110,11 @@ const actions = {
                     reel.showPrize(result);
                     const win = result.prizeNano > result.priceNano;
                     if (win) {
-                        showToast(`+${fmt(result.prizeNano - result.priceNano)} GRAM`, "win");
+                        showToast(`+${fmt(result.prizeNano - result.priceNano)} ⭐`, "win");
                         haptic("success");
                     }
                     else {
-                        showToast(`Выпало ${fmt(result.prizeNano)} GRAM`, "lose");
+                        showToast(`Выпало ${fmt(result.prizeNano)} ⭐`, "lose");
                         haptic("error");
                     }
                 }
@@ -200,10 +200,10 @@ const actions = {
                         }
                     }
                     if (result.win) {
-                        showToast(`+${fmt(result.payoutNano - result.amountNano)} GRAM · ×1.9`, "win");
+                        showToast(`+${fmt(result.payoutNano - result.amountNano)} ⭐ · ×1.9`, "win");
                     }
                     else {
-                        showToast(`−${fmt(result.amountNano)} GRAM`, "lose");
+                        showToast(`−${fmt(result.amountNano)} ⭐`, "lose");
                     }
                 }
             }
@@ -231,11 +231,11 @@ const actions = {
                         haptic("light");
                     }
                     else if (win) {
-                        showToast(`+${fmt(delta)} GRAM · ×${result.multiplier}`, "win");
+                        showToast(`+${fmt(delta)} ⭐ · ×${result.multiplier}`, "win");
                         haptic("success");
                     }
                     else {
-                        showToast(`−${fmt(delta)} GRAM · ×${result.multiplier}`, "lose");
+                        showToast(`−${fmt(delta)} ⭐ · ×${result.multiplier}`, "lose");
                         haptic("error");
                     }
                 }

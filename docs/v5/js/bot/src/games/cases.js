@@ -4,11 +4,11 @@
  * Призы делятся на проигрышные (меньше цены), возврат (равно цене)
  * и выигрышные (больше цены). Шанс каждого приза задаётся весом.
  *
- * Сейчас один кейс — «Звёздный» за 50 GRAM:
+ * Сейчас один кейс — «Звёздный» за 50 ⭐:
  *   7 проигрышных (15, 20, 25, 30, 35, 40, 45) — вес 9 каждый
  *   1 возврат (50) — вес 9
  *   4 выигрышных (100, 200, 300, 400) — вес 1 каждый
- * Матожидание ≈ 43.95 GRAM при цене 50 → RTP ≈ 87.9%, маржа дома ≈ 12.1%.
+ * Матожидание ≈ 43.95 ⭐ при цене 50 → RTP ≈ 87.9%, маржа дома ≈ 12.1%.
  */
 import { format, toNano } from "../core/money.js";
 const G = 1000000000n;
@@ -16,7 +16,7 @@ export const CASES = [
     {
         id: "star-50",
         name: "Звёздный",
-        hint: "12 призов · от 15 до 400 GRAM",
+        hint: "12 призов · от 15 до 400 ⭐",
         priceNano: 50n * G,
         prizes: [
             { amountNano: 15n * G, weight: 9 },
@@ -63,6 +63,6 @@ export function pickCasePrize(def, roll) {
 }
 /** Подпись приза для показа игроку. */
 export function prizeLabel(prize) {
-    return `${format(prize.amountNano)} GRAM`;
+    return format(prize.amountNano);
 }
 export { toNano };

@@ -56,14 +56,14 @@ function prizeView(result, onClose) {
         el("div", { class: "reel__title" }, win ? "Выигрыш!" : "Приз"),
         el("div", { class: `case-reel__result${win ? " is-win" : " is-lose"}` }, icon
             ? el("img", { class: "case-reel__result-icon", src: icon, alt: "" })
-            : el("div", { class: "case-reel__star case-reel__star--big", html: STAR }), el("div", { class: "case-reel__result-value" }, `${fmt(result.prizeNano)} GRAM`)),
+            : el("div", { class: "case-reel__star case-reel__star--big", html: STAR }), el("div", { class: "case-reel__result-value" }, `${fmt(result.prizeNano)} ⭐`)),
         el("button", { class: "btn btn--primary", onClick: onClose }, "Забрать"),
     ];
 }
 // ---------- основной вариант: Lottie ----------
 function openLottieCaseReel(def, player) {
     const host = el("div", { class: "case-lottie", id: "case-lottie" });
-    const body = el("div", { class: "reel__body" }, el("div", { class: "reel__title" }, def.name), host, el("div", { class: "reel__hint" }, `Цена ${fmt(def.priceNano)} GRAM`));
+    const body = el("div", { class: "reel__body" }, el("div", { class: "reel__title" }, def.name), host, el("div", { class: "reel__hint" }, `Цена ${fmt(def.priceNano)} ⭐`));
     const overlay = el("div", { class: "reel-overlay" }, el("div", { class: "reel reel--wide" }, body));
     document.body.append(overlay);
     let animation = null;
@@ -111,7 +111,7 @@ function openCssCaseReel(def, onClose) {
         strip.append(cell(prize.amountNano, def.priceNano));
     }
     const windowEl = el("div", { class: "case-reel__window" }, strip, el("div", { class: "case-reel__arrow case-reel__arrow--top", html: CHEVRON("down") }), el("div", { class: "case-reel__arrow case-reel__arrow--bottom", html: CHEVRON("up") }));
-    const body = el("div", { class: "reel__body" }, el("div", { class: "reel__title" }, def.name), windowEl, el("div", { class: "reel__hint" }, `Цена ${fmt(def.priceNano)} GRAM`));
+    const body = el("div", { class: "reel__body" }, el("div", { class: "reel__title" }, def.name), windowEl, el("div", { class: "reel__hint" }, `Цена ${fmt(def.priceNano)} ⭐`));
     const overlay = el("div", { class: "reel-overlay" }, el("div", { class: "reel" }, body));
     document.body.append(overlay);
     // центрируем по фактической ширине окна, а не по ширине экрана

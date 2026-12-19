@@ -55,7 +55,7 @@ export function openReel(box) {
         },
         showPrize(result) {
             clear(body);
-            body.append(el("div", { class: "reel__title" }, "Ваш подарок"), el("div", { class: "reel__prize" }, el("div", { class: "reel__gift reel__gift--win reel__gift--big" }, "🎁"), el("div", { class: "reel__prize-model" }, result.model), el("div", { class: "reel__prize-price" }, `${fmt(result.priceNano)} GRAM`)), el("button", {
+            body.append(el("div", { class: "reel__title" }, "Ваш подарок"), el("div", { class: "reel__prize" }, el("div", { class: "reel__gift reel__gift--win reel__gift--big" }, "🎁"), el("div", { class: "reel__prize-model" }, result.model), el("div", { class: "reel__prize-price" }, `${fmt(result.priceNano)} ⭐`)), el("button", {
                 class: "btn btn--primary",
                 onClick: () => api.close(),
             }, "Забрать"));

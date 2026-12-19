@@ -1,10 +1,10 @@
 /**
- * Деньги храним ТОЛЬКО в целых нано-GRAM (1 GRAM = 1e9).
+ * Деньги храним ТОЛЬКО в целых нано-GRAM (1 ⭐ = 1e9).
  * Никаких float в балансах — иначе копейки разъедутся за неделю.
  */
 export const NANO = 1000000000n;
 export const DECIMALS = 9;
-export const TICKER = "GRAM";
+export const TICKER = "⭐";
 const AMOUNT_RE = /^\d+(\.\d{1,9})?$/;
 /** "1.5" -> 1500000000n */
 export function toNano(input) {
@@ -23,7 +23,7 @@ export function fromNano(value) {
     const frac = (abs % NANO).toString().padStart(DECIMALS, "0").replace(/0+$/, "");
     return `${negative ? "-" : ""}${int}${frac ? "." + frac : ""}`;
 }
-/** Для логов и UI: "1.5 GRAM" */
+/** Для логов и UI: "1.5 ⭐" */
 export function format(value) {
     return `${fromNano(value)} ${TICKER}`;
 }
