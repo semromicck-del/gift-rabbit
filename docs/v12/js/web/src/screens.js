@@ -21,10 +21,8 @@ function icon(name) {
 export function tabBar(active, actions) {
     const items = [
         { tab: "home", label: "Главная", icon: "home" },
-        { tab: "dice", label: "Dice", icon: "dice" },
-        { tab: "boxes", label: "Боксы", icon: "box" },
+        { tab: "games", label: "Игры", icon: "dice" },
         { tab: "cases", label: "Кейсы", icon: "star" },
-        { tab: "upgrade", label: "Апгрейд", icon: "upgrade" },
         { tab: "profile", label: "Профиль", icon: "profile" },
     ];
     return el("nav", { class: "tabbar" }, ...items.map((item) => el("button", {
@@ -40,12 +38,12 @@ function balanceCard(snapshot) {
 }
 function tile(opts) {
     return el("button", {
-        class: `tile${opts.soon ? " is-soon" : ""}`,
+        class: `tile${opts.soon ? " is-soon" : ""}${opts.className ? " " + opts.className : ""}`,
         onClick: opts.soon ? () => haptic("error") : opts.onClick,
     }, el("div", { class: "tile__icon" }, icon(opts.iconName)), el("div", { class: "tile__title" }, opts.title), el("div", { class: "tile__sub" }, opts.soon ? "скоро" : opts.subtitle));
 }
 export function homeScreen(snapshot, actions) {
-    return el("div", { class: "screen" }, el("section", { class: "hero" }, el("div", {
+    return el("div", { class: "screen" }, el("header", { class: "topbar" }, el("div", { class: "topbar__brand" }, el("span", { class: "topbar__logo" }, el("img", { src: "./rabbit-hero.webp", alt: "" })), el("span", { class: "topbar__name" }, "Rabbit Gifts")), el("div", { class: "topbar__balance" }, el("span", { class: "topbar__sum" }, fmt(snapshot.balance)), el("span", { class: "topbar__unit" }, "GRAM"))), el("section", { class: "hero" }, el("div", {
         class: "hero__art",
         onClick: (event) => {
             haptic("medium");
@@ -56,22 +54,63 @@ export function homeScreen(snapshot, actions) {
             node.classList.add("is-tapped");
             setTimeout(() => node.classList.remove("is-tapped"), 800);
         },
-    }, el("img", { src: "./rabbit-hero.webp", alt: "" })), el("div", { class: "hero__body" }, el("h1", { class: "hero__title" }, "Крути. Забирай.", el("br"), "Зарабатывай."), el("p", { class: "hero__sub" }, "Подарки, апгрейды и батлы — внутри Telegram"))), balanceCard(snapshot), el("div", { class: "tiles" }, tile({
+    }, el("img", { src: "./rabbit-hero.webp", alt: "" })), el("div", { class: "hero__body" }, el("h1", { class: "hero__title" }, "Крути.", el("br"), "Забирай."), el("button", {
+        class: "btn btn--primary hero__cta",
+        onClick: () => {
+            haptic("light");
+            actions.navigate("games");
+        },
+    }, "Играть"), el("p", { class: "hero__sub" }, "Проверяемый рандом · RTP 88–95%"))), el("div", { class: "tiles tiles--arcade" }, tile({
+        title: "Кейсы",
+        subtitle: "Звёздные ящики · от 50 GRAM",
+        iconName: "star",
+        className: "tile--wide",
+        onClick: () => actions.navigate("cases"),
+    }), tile({
+        title: "Плинко",
+        subtitle: "от 8 до 12 рядов",
+        iconName: "dice",
+        onClick: () => actions.navigate("plinko"),
+    }), tile({
+        title: "Монетка",
+        subtitle: "орёл или решка",
+        iconName: "dice",
+        onClick: () => actions.navigate("coin"),
+    }), tile({
         title: "Dice",
         subtitle: "честный бросок",
         iconName: "dice",
+        className: "tile--mini",
         onClick: () => actions.navigate("dice"),
+    }), tile({
+        title: "Котёл",
+        subtitle: "общий банк",
+        iconName: "swords",
+        className: "tile--mini",
+        onClick: () => actions.navigate("pot"),
     }), tile({
         title: "Апгрейдер",
         subtitle: "предмет → предмет",
         iconName: "upgrade",
+        className: "tile--mini",
         onClick: () => actions.navigate("upgrade"),
-    }), tile({
-        title: "Боксы",
-        subtitle: "призы из вольта",
-        iconName: "box",
-        onClick: () => actions.navigate("boxes"),
-    }), tile({ title: "Кейсы", subtitle: "звёзды и призы", iconName: "star", onClick: () => actions.navigate("cases") }), tile({ title: "Монетка", subtitle: "орёл или решка", iconName: "dice", onClick: () => actions.navigate("coin") }), tile({ title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", onClick: () => actions.navigate("plinko") }), tile({ title: "Котёл", subtitle: "общий банк", iconName: "swords", onClick: () => actions.navigate("pot") })), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Перед игрой публикуется хеш секретного сида. Любой исход можно пересчитать после раскрытия."), el("code", { class: "note__code" }, snapshot.commitment.slice(0, 32))));
+    })));
+}
+export function gamesScreen(snapshot, actions) {
+    const items = [
+        { title: "Dice", subtitle: "честный бросок", iconName: "dice", tab: "dice" },
+        { title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", tab: "plinko" },
+        { title: "Монетка", subtitle: "орёл или решка", iconName: "dice", tab: "coin" },
+        { title: "Боксы", subtitle: "призы из вольта", iconName: "box", tab: "boxes" },
+        { title: "Котёл", subtitle: "общий банк", iconName: "swords", tab: "pot" },
+        { title: "Апгрейдер", subtitle: "предмет → предмет", iconName: "upgrade", tab: "upgrade" },
+    ];
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Игры"), el("span", { class: "screen__hint" }, "RTP 88–95%")), balanceCard(snapshot), el("div", { class: "tiles tiles--arcade" }, ...items.map((item) => tile({
+        title: item.title,
+        subtitle: item.subtitle,
+        iconName: item.iconName,
+        onClick: () => actions.navigate(item.tab),
+    }))));
 }
 function cubeFace(cls, dots, red = false) {
     return el("div", { class: `cube__face ${cls}` }, ...dots.map(([row, col]) => el("span", {
@@ -445,6 +484,8 @@ export function renderScreen(snapshot, ui, actions) {
             return profileScreen(snapshot, actions);
         case "pot":
             return potScreen(snapshot, actions);
+        case "games":
+            return gamesScreen(snapshot, actions);
         case "plinko":
             return plinkoScreen(snapshot, ui, actions);
         case "coin":
