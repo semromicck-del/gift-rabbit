@@ -2895,3 +2895,10 @@ button:disabled {
   border-radius: 26px;
   filter: drop-shadow(0 10px 22px -8px rgba(60, 140, 255, 0.75));
 }
+
+/* ???? «??????? ??????» — ??????????? */
+.case__prize.is-even {
+  color: #e6eefb;
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+}

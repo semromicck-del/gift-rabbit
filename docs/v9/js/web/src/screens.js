@@ -205,7 +205,9 @@ export function casesScreen(snapshot, actions) {
         : null;
     const list = snapshot.cases.length === 0
         ? el("div", { class: "empty" }, "Кейсов пока нет.")
-        : el("div", { class: "case-list" }, ...snapshot.cases.map((item) => el("section", { class: "box case" }, el("div", { class: "box__top" }, el("div", { class: "box__head" }, el("div", {}, el("div", { class: "box__name" }, item.name), el("div", { class: "box__hint" }, item.hint))), el("div", { class: "box__price" }, `${fmt(item.priceNano)} GRAM`)), el("div", { class: "case__prizes" }, ...item.prizes.map((prize) => el("span", { class: `case__prize${prize.amountNano < item.priceNano ? " is-lose" : " is-win"}` }, `${fmt(prize.amountNano)}`))), el("div", { class: "box__chances" }, el("span", { class: "box__chance" }, `возврат ${(item.rtp * 100).toFixed(0)}%`), el("span", { class: "box__chance" }, `в среднем ${fmt(item.evNano)} GRAM`)), el("button", {
+        : el("div", { class: "case-list" }, ...snapshot.cases.map((item) => el("section", { class: "box case" }, el("div", { class: "box__top" }, el("div", { class: "box__head" }, el("div", {}, el("div", { class: "box__name" }, item.name), el("div", { class: "box__hint" }, item.hint))), el("div", { class: "box__price" }, `${fmt(item.priceNano)} GRAM`)), el("div", { class: "case__prizes" }, ...item.prizes.map((prize) => el("span", {
+            class: `case__prize${prize.amountNano < item.priceNano ? " is-lose" : prize.amountNano === item.priceNano ? " is-even" : " is-win"}`,
+        }, `${fmt(prize.amountNano)}`))), el("div", { class: "box__chances" }, el("span", { class: "box__chance" }, `возврат ${(item.rtp * 100).toFixed(0)}%`), el("span", { class: "box__chance" }, `в среднем ${fmt(item.evNano)} GRAM`)), el("button", {
             class: "btn btn--primary",
             disabled: snapshot.busy || undefined,
             onClick: () => {

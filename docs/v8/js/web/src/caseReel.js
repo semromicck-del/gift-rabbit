@@ -28,6 +28,7 @@ const CASE_ICONS = {
     "35": "./case-icons/35.webp",
     "40": "./case-icons/40.webp",
     "45": "./case-icons/45.webp",
+    "50": "./case-icons/50.webp",
     "100": "./case-icons/100.webp",
     "200": "./case-icons/200.webp",
     "300": "./case-icons/300.webp",
