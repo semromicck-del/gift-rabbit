@@ -207,9 +207,15 @@ export function giftScreen(snapshot, actions) {
     const nextAt = gift?.nextAt ?? null;
     const remaining = nextAt ? nextAt - Date.now() : 0;
     const available = remaining <= 0;
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Бесплатный подарок"), el("span", { class: "screen__hint" }, "24 часа")), el("section", { class: "gift-card" }, el("div", { class: "gift-card__glow" }), el("img", { class: "gift-card__art", src: "./tiles/gift.webp", alt: "" }), el("div", { class: "gift-card__title" }, available ? "Подарок ждёт" : "Подарок получен"), el("div", { class: "gift-card__text" }, available
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Бесплатный подарок"), el("span", { class: "screen__hint" }, "24 часа")), el("section", { class: "gift-card" }, el("div", { class: "gift-card__glow" }), el("div", { class: "gift-card__media", id: "gift-anim" }, el("img", { class: "gift-card__img", src: "./tiles/gift.webp", alt: "" })), el("div", { class: "gift-card__title" }, available ? "Подарок ждёт" : "Подарок получен"), el("div", { class: "gift-card__text" }, available
         ? `Заберите подарок от ${min} до ${max} ⭐. Следующий — через 24 часа.`
-        : "Следующий подарок будет доступен через"), available ? null : el("div", { class: "gift-card__timer" }, clock(remaining)), available
+        : "Следующий подарок будет доступен через"), available
+        ? null
+        : el("div", {
+            class: "gift-card__timer",
+            "data-gift-timer": "1",
+            "data-next-at": String(nextAt ?? 0),
+        }, clock(remaining)), available
         ? el("button", {
             class: "btn btn--primary",
             disabled: snapshot.busy || undefined,

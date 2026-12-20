@@ -280,6 +280,34 @@ let caseOpening = false;
 let caseOverlayOpen = false;
 let caseIconsPreloaded = false;
 let coinAnimation = null;
+let giftAnimation = null;
+function stopGiftAnimation() {
+    if (giftAnimation) {
+        giftAnimation.destroy();
+        giftAnimation = null;
+    }
+}
+function mountGiftAnimation() {
+    const host = document.getElementById("gift-anim");
+    if (!host)
+        return;
+    stopGiftAnimation();
+    const player = window.lottie;
+    if (!player)
+        return;
+    // при отключённой анимации остаётся статичная картинка
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+        return;
+    host.textContent = "";
+    const animation = player.loadAnimation({
+        container: host,
+        renderer: "svg",
+        loop: true,
+        autoplay: true,
+        path: "./gift-levitate.json",
+    });
+    giftAnimation = animation;
+}
 function stopCoinAnimation() {
     if (coinAnimation) {
         coinAnimation.destroy();
@@ -521,6 +549,12 @@ function render() {
     else {
         stopCoinAnimation();
     }
+    if (ui.tab === "gift") {
+        mountGiftAnimation();
+    }
+    else {
+        stopGiftAnimation();
+    }
     if (ui.rolling)
         playDiceAnimation();
     syncPotPolling();
@@ -528,10 +562,33 @@ function render() {
 }
 let giftClaiming = false;
 let giftTimer = null;
+function formatGiftClock(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const h = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const seconds = total % 60;
+    return [h, minutes, seconds].map((value) => String(value).padStart(2, "0")).join(":");
+}
+function tickGiftTimer() {
+    if (ui.tab !== "gift")
+        return;
+    const node = document.querySelector("[data-gift-timer]");
+    const nextAt = node ? Number(node.dataset.nextAt ?? 0) : 0;
+    if (!node || !nextAt) {
+        render();
+        return;
+    }
+    const remaining = nextAt - Date.now();
+    if (remaining <= 0) {
+        render();
+        return;
+    }
+    node.textContent = formatGiftClock(remaining);
+}
 function syncGiftTimer() {
     const need = ui.tab === "gift";
     if (need && giftTimer === null) {
-        giftTimer = window.setInterval(render, 1000);
+        giftTimer = window.setInterval(tickGiftTimer, 1000);
     }
     else if (!need && giftTimer !== null) {
         window.clearInterval(giftTimer);
