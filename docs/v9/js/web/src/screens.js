@@ -73,7 +73,7 @@ export function homeScreen(snapshot, actions) {
         onClick: () => actions.navigate("cases"),
     }), tile({
         title: "Плинко",
-        subtitle: "от 8 до 12 рядов",
+        subtitle: "8–12 рядов",
         iconName: "dice",
         image: "./tiles/plinko.webp",
         onClick: () => actions.navigate("plinko"),
