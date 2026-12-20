@@ -81,6 +81,7 @@ export function homeScreen(snapshot, actions) {
         title: "Монетка",
         subtitle: "орёл или решка",
         iconName: "dice",
+        image: "./tiles/coin.webp",
         onClick: () => actions.navigate("coin"),
     }), tile({
         title: "Dice",
@@ -106,7 +107,7 @@ export function gamesScreen(snapshot, actions) {
     const items = [
         { title: "Dice", subtitle: "честный бросок", iconName: "dice", tab: "dice" },
         { title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", image: "./tiles/plinko.webp", tab: "plinko" },
-        { title: "Монетка", subtitle: "орёл или решка", iconName: "dice", tab: "coin" },
+        { title: "Монетка", subtitle: "орёл или решка", iconName: "dice", image: "./tiles/coin.webp", tab: "coin" },
         { title: "Боксы", subtitle: "призы из вольта", iconName: "box", tab: "boxes" },
         { title: "Котёл", subtitle: "общий банк", iconName: "swords", tab: "pot" },
         { title: "Апгрейдер", subtitle: "предмет → предмет", iconName: "upgrade", tab: "upgrade" },
