@@ -80,15 +80,20 @@ const actions = {
             return;
         giftClaiming = true;
         render();
+        giftShaking = true;
         void (async () => {
             try {
-                const result = await store.claimGift();
+                // Сначала тряска, параллельно начисляем подарок. Экран в это время не перерисовывается.
+                const shake = playGiftShake();
+                const claimed = store.claimGift();
+                const [result] = await Promise.all([claimed, shake]);
                 if (result) {
                     showToast(`+${fmt(result.amountNano)} ⭐ · подарок`, "win");
                     haptic("success");
                 }
             }
             finally {
+                giftShaking = false;
                 giftClaiming = false;
                 render();
             }
@@ -308,6 +313,38 @@ function mountGiftAnimation() {
     });
     giftAnimation = animation;
 }
+function playGiftShake() {
+    const host = document.getElementById("gift-anim");
+    if (!host)
+        return Promise.resolve();
+    stopGiftAnimation();
+    const player = window.lottie;
+    if (!player)
+        return new Promise((resolve) => window.setTimeout(resolve, 900));
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        return new Promise((resolve) => window.setTimeout(resolve, 900));
+    }
+    host.textContent = "";
+    const animation = player.loadAnimation({
+        container: host,
+        renderer: "svg",
+        loop: false,
+        autoplay: true,
+        path: "./gift-shake.json",
+    });
+    giftAnimation = animation;
+    return new Promise((resolve) => {
+        let done = false;
+        const finish = () => {
+            if (done)
+                return;
+            done = true;
+            resolve();
+        };
+        animation.addEventListener?.("complete", finish);
+        window.setTimeout(finish, 3200);
+    });
+}
 function stopCoinAnimation() {
     if (coinAnimation) {
         coinAnimation.destroy();
@@ -508,6 +545,8 @@ function renderLoading(snapshot) {
 function render() {
     const snapshot = store.getSnapshot();
     // Пока кубик крутится, не перерисовываем экран — иначе анимация начнётся заново.
+    if (giftShaking)
+        return;
     if (ui.rolling && rollingMounted && ui.tab === mountedTab)
         return;
     if (plinkoRunning && ui.tab === mountedTab)
@@ -561,6 +600,7 @@ function render() {
     syncGiftTimer();
 }
 let giftClaiming = false;
+let giftShaking = false;
 let giftTimer = null;
 function formatGiftClock(ms) {
     const total = Math.max(0, Math.ceil(ms / 1000));
