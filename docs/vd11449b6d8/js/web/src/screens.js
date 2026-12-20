@@ -69,6 +69,7 @@ export function homeScreen(snapshot, actions) {
         title: "Кейсы",
         subtitle: "Звёздные ящики · от 50 ⭐",
         iconName: "star",
+        image: "./tiles/cases.webp",
         className: "tile--wide",
         onClick: () => actions.navigate("cases"),
     }), tile({
@@ -87,6 +88,7 @@ export function homeScreen(snapshot, actions) {
         title: "Dice",
         subtitle: "честный бросок",
         iconName: "dice",
+        image: "./tiles/dice.webp",
         className: "tile--mini",
         onClick: () => actions.navigate("dice"),
     }), tile({
@@ -105,7 +107,7 @@ export function homeScreen(snapshot, actions) {
 }
 export function gamesScreen(snapshot, actions) {
     const items = [
-        { title: "Dice", subtitle: "честный бросок", iconName: "dice", tab: "dice" },
+        { title: "Dice", subtitle: "честный бросок", iconName: "dice", image: "./tiles/dice.webp", tab: "dice" },
         { title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", image: "./tiles/plinko.webp", tab: "plinko" },
         { title: "Монетка", subtitle: "орёл или решка", iconName: "dice", image: "./tiles/coin.webp", tab: "coin" },
         { title: "Боксы", subtitle: "призы из вольта", iconName: "box", tab: "boxes" },
