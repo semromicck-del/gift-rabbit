@@ -3943,3 +3943,35 @@ body::after {
 .tiles--arcade > .tile--mini.tile--art .tile__body {
   max-width: 70%;
 }
+
+/* ??????????? ??????? ?????? ??????, ??? ?????? ?? ????? */
+.tile__art {
+  right: 8px;
+  bottom: 6px;
+  top: auto;
+  left: auto;
+  height: 80%;
+  width: auto;
+  max-width: 44%;
+  object-fit: contain;
+}
+
+.tile--art .tile__body {
+  max-width: 52%;
+}
+
+.tiles--arcade > .tile--wide.tile--art .tile__art {
+  height: 82%;
+  width: auto;
+  max-width: 40%;
+  right: 10px;
+  bottom: 6px;
+}
+
+.tiles--arcade > .tile--mini.tile--art .tile__art {
+  height: 84%;
+  width: auto;
+  max-width: 44%;
+  right: 6px;
+  bottom: 4px;
+}
