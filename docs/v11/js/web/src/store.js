@@ -34,6 +34,7 @@ const empty = () => ({
     lastDice: null,
     lastUpgrade: null,
     lastBox: null,
+    gift: null,
 });
 class GameStore {
     listeners = new Set();
@@ -66,6 +67,7 @@ class GameStore {
             stake: state.stake ? { ...state.stake, priceNano: BigInt(state.stake.priceNano), state: "vaulted" } : null,
             commitment: state.commitment,
             nonce: state.nonce,
+            gift: state.gift ?? null,
             history: this.history.slice(-14),
             error: null,
         };
@@ -183,6 +185,24 @@ class GameStore {
         }
         catch (error) {
             this.patch({ error: error instanceof Error ? error.message : String(error) });
+        }
+        finally {
+            this.patch({ busy: false });
+        }
+    }
+    async claimGift() {
+        if (this.snapshot.busy)
+            return null;
+        this.patch({ busy: true, error: null });
+        try {
+            const data = await this.request("/api/gift", {});
+            this.applyState(data.state);
+            this.snapshot = { ...this.snapshot, lastUpgrade: null };
+            return { amountNano: BigInt(data.result.amountNano) };
+        }
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
+            return null;
         }
         finally {
             this.patch({ busy: false });

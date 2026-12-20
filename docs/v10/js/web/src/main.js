@@ -75,8 +75,24 @@ const actions = {
             }
         })();
     },
-    upgrade(model) {
-        void store.upgrade(model);
+    claimGift() {
+        if (giftClaiming)
+            return;
+        giftClaiming = true;
+        render();
+        void (async () => {
+            try {
+                const result = await store.claimGift();
+                if (result) {
+                    showToast(`+${fmt(result.amountNano)} ⭐ · подарок`, "win");
+                    haptic("success");
+                }
+            }
+            finally {
+                giftClaiming = false;
+                render();
+            }
+        })();
     },
     buyPot(count) {
         void store.buyPot(count);
@@ -508,6 +524,19 @@ function render() {
     if (ui.rolling)
         playDiceAnimation();
     syncPotPolling();
+    syncGiftTimer();
+}
+let giftClaiming = false;
+let giftTimer = null;
+function syncGiftTimer() {
+    const need = ui.tab === "gift";
+    if (need && giftTimer === null) {
+        giftTimer = window.setInterval(render, 1000);
+    }
+    else if (!need && giftTimer !== null) {
+        window.clearInterval(giftTimer);
+        giftTimer = null;
+    }
 }
 let potTimer = null;
 function syncPotPolling() {

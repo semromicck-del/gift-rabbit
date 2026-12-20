@@ -3,7 +3,7 @@
  * Никаких фреймворков — только el() и данные из стора.
  */
 import { el } from "./dom.js";
-import { fmt, percent } from "./store.js";
+import { fmt } from "./store.js";
 import { haptic, telegramUser } from "./telegram.js";
 const GRAM = 1000000000n;
 const ICONS = {
@@ -95,14 +95,16 @@ export function homeScreen(snapshot, actions) {
         title: "Котёл",
         subtitle: "общий банк",
         iconName: "swords",
+        image: "./tiles/pot.webp",
         className: "tile--mini",
         onClick: () => actions.navigate("pot"),
     }), tile({
-        title: "Апгрейдер",
-        subtitle: "предмет → предмет",
-        iconName: "upgrade",
+        title: "Подарок",
+        subtitle: "раз в 24 часа",
+        iconName: "star",
+        image: "./tiles/gift.webp",
         className: "tile--mini",
-        onClick: () => actions.navigate("upgrade"),
+        onClick: () => actions.navigate("gift"),
     })));
 }
 export function gamesScreen(snapshot, actions) {
@@ -111,8 +113,8 @@ export function gamesScreen(snapshot, actions) {
         { title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", image: "./tiles/plinko.webp", tab: "plinko" },
         { title: "Монетка", subtitle: "орёл или решка", iconName: "dice", image: "./tiles/coin.webp", tab: "coin" },
         { title: "Боксы", subtitle: "призы из вольта", iconName: "box", tab: "boxes" },
-        { title: "Котёл", subtitle: "общий банк", iconName: "swords", tab: "pot" },
-        { title: "Апгрейдер", subtitle: "предмет → предмет", iconName: "upgrade", tab: "upgrade" },
+        { title: "Котёл", subtitle: "общий банк", iconName: "swords", image: "./tiles/pot.webp", tab: "pot" },
+        { title: "Подарок", subtitle: "раз в 24 часа", iconName: "star", image: "./tiles/gift.webp", tab: "gift" },
     ];
     return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Игры"), el("span", { class: "screen__hint" }, "RTP 88–95%")), balanceCard(snapshot), el("div", { class: "tiles tiles--arcade" }, ...items.map((item) => tile({
         title: item.title,
@@ -191,35 +193,36 @@ function targetChance(stakeNano, targetNano) {
     const raw = (Number(stakeNano) / Number(targetNano)) * 0.94;
     return Math.min(0.95, Math.max(0.01, raw));
 }
-export function upgradeScreen(snapshot, ui, actions) {
-    const stake = snapshot.stake;
-    const last = snapshot.lastUpgrade;
-    const head = el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Апгрейдер"), el("span", { class: "screen__hint" }, "цели из вольта"));
-    const stakeCard = el("section", { class: "swap" }, el("div", { class: "swap__side" }, el("div", { class: "swap__label" }, "Твой предмет"), el("div", { class: "swap__model" }, stake ? stake.model : "—"), el("div", { class: "swap__price" }, stake ? `${fmt(stake.priceNano)} ⭐` : "нет предмета")), el("div", { class: "swap__arrow" }, "→"), el("div", { class: "swap__side swap__side--target" }, el("div", { class: "swap__label" }, "Цель"), el("div", { class: "swap__model" }, last ? last.model : "выбери ниже"), el("div", { class: "swap__price" }, last ? `${fmt(last.priceNano)} ⭐` : "—")));
-    const targets = snapshot.targets;
-    const targetList = targets.length === 0
-        ? el("div", { class: "empty" }, "Свободных целей в вольте нет. Заходи позже.")
-        : el("div", { class: "targets" }, ...targets.map((target) => {
-            const chance = stake ? targetChance(stake.priceNano, target.priceNano) : 0.01;
-            return el("button", {
-                class: "target",
-                disabled: snapshot.busy || undefined,
-                onClick: () => {
-                    haptic("medium");
-                    actions.upgrade(target.model);
-                },
-            }, el("div", { class: "target__left" }, el("div", { class: "target__model" }, target.model), el("div", { class: "target__stock" }, `в наличии: ${target.count}`)), el("div", { class: "target__right" }, el("div", { class: "target__price" }, `${fmt(target.priceNano)} ⭐`), el("div", { class: "target__chance" }, percent(chance))));
-        }));
-    const result = last
-        ? el("section", { class: `banner${last.win ? " is-win" : " is-lose"}` }, el("div", { class: "banner__title" }, last.win ? "Апгрейд удался" : "Не повезло"), el("div", { class: "banner__text" }, last.win
-            ? `Ты получил ${last.model} · ${fmt(last.priceNano)} ⭐`
-            : `Ставка ушла дому, цель вернулась в вольт`))
-        : null;
-    return el("div", { class: "screen" }, head, stakeCard, result, el("div", { class: "field-label" }, "Выбери цель"), targetList, el("p", { class: "footnote" }, "Шанс = цена предмета ÷ цена цели × 0.94. При любом исходе ставка остаётся дому."));
+function clock(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    return [h, m, s].map((v) => String(v).padStart(2, "0")).join(":");
+}
+export function giftScreen(snapshot, actions) {
+    const gift = snapshot.gift;
+    const min = gift?.min ?? 3;
+    const max = gift?.max ?? 10;
+    const nextAt = gift?.nextAt ?? null;
+    const remaining = nextAt ? nextAt - Date.now() : 0;
+    const available = remaining <= 0;
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Бесплатный подарок"), el("span", { class: "screen__hint" }, "раз в 24 часа")), el("section", { class: "gift-card" }, el("div", { class: "gift-card__glow" }), el("img", { class: "gift-card__art", src: "./tiles/gift.webp", alt: "" }), el("div", { class: "gift-card__title" }, available ? "Подарок ждёт" : "Подарок получен"), el("div", { class: "gift-card__text" }, available
+        ? `Заберите подарок от ${min} до ${max} ⭐. Следующий — через 24 часа.`
+        : "Следующий подарок будет доступен через"), available ? null : el("div", { class: "gift-card__timer" }, clock(remaining)), available
+        ? el("button", {
+            class: "btn btn--primary",
+            disabled: snapshot.busy || undefined,
+            onClick: () => {
+                haptic("medium");
+                actions.claimGift();
+            },
+        }, snapshot.busy ? "Открываем…" : "Забрать подарок")
+        : null), el("p", { class: "footnote" }, `Награда случайная: от ${min} до ${max} ⭐, все суммы равновероятны.`));
 }
 export function profileScreen(snapshot, actions) {
     return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Профиль"), el("span", { class: "screen__hint" }, snapshot.name)), balanceCard(snapshot), el("div", { class: "field-label" }, `Мои подарки · ${snapshot.items.length}`), snapshot.items.length === 0
-        ? el("div", { class: "empty" }, "Пока пусто. Выиграй первый подарок в апгрейдере.")
+        ? el("div", { class: "empty" }, "Пока пусто. Открой кейс или бокс.")
         : el("div", { class: "items" }, ...snapshot.items.map((item) => el("div", { class: "item" }, el("div", { class: "item__dot" }), el("div", { class: "item__model" }, item.model), el("div", { class: "item__price" }, `${fmt(item.priceNano)} ⭐`)))), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Хеш сида, опубликованный до игры:"), el("code", { class: "note__code" }, snapshot.commitment), el("div", { class: "note__text" }, `Сыграно раундов: ${snapshot.nonce}`)), el("button", {
         class: "btn btn--ghost",
         onClick: () => {
@@ -488,8 +491,8 @@ export function renderScreen(snapshot, ui, actions) {
             return boxesScreen(snapshot, actions);
         case "cases":
             return casesScreen(snapshot, actions);
-        case "upgrade":
-            return upgradeScreen(snapshot, ui, actions);
+        case "gift":
+            return giftScreen(snapshot, actions);
         case "profile":
             return profileScreen(snapshot, actions);
         case "pot":

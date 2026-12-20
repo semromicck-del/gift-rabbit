@@ -187,6 +187,42 @@ export class GameService {
         });
         return user;
     }
+    // ---------- Бесплатный подарок ----------
+    static FREE_GIFT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+    static FREE_GIFT_MIN = 3;
+    static FREE_GIFT_MAX = 10;
+    giftInfo(user, now = Date.now()) {
+        const last = user.lastGiftAt ?? 0;
+        const nextAt = last > 0 ? last + GameService.FREE_GIFT_COOLDOWN_MS : null;
+        return {
+            nextAt: nextAt && nextAt > now ? nextAt : null,
+            min: GameService.FREE_GIFT_MIN,
+            max: GameService.FREE_GIFT_MAX,
+        };
+    }
+    /** Забрать бесплатный подарок: раз в 24 часа, случайно от MIN до MAX ⭐. */
+    claimFreeGift(user, now = Date.now(), amountStars) {
+        const last = user.lastGiftAt ?? 0;
+        const nextAt = last > 0 ? last + GameService.FREE_GIFT_COOLDOWN_MS : 0;
+        if (nextAt > now) {
+            const hours = Math.ceil((nextAt - now) / 3_600_000);
+            throw new Error(`Подарок уже получен. Следующий — через ${hours} ч`);
+        }
+        const stars = amountStars ??
+            GameService.FREE_GIFT_MIN +
+                Math.floor(Math.random() * (GameService.FREE_GIFT_MAX - GameService.FREE_GIFT_MIN + 1));
+        const amountNano = BigInt(stars) * 1000000000n;
+        this.ledger.post({
+            id: this.nextTxId("free-gift"),
+            entries: [
+                { account: ACCOUNT.externalDeposit, delta: -amountNano },
+                { account: ACCOUNT.userAvailable(user.id), delta: amountNano },
+            ],
+            meta: { type: "free_gift", userId: user.id, stars },
+        });
+        user.lastGiftAt = now;
+        return { amountNano, nextAt: now + GameService.FREE_GIFT_COOLDOWN_MS };
+    }
     // ---------- Плинко ----------
     plinkoTables() {
         const tables = {};

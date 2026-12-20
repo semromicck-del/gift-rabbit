@@ -47,6 +47,7 @@ function statePayload(service, user) {
         stake: stake ? { id: stake.id, model: stake.model, priceNano: stake.priceNano.toString() } : null,
         commitment: user.commitment,
         nonce: user.nonce,
+        gift: service.giftInfo(user),
     };
 }
 function potPayload(service, user) {
@@ -135,6 +136,23 @@ export async function handleApi(req, res, ctx) {
                 },
                 state: statePayload(ctx.service, user),
             });
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/gift") {
+            try {
+                const gift = ctx.service.claimFreeGift(user);
+                ctx.persist();
+                json(res, 200, {
+                    result: { amountNano: gift.amountNano.toString(), nextAt: gift.nextAt },
+                    state: statePayload(ctx.service, user),
+                });
+            }
+            catch (error) {
+                json(res, 409, {
+                    error: error instanceof Error ? error.message : String(error),
+                    state: statePayload(ctx.service, user),
+                });
+            }
             return true;
         }
         if (req.method === "GET" && url.pathname === "/api/boxes") {
