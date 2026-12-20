@@ -3901,3 +3901,45 @@ body::after {
 .stage {
   border-radius: 30px;
 }
+
+/* ?????? ? ????????????: ???????? ??????, ????? ????? */
+.tile {
+  position: relative;
+  overflow: hidden;
+}
+
+.tile__art {
+  position: absolute;
+  right: -8px;
+  bottom: -14px;
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 0;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.35));
+}
+
+.tile--art .tile__body {
+  position: relative;
+  z-index: 1;
+  max-width: 56%;
+}
+
+.tiles--arcade > .tile--wide.tile--art .tile__art {
+  width: 150px;
+  height: 150px;
+  right: 4px;
+  bottom: -22px;
+}
+
+.tiles--arcade > .tile--mini.tile--art .tile__art {
+  width: 70px;
+  height: 70px;
+  right: -8px;
+  bottom: -12px;
+}
+
+.tiles--arcade > .tile--mini.tile--art .tile__body {
+  max-width: 70%;
+}

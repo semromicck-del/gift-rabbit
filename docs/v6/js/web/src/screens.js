@@ -38,9 +38,9 @@ function balanceCard(snapshot) {
 }
 function tile(opts) {
     return el("button", {
-        class: `tile${opts.soon ? " is-soon" : ""}${opts.className ? " " + opts.className : ""}`,
+        class: `tile${opts.soon ? " is-soon" : ""}${opts.image ? " tile--art" : ""}${opts.className ? " " + opts.className : ""}`,
         onClick: opts.soon ? () => haptic("error") : opts.onClick,
-    }, el("div", { class: "tile__icon" }, icon(opts.iconName)), el("div", { class: "tile__body" }, el("div", { class: "tile__title" }, opts.title), el("div", { class: "tile__sub" }, opts.soon ? "скоро" : opts.subtitle)));
+    }, opts.image ? el("img", { class: "tile__art", src: opts.image, alt: "" }) : el("div", { class: "tile__icon" }, icon(opts.iconName)), el("div", { class: "tile__body" }, el("div", { class: "tile__title" }, opts.title), el("div", { class: "tile__sub" }, opts.soon ? "скоро" : opts.subtitle)));
 }
 export function homeScreen(snapshot, actions) {
     const tgUser = telegramUser();
@@ -75,6 +75,7 @@ export function homeScreen(snapshot, actions) {
         title: "Плинко",
         subtitle: "от 8 до 12 рядов",
         iconName: "dice",
+        image: "./tiles/plinko.webp",
         onClick: () => actions.navigate("plinko"),
     }), tile({
         title: "Монетка",
@@ -104,7 +105,7 @@ export function homeScreen(snapshot, actions) {
 export function gamesScreen(snapshot, actions) {
     const items = [
         { title: "Dice", subtitle: "честный бросок", iconName: "dice", tab: "dice" },
-        { title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", tab: "plinko" },
+        { title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", image: "./tiles/plinko.webp", tab: "plinko" },
         { title: "Монетка", subtitle: "орёл или решка", iconName: "dice", tab: "coin" },
         { title: "Боксы", subtitle: "призы из вольта", iconName: "box", tab: "boxes" },
         { title: "Котёл", subtitle: "общий банк", iconName: "swords", tab: "pot" },
@@ -114,6 +115,7 @@ export function gamesScreen(snapshot, actions) {
         title: item.title,
         subtitle: item.subtitle,
         iconName: item.iconName,
+        image: item.image,
         onClick: () => actions.navigate(item.tab),
     }))));
 }
