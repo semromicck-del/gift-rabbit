@@ -238,7 +238,7 @@ export function giftScreen(snapshot, actions) {
 }
 export function profileScreen(snapshot, actions) {
     return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Профиль"), el("span", { class: "screen__hint" }, snapshot.name)), balanceCard(snapshot), el("div", { class: "field-label" }, `Мои подарки · ${snapshot.items.length}`), snapshot.items.length === 0
-        ? el("div", { class: "empty" }, "Пока пусто. Открой кейс.")
+        ? el("div", { class: "empty" }, "Пока пусто. Подарки появятся здесь.")
         : el("div", { class: "items" }, ...snapshot.items.map((item) => {
             const body = [
                 el("span", { class: "item__dot" }),

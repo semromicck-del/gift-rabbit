@@ -109,6 +109,7 @@ export function openGiftTradeSheet(options) {
                     list.append(el("button", {
                         class: `gift-trade__target${target.id === selectedId ? " is-selected" : ""}`,
                         type: "button",
+                        "aria-pressed": target.id === selectedId ? "true" : "false",
                         disabled: working || undefined,
                         onClick: () => {
                             if (working)
@@ -117,7 +118,7 @@ export function openGiftTradeSheet(options) {
                             error = "";
                             render();
                         },
-                    }, el("span", { class: "gift-trade__target-name" }, target.count > 1 ? `${target.model} · ${target.count} шт.` : target.model), el("span", { class: "gift-trade__target-price" }, `${fmt(target.priceNano)} ⭐`), el("span", { class: "gift-trade__target-delta" }, difference === 0n ? "без доплаты" : `+${fmt(difference)} ⭐`)));
+                    }, el("span", { class: "gift-trade__target-name" }, target.count > 1 ? `${target.model} · ${target.count} шт.` : target.model), el("span", { class: "gift-trade__target-price" }, `${fmt(target.priceNano)} ⭐`), el("span", { class: "gift-trade__target-delta" }, difference === 0n ? "без доплаты" : `доплата ${fmt(difference)} ⭐`)));
                 }
                 dialog.append(el("div", { class: "field-label gift-trade__label" }, "Подарки бота"), list);
             }
