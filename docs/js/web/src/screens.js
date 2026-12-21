@@ -65,7 +65,7 @@ export function homeScreen(snapshot, actions) {
             haptic("light");
             actions.navigate("games");
         },
-    }, "Играть"), el("p", { class: "hero__sub" }, "RTP 88–95%"))), el("div", { class: "tiles tiles--arcade" }, tile({
+    }, "Играть"), el("p", { class: "hero__sub" }, "Возврат 88–95%"))), el("div", { class: "tiles tiles--arcade" }, tile({
         title: "Кейсы",
         subtitle: "Звёздные ящики · от 50 ⭐",
         iconName: "star",
@@ -116,7 +116,7 @@ export function gamesScreen(snapshot, actions) {
         { title: "Котёл", subtitle: "общий банк", iconName: "swords", image: "./tiles/pot.webp", tab: "pot" },
         { title: "Подарок", subtitle: "раз в 24 часа", iconName: "star", image: "./tiles/gift.webp", tab: "gift" },
     ];
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Игры"), el("span", { class: "screen__hint" }, "RTP 88–95%")), balanceCard(snapshot), el("div", { class: "tiles tiles--arcade" }, ...items.map((item) => tile({
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Игры"), el("span", { class: "screen__hint" }, "Возврат 88–95%")), balanceCard(snapshot), el("div", { class: "tiles tiles--arcade" }, ...items.map((item) => tile({
         title: item.title,
         subtitle: item.subtitle,
         iconName: item.iconName,
@@ -170,15 +170,19 @@ export function diceScreen(snapshot, ui, actions) {
     const rollPercent = last ? last.roll * 100 : 0;
     const chances = [0.5, 0.25, 0.1];
     const amounts = [1n, 5n, 10n, 25n];
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Dice"), el("span", { class: "screen__hint" }, "RTP 98.5%")), ui.rolling
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Dice"), el("span", { class: "screen__hint" }, "Возврат 98,5%")), ui.rolling
         ? el("section", { class: "stage stage--rolling" }, el("div", { class: "stage__glow" }), diceCube(), el("div", { class: "stage__threshold stage__threshold--running" }, "Заяц несёт выигрыш"))
-        : el("section", { class: `stage${last ? (last.win ? " is-win" : " is-lose") : ""}` }, el("div", { class: "stage__value" }, last ? (last.roll * 100).toFixed(2) : "—"), el("div", { class: "stage__label" }, last ? (last.win ? "победа" : "мимо") : "ожидание броска"), el("div", { class: "meter" }, el("div", { class: "meter__fill", style: { width: `${Math.min(100, rollPercent)}%` } }), el("div", { class: "meter__mark", style: { left: `${ui.diceChance * 100}%` } })), el("div", { class: "stage__threshold" }, `нужно меньше ${(ui.diceChance * 100).toFixed(0)} · выплата ×${multiplier.toFixed(2)}`)), el("div", { class: "field-label" }, "Шанс"), el("div", { class: "segmented" }, ...chances.map((chance) => el("button", {
+        : el("section", { class: `stage${last ? (last.win ? " is-win" : " is-lose") : ""}` }, el("div", { class: "stage__value" }, last ? (last.roll * 100).toFixed(2).replace(".", ",") : "—"), el("div", { class: "stage__label" }, last
+            ? last.win
+                ? `бросок · победа +${fmt(last.payoutNano - last.amountNano)} ⭐`
+                : `бросок · мимо −${fmt(last.amountNano)} ⭐`
+            : "ожидание броска"), el("div", { class: "meter" }, el("div", { class: "meter__fill", style: { width: `${Math.min(100, rollPercent)}%` } }), el("div", { class: "meter__mark", style: { left: `${ui.diceChance * 100}%` } })), el("div", { class: "stage__threshold" }, `нужно меньше ${(ui.diceChance * 100).toFixed(0)} · выплата ×${multiplier.toFixed(2).replace(".", ",")}`)), el("div", { class: "field-label" }, "Шанс"), el("div", { class: "segmented" }, ...chances.map((chance) => el("button", {
         class: `segmented__item${chance === ui.diceChance ? " is-active" : ""}`,
         onClick: () => {
             haptic("light");
             actions.setChance(chance);
         },
-    }, `${(chance * 100).toFixed(0)}%`, el("small", {}, `×${(1 / chance * 0.985).toFixed(2)}`)))), el("div", { class: "field-label" }, "Ставка"), betControl(ui.diceAmount, amounts.map((amount) => amount * GRAM), actions.setAmount), el("button", {
+    }, `${(chance * 100).toFixed(0)}%`, el("small", {}, `×${(1 / chance * 0.985).toFixed(2).replace(".", ",")}`)))), el("div", { class: "field-label" }, "Ставка"), betControl(ui.diceAmount, amounts.map((amount) => amount * GRAM), actions.setAmount), el("button", {
         class: "btn btn--primary",
         disabled: snapshot.busy || undefined,
         onClick: () => {
@@ -186,7 +190,7 @@ export function diceScreen(snapshot, ui, actions) {
             actions.rollDice();
         },
     }, snapshot.busy ? "Считаем…" : `Бросить · ${fmt(ui.diceAmount)} ⭐`), snapshot.history.length > 0
-        ? el("div", { class: "history" }, ...snapshot.history.map((h) => el("span", { class: `history__dot${h.win ? " is-win" : " is-lose"}` }, (h.roll * 100).toFixed(1))))
+        ? el("div", { class: "history" }, ...snapshot.history.map((h) => el("span", { class: `history__dot${h.win ? " is-win" : " is-lose"}` }, (h.roll * 100).toFixed(1).replace(".", ","))))
         : el("div", { class: "history__empty" }, "История появится после первого броска"));
 }
 function targetChance(stakeNano, targetNano) {
@@ -346,7 +350,7 @@ export function plinkoBoard(rows, mults, hitSlot, slotWidth) {
         width: 26,
         height: 12,
         rx: 5,
-        fill: "#cbd5e1",
+        fill: "#FFC93C",
     }));
     // колы: первый ряд — 3 пина, дальше на один больше (как в игре-референсе)
     for (let row = 0; row < rows; row++) {
@@ -354,7 +358,7 @@ export function plinkoBoard(rows, mults, hitSlot, slotWidth) {
         const y = top + (row + 1) * gap;
         for (let j = 0; j < count; j++) {
             const x = PLINKO_W / 2 + (j - (count - 1) / 2) * step;
-            svg.append(svgNode("circle", { cx: x, cy: y, r: pegR, fill: "#94a3b8", opacity: 0.95 }));
+            svg.append(svgNode("circle", { cx: x, cy: y, r: pegR, fill: "#FFE9B0", opacity: 0.95 }));
         }
     }
     // лунки
@@ -446,7 +450,7 @@ export function plinkoScreen(snapshot, ui, actions) {
             haptic("light");
             actions.setPlinkoRows(value);
         },
-    }, `${value}`)), el("span", { class: "plinko__rtp" }, `RTP ${((table?.rtp ?? 0.95) * 100).toFixed(1)}%`)), boardWrap, el("div", { class: "field-label" }, "Ставка"), betControl(ui.plinkoAmount, amountChips.map((amount) => amount * GRAM), actions.setPlinkoAmount), el("button", {
+    }, `${value}`)), el("span", { class: "plinko__rtp" }, `Возврат ${((table?.rtp ?? 0.95) * 100).toFixed(1).replace(".", ",")}%`)), boardWrap, el("div", { class: "field-label" }, "Ставка"), betControl(ui.plinkoAmount, amountChips.map((amount) => amount * GRAM), actions.setPlinkoAmount), el("button", {
         class: "btn btn--primary",
         disabled: snapshot.busy || undefined,
         onClick: () => {

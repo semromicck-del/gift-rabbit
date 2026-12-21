@@ -4083,3 +4083,994 @@ body::after {
   transition: transform 0.38s cubic-bezier(0.45, 0, 0.9, 0.4), opacity 0.38s ease;
   pointer-events: none;
 }
+
+
+/* ==========================================================================
+   v50 — МУЛЬТЯШНЫЙ СТИЛЬ
+   Толстые чернильные контуры, жёсткие смещённые тени, крупные радиусы,
+   яркие акценты. Liquid glass заменён на «наклейки».
+   ========================================================================== */
+
+@font-face {
+  font-family: "Nunito";
+  src: url("./vendor/nunito-cyrillic.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("./vendor/nunito-latin.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Unbounded";
+  src: url("./vendor/unbounded-cyrillic.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Unbounded";
+  src: url("./vendor/unbounded-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: dark;
+  --ink: #0E0A24;
+  --bg: #1B1546;
+  --card: #2F257A;
+  --card-2: #3A2E92;
+  --card-3: #241B5C;
+  --text: #FFF6E5;
+  --muted: #C9C1F0;
+  --faint: #9187C9;
+  --stroke: #0E0A24;
+  --ton: #2F6FE0;
+  --ton-light: #9CC4FF;
+  --primary: #2F6FE0;
+  --secondary: #2F6FE0;
+  --green: #FFC93C;
+  --red: #FF5C6C;
+  --gold: #FFC93C;
+  --gain: #FFC93C;
+  --loss: #FF5C6C;
+  --soft: #31277E;
+}
+
+html, body {
+  background-color: #1B1546;
+}
+
+body {
+  font-family: "Nunito", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--text);
+  background-color: #1B1546;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132'%3E%3Cg fill='%23FFD35C' fill-opacity='.13'%3E%3Cpath d='M20 10l3.2 8 8 3.2-8 3.2L20 32.4l-3.2-8-8-3.2 8-3.2z'/%3E%3Ccircle cx='92' cy='42' r='2.6'/%3E%3Ccircle cx='56' cy='102' r='2.2'/%3E%3Cpath d='M108 92l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3C/g%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+
+body::before,
+body::after {
+  display: none !important;
+}
+
+.app {
+  background: transparent;
+  padding: 16px 16px calc(128px + env(safe-area-inset-bottom));
+}
+
+.screen {
+  gap: 16px;
+}
+
+/* ---------- Типографика ---------- */
+
+.screen__title {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.15;
+  letter-spacing: -0.4px;
+  color: var(--text);
+  text-shadow: 0 2px 0 rgba(14, 10, 36, 0.55);
+}
+
+.screen__head {
+  padding: 2px 2px 0;
+  gap: 10px;
+}
+
+.screen__hint {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.hero__title {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 25px;
+  line-height: 1.08;
+  letter-spacing: -0.8px;
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.hero__sub {
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: rgba(14, 10, 36, 0.78);
+}
+
+.balance__value,
+.pot__sum {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: -0.8px;
+  color: var(--text);
+  -webkit-text-fill-color: currentColor;
+}
+
+.balance__label,
+.balance__foot,
+.balance__fair,
+.box__hint,
+.tile__sub,
+.gift-card__text,
+.note__text,
+.footnote {
+  font-weight: 700;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.field-label {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.1px;
+  text-transform: none;
+  color: var(--gold);
+  padding: 2px 2px 0;
+}
+
+/* ---------- Карточки-наклейки ---------- */
+
+.hero,
+.balance,
+.tile,
+.box,
+.pot,
+.stage,
+.item,
+.banner,
+.note,
+.reel,
+.case-reel__result,
+.plinko__board,
+.gift-card {
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: 26px;
+  box-shadow: 0 7px 0 var(--ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.box {
+  padding: 16px;
+}
+
+.note {
+  background: var(--card-3);
+  border-radius: 22px;
+  box-shadow: 0 5px 0 var(--ink);
+  padding: 14px 16px;
+}
+
+.note__title {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.2px;
+  color: var(--text);
+}
+
+/* ---------- Герой ---------- */
+
+.hero {
+  background: var(--gold);
+  border-radius: 28px;
+  box-shadow: 0 8px 0 var(--ink);
+  padding: 18px 16px 18px;
+  overflow: hidden;
+}
+
+.hero::before,
+.hero::after {
+  display: none;
+}
+
+.hero__art img {
+  filter: drop-shadow(0 5px 0 rgba(14, 10, 36, 0.22));
+  transform: rotate(2deg);
+}
+
+.hero .btn--primary {
+  background: var(--primary);
+  color: #fff;
+  border: 3px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.hero .btn--primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+/* ---------- Верхняя панель ---------- */
+
+.topbar {
+  padding: 10px 12px;
+  border-radius: 24px;
+  background: var(--card);
+  border: 3px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.topbar__avatar {
+  width: 38px;
+  height: 38px;
+  background: var(--gold);
+  border: 3px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  color: var(--ink);
+}
+
+.topbar__name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.topbar__balance {
+  background: var(--gold);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  padding: 6px 14px;
+}
+
+.topbar__sum {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.topbar__unit {
+  color: rgba(14, 10, 36, 0.75);
+  font-weight: 800;
+}
+
+/* ---------- Плитки ---------- */
+
+.tiles,
+.tiles--arcade {
+  gap: 12px;
+}
+
+.tile {
+  background: var(--card);
+  padding: 14px;
+  border-radius: 22px;
+  box-shadow: 0 6px 0 var(--ink);
+}
+
+.tile__title {
+  font-family: "Nunito", sans-serif;
+  font-weight: 900;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.tile--mini .tile__title {
+  font-size: 14px;
+}
+
+.tile__sub {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.tile__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--card-3);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  color: var(--gold);
+}
+
+.tile__art {
+  filter: drop-shadow(0 4px 0 rgba(14, 10, 36, 0.28));
+  transform: rotate(2deg);
+}
+
+/* ---------- Баланс ---------- */
+
+.balance {
+  padding: 16px 18px;
+  border-radius: 24px;
+}
+
+.balance__badge {
+  background: var(--gold);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 11px;
+  padding: 4px 10px;
+}
+
+/* ---------- Кнопки ---------- */
+
+.btn {
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  font-family: "Nunito", sans-serif;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 0.1px;
+  min-height: 54px;
+  background: var(--card-2);
+  color: var(--text);
+  box-shadow: 0 6px 0 var(--ink);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.btn--primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 6px 0 var(--ink);
+}
+
+.btn--ghost {
+  background: var(--card-2);
+  color: var(--text);
+  border: 3px solid var(--ink);
+}
+
+.btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  transform: none;
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.hero__cta {
+  margin-top: 12px;
+  padding: 11px 24px;
+  font-size: 15px;
+  min-height: 0;
+}
+
+/* ---------- Чипы, сегменты, ставка ---------- */
+
+.chips {
+  gap: 8px;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card-2);
+  color: var(--text);
+  font-weight: 800;
+  font-size: 13px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.chips--tight .chip {
+  padding: 9px 8px;
+  font-size: 13px;
+  min-height: 44px;
+}
+
+.chip.is-active {
+  background: var(--gold);
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.segmented {
+  padding: 5px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--card-3);
+  gap: 5px;
+}
+
+.segmented__item {
+  min-height: 54px;
+  border-radius: 15px;
+  color: var(--muted);
+  font-weight: 900;
+  font-size: 15px;
+}
+
+.segmented__item small {
+  font-weight: 800;
+  color: inherit;
+  opacity: 0.8;
+}
+
+.segmented__item.is-active {
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.bet__field {
+  background: var(--card-3);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.3);
+}
+
+.bet__input {
+  font-family: "Nunito", sans-serif;
+  font-weight: 900;
+  font-size: 18px;
+  color: var(--text);
+}
+
+.bet__unit {
+  color: var(--gold);
+  font-weight: 900;
+}
+
+/* ---------- Dice / сцена ---------- */
+
+.stage {
+  background: var(--card);
+  border-radius: 28px;
+}
+
+.stage.is-win,
+.stage.is-lose,
+.stage.is-even {
+  background: var(--card);
+  border-color: var(--ink);
+  box-shadow: 0 7px 0 var(--ink);
+}
+
+.stage__value {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 42px;
+  letter-spacing: -1.4px;
+  color: var(--text);
+}
+
+.stage.is-win .stage__value {
+  color: var(--gold);
+}
+
+.stage.is-lose .stage__value {
+  color: var(--loss);
+}
+
+.stage__label {
+  font-weight: 800;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.stage__threshold {
+  font-weight: 800;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.stage__glow {
+  display: none;
+}
+
+.stage__threshold--running {
+  color: var(--gold);
+}
+
+.meter {
+  height: 12px;
+  border: 2px solid var(--ink);
+  background: var(--card-3);
+}
+
+.meter__fill {
+  background: var(--gold);
+  border-radius: 999px;
+}
+
+.meter__mark {
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+/* ---------- История / Пилюли ---------- */
+
+.history {
+  gap: 8px;
+}
+
+.history__dot {
+  padding: 6px 11px;
+  border: 2px solid var(--ink);
+  background: var(--card-3);
+  color: var(--muted);
+  font-weight: 900;
+  font-size: 12px;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.history__dot.is-win {
+  color: var(--ink);
+  background: var(--gold);
+  border-color: var(--ink);
+}
+
+.history__dot.is-lose {
+  color: var(--loss);
+  background: var(--card-3);
+  border-color: var(--ink);
+}
+
+.history__empty {
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+/* ---------- Плинко ---------- */
+
+.plinko__rows {
+  gap: 8px;
+}
+
+.plinko__row-btn {
+  min-height: 44px;
+  min-width: 50px;
+  padding: 9px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card-2);
+  color: var(--text);
+  font-weight: 900;
+  font-size: 14px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.plinko__row-btn.is-active {
+  background: var(--gold);
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.plinko__rtp {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.plinko__board {
+  background: var(--card);
+  border-radius: 26px;
+}
+
+/* ---------- Кейсы ---------- */
+
+.case-list {
+  flex-direction: row;
+  gap: 14px;
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 4px 16px 16px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.case-list::-webkit-scrollbar {
+  display: none;
+}
+
+.case-list .case {
+  flex: 0 0 84%;
+  max-width: 334px;
+  scroll-snap-align: center;
+}
+
+.box__name {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.3px;
+  color: var(--text);
+}
+
+.box__hint {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.box__price {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gold);
+}
+
+.box__chances {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.box__chance {
+  background: var(--card-3);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.case__prizes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 12px 0 12px;
+}
+
+.case__prize {
+  min-width: 0;
+  min-height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 6px 2px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--card-3);
+  color: var(--muted);
+  font-weight: 900;
+  font-size: 12px;
+  box-shadow: 0 2px 0 var(--ink);
+  white-space: nowrap;
+}
+
+.case__prize.is-lose {
+  background: var(--card-3);
+  border-color: var(--ink);
+  color: var(--muted);
+}
+
+.case__prize.is-even {
+  background: var(--primary);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.case__prize.is-win {
+  background: var(--gold);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.case .btn--primary {
+  min-height: 50px;
+}
+
+/* ---------- Котёл ---------- */
+
+.pot__person {
+  background: var(--card-3);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 2px 0 var(--ink);
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.pot__person.is-me {
+  background: rgba(255, 201, 60, 0.16);
+  border-color: var(--ink);
+}
+
+.pot__person-share {
+  color: var(--gold);
+  font-weight: 900;
+}
+
+.pot__history-row {
+  border-color: var(--ink);
+}
+
+.pot__history-sum {
+  color: var(--gold);
+  font-weight: 900;
+}
+
+.pot__bar {
+  border: 2px solid var(--ink);
+}
+
+/* ---------- Подарок ---------- */
+
+.gift-card {
+  background: var(--card);
+  border-radius: 28px;
+  padding: 22px 18px 22px;
+}
+
+.gift-card__title {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.3px;
+  color: var(--text);
+}
+
+.gift-card__text {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.gift-card__timer {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  color: var(--gold);
+  letter-spacing: -0.5px;
+}
+
+.gift-card__glow {
+  display: none;
+}
+
+.gift-card .btn {
+  min-height: 50px;
+}
+
+/* ---------- Профиль / элементы ---------- */
+
+.item {
+  background: var(--card-3);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--ink);
+  padding: 12px 14px;
+}
+
+.item__dot {
+  background: var(--gold);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.item__price {
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.items {
+  gap: 10px;
+}
+
+.empty {
+  border: 2px dashed var(--faint);
+  border-radius: 18px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* ---------- Баннеры / тосты ---------- */
+
+.banner {
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--ink);
+  padding: 14px 16px;
+}
+
+.banner.is-win {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.banner.is-win .banner__title {
+  color: var(--ink);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-weight: 700;
+}
+
+.banner.is-win .banner__text {
+  color: rgba(14, 10, 36, 0.8);
+}
+
+.banner.is-lose {
+  background: var(--card);
+}
+
+.banner.is-lose .banner__title,
+.banner.is-lose .banner__text {
+  color: var(--muted);
+}
+
+.banner__title {
+  font-weight: 900;
+}
+
+.toast-top {
+  border: 3px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-family: "Nunito", sans-serif;
+  font-weight: 900;
+}
+
+.toast-top.is-win {
+  background: var(--gold);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.toast-top.is-lose {
+  background: var(--card);
+  color: var(--text);
+  border: 3px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.toast-top.is-even {
+  background: var(--primary);
+  color: #fff;
+  border: 3px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+/* ---------- Таббар ---------- */
+
+.tabbar {
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: 26px;
+  box-shadow: 0 6px 0 var(--ink);
+  padding: 8px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.tabbar__item {
+  min-height: 48px;
+  padding: 7px 4px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 11px;
+  gap: 4px;
+}
+
+.tabbar__item.is-active {
+  background: var(--gold);
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+/* ---------- Рулетки и оверлеи ---------- */
+
+.reel-overlay {
+  background: rgba(8, 5, 24, 0.72);
+}
+
+.reel {
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: 0 8px 0 var(--ink);
+}
+
+.reel__window {
+  background: var(--card-3);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+}
+
+.reel__cell {
+  background: var(--card-2);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.reel__prize {
+  background: rgba(255, 201, 60, 0.16);
+  border-color: var(--gold);
+}
+
+.case-reel__cell:not(.case-reel__cell--icon) {
+  background: var(--card-2);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.case-reel__cell.is-win {
+  background: linear-gradient(180deg, #FFD35C, #FFB400);
+  border-color: var(--ink);
+}
+
+.case-reel__result {
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.case-reel__result-value {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 24px;
+  color: var(--text);
+}
+
+/* ---------- Служебное ---------- */
+
+.footnote {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--faint);
+  font-weight: 700;
+}
+
+.loading__text {
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active {
+    transform: none;
+  }
+}
