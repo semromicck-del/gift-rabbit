@@ -5074,3 +5074,44 @@ body::after {
     transform: none;
   }
 }
+
+
+/* ---------- v50.1: единый регистр подписей, тихий ghost-кнопка ---------- */
+
+.balance__label,
+.stage__label,
+.swap__label,
+.reel__title,
+.pot__label {
+  text-transform: none;
+  letter-spacing: 0.1px;
+}
+
+.balance__label,
+.pot__label {
+  color: var(--gold);
+  font-weight: 900;
+}
+
+.stage__label {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.swap__label,
+.reel__title {
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.btn--ghost {
+  background: var(--card-3);
+  color: var(--muted);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.btn--ghost:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--ink);
+}

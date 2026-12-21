@@ -65,7 +65,7 @@ export function homeScreen(snapshot, actions) {
             haptic("light");
             actions.navigate("games");
         },
-    }, "Играть"), el("p", { class: "hero__sub" }, "Возврат 88–95%"))), el("div", { class: "tiles tiles--arcade" }, tile({
+    }, "Играть"), el("p", { class: "hero__sub" }, "Возврат 88–98,5%"))), el("div", { class: "tiles tiles--arcade" }, tile({
         title: "Кейсы",
         subtitle: "Звёздные ящики · от 50 ⭐",
         iconName: "star",
@@ -116,7 +116,7 @@ export function gamesScreen(snapshot, actions) {
         { title: "Котёл", subtitle: "общий банк", iconName: "swords", image: "./tiles/pot.webp", tab: "pot" },
         { title: "Подарок", subtitle: "раз в 24 часа", iconName: "star", image: "./tiles/gift.webp", tab: "gift" },
     ];
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Игры"), el("span", { class: "screen__hint" }, "Возврат 88–95%")), balanceCard(snapshot), el("div", { class: "tiles tiles--arcade" }, ...items.map((item) => tile({
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Игры"), el("span", { class: "screen__hint" }, "Возврат 88–98,5%")), balanceCard(snapshot), el("div", { class: "tiles tiles--arcade" }, ...items.map((item) => tile({
         title: item.title,
         subtitle: item.subtitle,
         iconName: item.iconName,
