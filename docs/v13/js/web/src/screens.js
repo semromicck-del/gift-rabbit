@@ -422,7 +422,7 @@ export function plinkoBoard(rows, mults, hitSlot, slotWidth) {
     return { node: svg, height, width: PLINKO_W, top, gap };
 }
 export function plinkoScreen(snapshot, ui, actions) {
-    const options = snapshot.plinko?.options ?? [8, 10, 12];
+    const options = snapshot.plinko?.options ?? [8, 12, 16];
     const table = snapshot.plinko?.tables[String(ui.plinkoRows)];
     const rows = table?.rows ?? ui.plinkoRows;
     const mults = table?.multipliers ?? [];

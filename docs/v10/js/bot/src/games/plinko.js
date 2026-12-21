@@ -1,23 +1,16 @@
 /**
- * Плинко. Число рядов выбирает игрок: 8, 10 или 12.
+ * Плинко. Число рядов выбирает игрок: 8, 12 или 16.
  *
- * Формы таблиц фиксированы, а масштаб считается так, чтобы матожидание
- * было ровно TARGET_RTP. Чтобы поменять маржу — достаточно одной цифры.
+ * Коэффициенты по лункам заданы таблицами 1-в-1 (как в референсе)
+ * и не масштабируются автоматически. RTP считается по фактическим выплатам.
  */
-export const ROW_OPTIONS = [8, 10, 12];
-/** Сколько возвращается игрокам. 0.88 = маржа заведения 12%. */
-export const TARGET_RTP = 0.88;
-/** Базовые формы выплат по лункам (симметричные), до масштабирования. */
-export const SHAPES = {
-    // центр 1× (возврат ставки), край ~20×
-    8: [19.6, 2, 0.9, 0.3, 1, 0.3, 0.9, 2, 19.6],
-    // центр 1×, край ~99×
-    10: [98.6, 2.5, 1.2, 0.7, 0.3, 1, 0.3, 0.7, 1.2, 2.5, 98.6],
-    // центр 1×, край ~457×
-    12: [456.6, 2.5, 1.5, 1.0, 0.6, 0.3, 1, 0.3, 0.6, 1.0, 1.5, 2.5, 456.6],
+export const ROW_OPTIONS = [8, 12, 16];
+/** Таблицы выплат по лункам, слева направо. Симметричные. */
+export const TABLES = {
+    8: [5.2, 1.6, 1.2, 1, 0.4, 1, 1.2, 1.6, 5.2],
+    12: [10, 9.2, 3.2, 1.6, 1.2, 0.6, 0.4, 0.6, 1.2, 1.6, 3.2, 9.2, 10],
+    16: [61, 24.4, 12.8, 6.6, 3.8, 1.8, 0.6, 0.4, 0.2, 0.4, 0.6, 1.8, 3.8, 6.6, 12.8, 24.4, 61],
 };
-/** Совместимый экспорт: те же формы, что и раньше. */
-export const TABLES = SHAPES;
 export function isRows(value) {
     return ROW_OPTIONS.includes(value);
 }
@@ -29,17 +22,11 @@ export function assertRows(value) {
 export function slotCount(rows) {
     return rows + 1;
 }
-export const CENTER_MULTIPLIER = 1.1;
 export function multipliers(rows) {
-    const shape = SHAPES[rows];
-    if (!shape)
+    const table = TABLES[rows];
+    if (!table)
         throw new Error(`Нет таблицы для ${rows} рядов`);
-    const probabilities = slotProbabilities(rows);
-    const center = Math.floor(rows / 2);
-    // центр фиксирован (1.1×), остальные лунки масштабируются под RTP 88%
-    const othersEv = shape.reduce((sum, value, index) => (index === center ? sum : sum + value * probabilities[index]), 0);
-    const scale = Math.max(0, (TARGET_RTP - CENTER_MULTIPLIER * probabilities[center]) / othersEv);
-    return shape.map((value, index) => index === center ? CENTER_MULTIPLIER : Math.max(0.1, Math.round(value * scale * 100) / 100));
+    return [...table];
 }
 /** Биномиальное распределение: шанс попасть в лунку k из n рядов. */
 export function slotProbabilities(rows) {
