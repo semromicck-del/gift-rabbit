@@ -1,6 +1,5 @@
 import { el, mount, qs } from "./dom.js";
 import { game, fmt } from "./store.js";
-import { openReel } from "./reel.js";
 import { openCaseReel, preloadCaseIcons } from "./caseReel.js";
 import { renderScreen, tabBar } from "./screens.js";
 import { isRealTelegram, haptic, telegram } from "./telegram.js";
@@ -53,31 +52,6 @@ const actions = {
             finally {
                 ui.rolling = false;
                 render();
-            }
-        })();
-    },
-    openBox(boxId) {
-        if (opening)
-            return;
-        const box = store.getSnapshot().boxes.find((b) => b.id === boxId);
-        if (!box)
-            return;
-        opening = true;
-        const reel = openReel(box);
-        void (async () => {
-            try {
-                await store.openBox(boxId);
-                const snapshot = store.getSnapshot();
-                const result = snapshot.lastBox;
-                if (!result || snapshot.error) {
-                    reel.close();
-                    return;
-                }
-                await reel.play(result.model);
-                reel.showPrize(result);
-            }
-            finally {
-                opening = false;
             }
         })();
     },
@@ -283,7 +257,6 @@ let diceAnimToken = 0;
 let loadingAnimation = null;
 let rollingMounted = false;
 let mountedTab = null;
-let opening = false;
 let loadingUntil = 0;
 let plinkoRunning = false;
 let coinFlipping = false;
@@ -526,8 +499,13 @@ function render() {
         return;
     if (coinFlipping && ui.tab === mountedTab)
         return;
-    if (caseOverlayOpen)
-        return;
+    if (caseOverlayOpen) {
+        // Самовосстановление: если оверлей уже исчез, а флаг остался,
+        // не даём ему навсегда заблокировать навигацию и перерисовку.
+        if (document.querySelector(".reel-overlay"))
+            return;
+        caseOverlayOpen = false;
+    }
     if (!snapshot.ready) {
         if (!loadingUntil)
             loadingUntil = performance.now() + MIN_LOADING_MS;

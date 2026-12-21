@@ -1,6 +1,6 @@
 /**
  * Рулетка кейса: горизонтальная лента звёзд, которая крутится и
- * останавливается на выпавшем призе. Overlay в body, как у боксов,
+ * останавливается на выпавшем призе. Overlay в body,
  * чтобы перерисовки экрана не сбивали анимацию.
  *
  * Основной вариант — Lottie (prize-roulette.json).
@@ -117,6 +117,7 @@ function openCssCaseReel(def, onClose) {
     // центрируем по фактической ширине окна, а не по ширине экрана
     const windowWidth = windowEl.clientWidth || Math.min(window.innerWidth, 480);
     strip.style.paddingLeft = `${Math.max(0, (windowWidth - CELL) / 2)}px`;
+    let closed = false;
     const api = {
         play(prizeNano) {
             const winnerCell = strip.children[WINNER_INDEX];
@@ -155,7 +156,13 @@ function openCssCaseReel(def, onClose) {
             body.append(...prizeView(result, () => api.close()));
         },
         close() {
+            if (closed)
+                return;
+            closed = true;
             overlay.remove();
+            // Сообщаем экрану, что оверлей закрыт: иначе caseOverlayOpen
+            // остаётся true и render() перестаёт реагировать на нижнее меню.
+            onClose?.();
         },
     };
     return api;

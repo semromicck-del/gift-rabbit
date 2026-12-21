@@ -11,7 +11,6 @@ const ICONS = {
     dice: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>`,
     upgrade: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>`,
     profile: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>`,
-    box: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 12 3l9 5.5v7L12 21l-9-5.5z"/><path d="M3 8.5 12 14l9-5.5"/><path d="M12 14v7"/></svg>`,
     swords: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4"/><path d="M14 4h6v6"/><path d="M4 14v6h6"/></svg>`,
     star: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2l3 6.2 6.8.9-5 4.8 1.2 6.8L12 17.6 6 20.9 7.2 14 2.2 9.3 9 8.4z"/></svg>`,
 };
@@ -110,15 +109,15 @@ export function gamesScreen(snapshot, actions) {
         { title: "Dice", subtitle: "честный бросок", iconName: "dice", image: "./tiles/dice.webp", tab: "dice" },
         { title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", image: "./tiles/plinko.webp", tab: "plinko" },
         { title: "Монетка", subtitle: "орёл или решка", iconName: "dice", image: "./tiles/coin.webp", tab: "coin" },
-        { title: "Боксы", subtitle: "призы из вольта", iconName: "box", tab: "boxes" },
         { title: "Котёл", subtitle: "общий банк", iconName: "swords", image: "./tiles/pot.webp", tab: "pot" },
-        { title: "Подарок", subtitle: "раз в 24 часа", iconName: "star", image: "./tiles/gift.webp", tab: "gift" },
+        { title: "Подарок", subtitle: "раз в 24 часа", iconName: "star", image: "./tiles/gift.webp", tab: "gift", className: "tile--wide" },
     ];
     return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Игры"), el("span", { class: "screen__hint" }, "Возврат 88–98,5%")), balanceCard(snapshot), el("div", { class: "tiles tiles--arcade" }, ...items.map((item) => tile({
         title: item.title,
         subtitle: item.subtitle,
         iconName: item.iconName,
         image: item.image,
+        className: item.className,
         onClick: () => actions.navigate(item.tab),
     }))));
 }
@@ -233,7 +232,7 @@ export function giftScreen(snapshot, actions) {
 }
 export function profileScreen(snapshot, actions) {
     return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Профиль"), el("span", { class: "screen__hint" }, snapshot.name)), balanceCard(snapshot), el("div", { class: "field-label" }, `Мои подарки · ${snapshot.items.length}`), snapshot.items.length === 0
-        ? el("div", { class: "empty" }, "Пока пусто. Открой кейс или бокс.")
+        ? el("div", { class: "empty" }, "Пока пусто. Открой кейс.")
         : el("div", { class: "items" }, ...snapshot.items.map((item) => el("div", { class: "item" }, el("div", { class: "item__dot" }), el("div", { class: "item__model" }, item.model), el("div", { class: "item__price" }, `${fmt(item.priceNano)} ⭐`)))), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Хеш сида, опубликованный до игры:"), el("code", { class: "note__code" }, snapshot.commitment), el("div", { class: "note__text" }, `Сыграно раундов: ${snapshot.nonce}`)), el("button", {
         class: "btn btn--ghost",
         onClick: () => {
@@ -241,24 +240,6 @@ export function profileScreen(snapshot, actions) {
             actions.reset();
         },
     }, "Сбросить историю"));
-}
-export function boxesScreen(snapshot, actions) {
-    const last = snapshot.lastBox;
-    const header = el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Боксы"), el("span", { class: "screen__hint" }, "призы из вольта"));
-    const result = last
-        ? el("section", { class: "banner is-win" }, el("div", { class: "banner__title" }, `Выпал ${last.model}`), el("div", { class: "banner__text" }, `Подарок уже в профиле · ${fmt(last.priceNano)} ⭐ по рынку`))
-        : null;
-    const list = snapshot.boxes.length === 0
-        ? el("div", { class: "empty" }, "Боксы временно пусты — в вольте нет подарков.")
-        : el("div", { class: "box-list" }, ...snapshot.boxes.map((box) => el("section", { class: "box" }, box.image ? el("div", { class: "box__art" }, el("img", { src: `./${box.image}`, alt: "" })) : null, el("div", { class: "box__top" }, el("div", { class: "box__head" }, el("div", {}, el("div", { class: "box__name" }, box.name), el("div", { class: "box__hint" }, box.hint))), el("div", { class: "box__price" }, `${fmt(box.priceNano)} ⭐`)), el("div", { class: "box__chances" }, ...box.chances.map((chance) => el("span", { class: "box__chance" }, `${chance.model} · ${(chance.chance * 100).toFixed(0)}%`))), el("button", {
-            class: "btn btn--primary",
-            disabled: snapshot.busy || undefined,
-            onClick: () => {
-                haptic("medium");
-                actions.openBox(box.id);
-            },
-        }, snapshot.busy ? "Открываем…" : `Открыть за ${fmt(box.priceNano)} ⭐`))));
-    return el("div", { class: "screen" }, header, balanceCard(snapshot), result, list, el("p", { class: "footnote" }, "Цена бокса считается от среднего содержимого с наценкой дома. Шансы показаны честно."));
 }
 export function casesScreen(snapshot, actions) {
     const last = snapshot.lastCase;
@@ -498,8 +479,6 @@ export function renderScreen(snapshot, ui, actions) {
     switch (ui.tab) {
         case "dice":
             return diceScreen(snapshot, ui, actions);
-        case "boxes":
-            return boxesScreen(snapshot, actions);
         case "cases":
             return casesScreen(snapshot, actions);
         case "gift":
