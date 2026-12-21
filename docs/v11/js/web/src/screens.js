@@ -131,7 +131,7 @@ function cubeFace(cls, dots, red = false) {
 function diceCube() {
     // Сюда монтируется Lottie-анимация (bunny_dice.json).
     // Если библиотека не загрузилась — main.ts подставит эмодзи.
-    return el("div", { class: "cube-stage" }, el("div", { class: "lottie-dice", id: "dice-anim" }));
+    return el("div", { class: "cube-stage" }, el("div", { class: "dice3d-host", id: "dice-anim" }));
 }
 /** Поле своей ставки + быстрые суммы одним блоком. */
 function betControl(value, presets, onChange) {

@@ -4,10 +4,8 @@ import { openReel } from "./reel.js";
 import { openCaseReel, preloadCaseIcons } from "./caseReel.js";
 import { renderScreen, tabBar } from "./screens.js";
 import { isRealTelegram, haptic, telegram } from "./telegram.js";
+import { mountStarDice } from "./starDice.js";
 const GRAM = 1000000000n;
-/** Анимация кролика 2.5 секунды; чуть замедляем и держим паузу до результата. */
-const MIN_ROLL_MS = 2750;
-const ANIMATION_SPEED = 0.95;
 const ui = {
     tab: "home",
     diceChance: 0.5,
@@ -38,17 +36,30 @@ const actions = {
     rollDice() {
         if (ui.rolling)
             return;
-        const started = performance.now();
         ui.rolling = true;
         render();
-        void store.rollDice(ui.diceAmount, ui.diceChance).then(async () => {
-            const elapsed = performance.now() - started;
-            if (elapsed < MIN_ROLL_MS) {
-                await new Promise((resolve) => setTimeout(resolve, MIN_ROLL_MS - elapsed));
+        const rollPromise = store.rollDice(ui.diceAmount, ui.diceChance);
+        // Грань кубика — по результату: звезда за победу, очки за промах.
+        const facePromise = rollPromise.then(() => {
+            const last = store.getSnapshot().lastDice;
+            if (!last)
+                return 2;
+            if (last.win)
+                return 1;
+            return 2 + Math.min(4, Math.max(0, Math.floor(last.roll * 5)));
+        }, () => 2);
+        void (async () => {
+            try {
+                if (starDice)
+                    await starDice.play(facePromise);
+                else
+                    await facePromise;
             }
-            ui.rolling = false;
-            render();
-        });
+            finally {
+                ui.rolling = false;
+                render();
+            }
+        })();
     },
     openBox(boxId) {
         if (opening)
@@ -273,7 +284,7 @@ const actions = {
 };
 const root = qs("#root");
 root.className = "app";
-let diceAnimation = null;
+let starDice = null;
 let loadingAnimation = null;
 let rollingMounted = false;
 let mountedTab = null;
@@ -469,20 +480,18 @@ async function animatePlinko(path) {
 }
 const MIN_LOADING_MS = 2000;
 function stopDiceAnimation() {
-    if (diceAnimation) {
-        diceAnimation.destroy();
-        diceAnimation = null;
-    }
+    starDice?.destroy();
+    starDice = null;
     const container = document.getElementById("dice-anim");
     if (container)
         container.innerHTML = "";
 }
 function playDiceAnimation() {
     const container = document.getElementById("dice-anim");
-    if (!container)
+    if (!container || starDice)
         return;
     container.innerHTML = "";
-    container.append(el("img", { class: "dice-anim__img", src: "./tiles/dice.webp", alt: "" }));
+    starDice = mountStarDice(container);
 }
 function stopLoadingAnimation() {
     if (loadingAnimation) {

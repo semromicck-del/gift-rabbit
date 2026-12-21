@@ -5333,3 +5333,82 @@ body::after {
     font-size: 16px;
   }
 }
+
+
+/* ==========================================================================
+   v52 — 3D-кубик из star-dice.html (встроен в экран Dice)
+   ========================================================================== */
+
+.dice3d-host {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.cube-stage {
+  height: auto;
+  padding: 8px 0 0;
+}
+
+.cube-stage::after {
+  display: none;
+}
+
+.sdice {
+  --s: clamp(64px, 22vw, 86px);
+  --ink: #14063a;
+  position: relative;
+  width: calc(var(--s) * 2.4);
+  height: calc(var(--s) * 3);
+  margin: auto;
+  font-family: system-ui, sans-serif;
+  user-select: none;
+}
+.sdice * { box-sizing: border-box; }
+.sdice-glow, .sdice-shadow, .sdice-lift { position: absolute; left: 50%; pointer-events: none; }
+.sdice-glow {
+  top: 60%;
+  width: calc(var(--s) * 2.3);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #a98bfa99, #a98bfa33 40%, transparent 68%);
+  opacity: 0;
+}
+.sdice-shadow {
+  top: calc(60% + var(--s) * .75);
+  width: var(--s);
+  height: calc(var(--s) * .2);
+  margin-left: calc(var(--s) / -2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #0E0A24aa, transparent);
+}
+.sdice-lift {
+  top: 60%;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2);
+  perspective: calc(var(--s) * 7);
+}
+.sdice-view, .sdice-cube, .sdice-cube > div { position: absolute; inset: 0; transform-style: preserve-3d; }
+.sdice-view { transform: rotateX(-30deg) rotateY(-36deg); }
+.sdice-cube > .f {
+  background: #fdf4e3;
+  border: calc(var(--s) * .035) solid var(--ink);
+  border-radius: 22%;
+  box-shadow: inset calc(var(--s) * -.06) calc(var(--s) * -.06) 0 #bda0fb;
+  backface-visibility: hidden;
+}
+.sdice-cube > .core { background: #bda0fb; border-radius: 12%; backface-visibility: hidden; }
+.sdice svg { display: block; width: 100%; height: 100%; }
+.sdice-spark {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  background: #ffca2b;
+  pointer-events: none;
+  clip-path: polygon(50% 0, 63% 35%, 100% 38%, 71% 61%, 82% 98%, 50% 76%, 18% 98%, 29% 61%, 0 38%, 37% 35%);
+}
