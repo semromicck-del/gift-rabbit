@@ -5411,3 +5411,88 @@ body::after {
   font-weight: 800;
   letter-spacing: 0.2px;
 }
+
+
+/* ==========================================================================
+   v54 — тап по зайцу: фиолетовая подложка и второе ухо
+   ========================================================================== */
+
+.hero__art {
+  isolation: isolate;
+}
+
+.hero__art::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190px;
+  height: 190px;
+  z-index: 0;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 28%, #8E6FFF 0%, #6A4DF0 32%, #3A2E92 66%, #2F257A 100%);
+  box-shadow: 0 5px 0 var(--ink);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.72);
+  transition: opacity 0.14s ease, transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  pointer-events: none;
+}
+
+.hero__art.is-tapped::before {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.hero__art .hero__img {
+  position: relative;
+  z-index: 1;
+  transition: opacity 0.12s ease, filter 0.28s ease;
+}
+
+.hero__art .hero__img--alt {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero__art.is-tapped .hero__img--main {
+  opacity: 0;
+}
+
+.hero__art.is-tapped .hero__img--alt {
+  opacity: 1;
+}
+
+.hero__art.is-tapped .hero__img {
+  animation: rabbit-glow-purple 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes rabbit-glow-purple {
+  0% {
+    filter: drop-shadow(0 5px 0 rgba(14, 10, 36, 0.22));
+  }
+  25% {
+    filter: drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 16px #a78bfa)
+      drop-shadow(0 0 34px rgba(91, 61, 245, 0.9));
+  }
+  60% {
+    filter: drop-shadow(0 0 2px #d5c8ff) drop-shadow(0 0 12px rgba(167, 139, 250, 0.8))
+      drop-shadow(0 0 26px rgba(91, 61, 245, 0.6));
+  }
+  100% {
+    filter: drop-shadow(0 5px 0 rgba(14, 10, 36, 0.22));
+  }
+}
+
+@media (max-width: 380px) {
+  .hero__art::before {
+    width: 160px;
+    height: 160px;
+  }
+}

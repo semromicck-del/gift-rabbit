@@ -45,6 +45,7 @@ export function homeScreen(snapshot, actions) {
     const tgUser = telegramUser();
     const nickname = tgUser.username ? `@${tgUser.username}` : tgUser.first_name || "Игрок";
     const initials = (tgUser.first_name || nickname).trim().slice(0, 2).toUpperCase();
+    let heroTapTimer = null;
     return el("div", { class: "screen" }, el("header", { class: "topbar" }, el("div", { class: "topbar__brand" }, tgUser.photo_url
         ? el("span", { class: "topbar__avatar" }, el("img", { src: tgUser.photo_url, alt: "" }))
         : el("span", { class: "topbar__avatar topbar__avatar--fallback" }, initials), el("span", { class: "topbar__name" }, nickname)), el("div", { class: "topbar__balance" }, el("span", { class: "topbar__sum" }, fmt(snapshot.balance)), el("span", { class: "topbar__unit" }, "⭐"))), el("section", { class: "hero" }, el("div", {
@@ -56,9 +57,14 @@ export function homeScreen(snapshot, actions) {
             // перезапуск анимации на повторный тап
             void node.offsetWidth;
             node.classList.add("is-tapped");
-            setTimeout(() => node.classList.remove("is-tapped"), 800);
+            if (heroTapTimer !== null)
+                window.clearTimeout(heroTapTimer);
+            heroTapTimer = window.setTimeout(() => {
+                node.classList.remove("is-tapped");
+                heroTapTimer = null;
+            }, 800);
         },
-    }, el("img", { src: "./rabbit-hero.webp", alt: "" })), el("div", { class: "hero__body" }, el("h1", { class: "hero__title" }, "Крути.", el("br"), "Забирай."), el("button", {
+    }, el("img", { class: "hero__img hero__img--main", src: "./rabbit-hero.webp", alt: "" }), el("img", { class: "hero__img hero__img--alt", src: "./rabbit-hero-alt.webp", alt: "" })), el("div", { class: "hero__body" }, el("h1", { class: "hero__title" }, "Крути.", el("br"), "Забирай."), el("button", {
         class: "btn btn--primary hero__cta",
         onClick: () => {
             haptic("light");
