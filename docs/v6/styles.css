@@ -5278,3 +5278,58 @@ body::after {
     font-size: 19px;
   }
 }
+
+
+/* ---------- v51.1: крупные карточки игр — арт сверху, подпись снизу ---------- */
+
+.tiles--arcade > .tile:not(.tile--wide) {
+  min-height: 0;
+  padding: 14px;
+  gap: 8px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.tiles--arcade > .tile:not(.tile--wide) .tile__art {
+  position: static;
+  right: auto;
+  bottom: auto;
+  order: 0;
+  height: 92px;
+  width: auto;
+  max-height: none;
+  max-width: 78%;
+  margin: 2px auto 2px;
+  object-fit: contain;
+  transform: rotate(2deg);
+}
+
+.tiles--arcade > .tile:not(.tile--wide) .tile__body {
+  order: 1;
+  width: 100%;
+  max-width: 100%;
+  gap: 2px;
+}
+
+.tiles--arcade > .tile:not(.tile--wide) .tile__title {
+  font-size: 18px;
+}
+
+.tiles--arcade > .tile:not(.tile--wide) .tile__sub {
+  font-size: 12.5px;
+}
+
+@media (max-width: 359px) {
+  .tiles--arcade > .tile:not(.tile--wide) {
+    padding: 12px;
+  }
+
+  .tiles--arcade > .tile:not(.tile--wide) .tile__art {
+    height: 78px;
+  }
+
+  .tiles--arcade > .tile:not(.tile--wide) .tile__title {
+    font-size: 16px;
+  }
+}
