@@ -128,11 +128,6 @@ function cubeFace(cls, dots, red = false) {
         style: { gridRow: String(row), gridColumn: String(col) },
     })));
 }
-function diceCube() {
-    // Сюда монтируется Lottie-анимация (bunny_dice.json).
-    // Если библиотека не загрузилась — main.ts подставит эмодзи.
-    return el("div", { class: "cube-stage" }, el("div", { class: "dice3d-host", id: "dice-anim" }));
-}
 /** Поле своей ставки + быстрые суммы одним блоком. */
 function betControl(value, presets, onChange) {
     const input = el("input", {
@@ -164,23 +159,31 @@ function betControl(value, presets, onChange) {
 }
 export function diceScreen(snapshot, ui, actions) {
     const last = snapshot.lastDice;
-    const multiplier = 1 / ui.diceChance * 0.985;
-    const rollPercent = last ? last.roll * 100 : 0;
-    const chances = [0.5, 0.25, 0.1];
-    const amounts = [1n, 5n, 10n, 25n];
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Dice"), el("span", { class: "screen__hint" }, "Возврат 98,5%")), ui.rolling
-        ? el("section", { class: "stage stage--rolling" }, el("div", { class: "stage__glow" }), diceCube(), el("div", { class: "stage__threshold stage__threshold--running" }, "Кубик катится…"))
-        : el("section", { class: `stage${last ? (last.win ? " is-win" : " is-lose") : ""}` }, el("div", { class: "stage__value" }, last ? (last.roll * 100).toFixed(2).replace(".", ",") : "—"), el("div", { class: "stage__label" }, last
+    const chance = ui.rolling ? ui.diceChance : last?.chance ?? ui.diceChance;
+    const chancePercent = Math.min(100, Math.max(0, chance * 100));
+    const multiplier = 1 / chance * 0.985;
+    const rollPercent = !ui.rolling && last ? Math.min(100, Math.max(0, last.roll * 100)) : 0;
+    const valueText = ui.rolling || !last ? "—" : (last.roll * 100).toFixed(2).replace(".", ",");
+    const labelText = ui.rolling
+        ? "Заяц прыгает…"
+        : last
             ? last.win
                 ? `бросок · победа +${fmt(last.payoutNano - last.amountNano)} ⭐`
                 : `бросок · мимо −${fmt(last.amountNano)} ⭐`
-            : "ожидание броска"), el("div", { class: "meter" }, el("div", { class: "meter__fill", style: { width: `${Math.min(100, rollPercent)}%` } }), el("div", { class: "meter__mark", style: { left: `${ui.diceChance * 100}%` } })), el("div", { class: "stage__threshold" }, `нужно меньше ${(ui.diceChance * 100).toFixed(0)} · выплата ×${multiplier.toFixed(2).replace(".", ",")}`)), el("div", { class: "field-label" }, "Шанс"), el("div", { class: "segmented" }, ...chances.map((chance) => el("button", {
-        class: `segmented__item${chance === ui.diceChance ? " is-active" : ""}`,
+            : "ожидание броска";
+    const chances = [0.5, 0.25, 0.1];
+    const amounts = [1n, 5n, 10n, 25n];
+    const stage = el("section", {
+        id: "dice-stage",
+        class: `stage${ui.rolling ? " stage--rolling" : ""}${!ui.rolling && last ? (last.win ? " is-win" : " is-lose") : ""}`,
+    }, el("div", { class: "stage__value", id: "dice-value" }, valueText), el("div", { class: `stage__label${ui.rolling ? " stage__label--running" : ""}`, id: "dice-label" }, labelText), el("div", { class: "dice-scale" }, el("div", { class: "dice-scale__track" }, el("div", { class: "dice-scale__zone", style: { width: `${chancePercent}%` } }), el("div", { class: "dice-scale__mark", style: { left: `${chancePercent}%` } }), el("div", { class: "dice-scale__rabbit", id: "dice-rabbit", style: { left: `${rollPercent}%` } }, el("img", { src: "./rabbit-hero.webp", alt: "" }))), el("div", { class: "dice-scale__ends" }, el("span", {}, "0"), el("span", {}, "100"))), el("div", { class: "stage__threshold", id: "dice-threshold" }, `нужно меньше ${chancePercent.toFixed(0)} · выплата ×${multiplier.toFixed(2).replace(".", ",")}`));
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Dice"), el("span", { class: "screen__hint" }, "Возврат 98,5%")), stage, el("div", { class: "field-label" }, "Шанс"), el("div", { class: "segmented" }, ...chances.map((option) => el("button", {
+        class: `segmented__item${option === ui.diceChance ? " is-active" : ""}`,
         onClick: () => {
             haptic("light");
-            actions.setChance(chance);
+            actions.setChance(option);
         },
-    }, `${(chance * 100).toFixed(0)}%`, el("small", {}, `×${(1 / chance * 0.985).toFixed(2).replace(".", ",")}`)))), el("div", { class: "field-label" }, "Ставка"), betControl(ui.diceAmount, amounts.map((amount) => amount * GRAM), actions.setAmount), el("button", {
+    }, `${(option * 100).toFixed(0)}%`, el("small", {}, `×${(1 / option * 0.985).toFixed(2).replace(".", ",")}`)))), el("div", { class: "field-label" }, "Ставка"), betControl(ui.diceAmount, amounts.map((amount) => amount * GRAM), actions.setAmount), el("button", {
         class: "btn btn--primary",
         disabled: snapshot.busy || undefined,
         onClick: () => {

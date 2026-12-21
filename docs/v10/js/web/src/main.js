@@ -4,7 +4,7 @@ import { openReel } from "./reel.js";
 import { openCaseReel, preloadCaseIcons } from "./caseReel.js";
 import { renderScreen, tabBar } from "./screens.js";
 import { isRealTelegram, haptic, telegram } from "./telegram.js";
-import { mountStarDice } from "./starDice.js";
+import { animateDiceRoll } from "./diceScale.js";
 const GRAM = 1000000000n;
 const ui = {
     tab: "home",
@@ -39,21 +39,16 @@ const actions = {
         ui.rolling = true;
         render();
         const rollPromise = store.rollDice(ui.diceAmount, ui.diceChance);
-        // Грань кубика — по результату: звезда за победу, очки за промах.
-        const facePromise = rollPromise.then(() => {
+        const targetPromise = rollPromise.then(() => {
             const last = store.getSnapshot().lastDice;
             if (!last)
-                return 2;
-            if (last.win)
-                return 1;
-            return 2 + Math.min(4, Math.max(0, Math.floor(last.roll * 5)));
-        }, () => 2);
+                return null;
+            return { roll: last.roll, chance: last.chance, win: last.win };
+        }, () => null);
+        const run = diceAnimToken;
         void (async () => {
             try {
-                if (starDice)
-                    await starDice.play(facePromise);
-                else
-                    await facePromise;
+                await animateDiceRoll(targetPromise, () => run !== diceAnimToken);
             }
             finally {
                 ui.rolling = false;
@@ -284,7 +279,7 @@ const actions = {
 };
 const root = qs("#root");
 root.className = "app";
-let starDice = null;
+let diceAnimToken = 0;
 let loadingAnimation = null;
 let rollingMounted = false;
 let mountedTab = null;
@@ -480,18 +475,8 @@ async function animatePlinko(path) {
 }
 const MIN_LOADING_MS = 2000;
 function stopDiceAnimation() {
-    starDice?.destroy();
-    starDice = null;
-    const container = document.getElementById("dice-anim");
-    if (container)
-        container.innerHTML = "";
-}
-function playDiceAnimation() {
-    const container = document.getElementById("dice-anim");
-    if (!container || starDice)
-        return;
-    container.innerHTML = "";
-    starDice = mountStarDice(container);
+    // Инкремент отменяет текущий забег зайца; сам DOM перерисуется через render().
+    diceAnimToken += 1;
 }
 function stopLoadingAnimation() {
     if (loadingAnimation) {
@@ -582,8 +567,6 @@ function render() {
     else {
         stopGiftAnimation();
     }
-    if (ui.rolling)
-        playDiceAnimation();
     syncPotPolling();
     syncGiftTimer();
 }
