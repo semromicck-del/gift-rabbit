@@ -11,6 +11,7 @@ import { runUpgrade } from "../engine/upgradeEngine.js";
 import { BOXES, boxPrice, buildPool, drawModel, poolChances, poolEv } from "../games/boxes.js";
 import { ROW_OPTIONS, actualRtp, assertRows, multiplierFor, multipliers } from "../games/plinko.js";
 import { CASES, caseEv, caseRtp, caseWeightTotal, findCase, pickCasePrize } from "../games/cases.js";
+import { statusForSpent } from "../core/status.js";
 const DEMO_DEPOSIT = toNano("100");
 const STARTER_MODEL = "basic";
 const STARTER_PRICE = toNano("8");
@@ -44,7 +45,7 @@ export class GameService {
     }
     static fromSnapshot(snapshot) {
         const service = new GameService({ seedVault: false });
-        service.users = new Map(snapshot.users.map((user) => [user.telegramId, user]));
+        service.users = new Map(snapshot.users.map((user) => [user.telegramId, { ...user, spentNano: user.spentNano ?? "0" }]));
         service.txCounter = snapshot.txCounter ?? 0;
         service.ledger.loadFrom(snapshot.ledger);
         service.inventory.loadFrom(snapshot.inventory);
@@ -90,6 +91,7 @@ export class GameService {
             commitment: commit(serverSeed),
             nonce: 0,
             starterGranted: false,
+            spentNano: "0",
         };
         this.userGrant(user);
         this.users.set(telegramId, user);
@@ -117,6 +119,15 @@ export class GameService {
             owner: { kind: "user", id: user.id },
         });
     }
+    recordSpend(user, amountNano) {
+        if (amountNano <= 0n)
+            return;
+        const current = BigInt(user.spentNano ?? "0");
+        user.spentNano = (current + amountNano).toString();
+    }
+    statusInfo(user) {
+        return statusForSpent(BigInt(user.spentNano ?? "0"));
+    }
     ctxFor(user, game) {
         const ctx = {
             serverSeed: user.serverSeed,
@@ -139,6 +150,7 @@ export class GameService {
             ctx: this.ctxFor(user, "dice"),
             roundId: this.nextTxId("dice"),
         });
+        this.recordSpend(user, amountNano);
         return {
             win: result.win,
             roll: result.roll,
@@ -195,10 +207,12 @@ export class GameService {
     giftInfo(user, now = Date.now()) {
         const last = user.lastGiftAt ?? 0;
         const nextAt = last > 0 ? last + GameService.FREE_GIFT_COOLDOWN_MS : null;
+        const bonus = this.statusInfo(user).dailyBonusStars;
         return {
             nextAt: nextAt && nextAt > now ? nextAt : null,
-            min: GameService.FREE_GIFT_MIN,
-            max: GameService.FREE_GIFT_MAX,
+            min: GameService.FREE_GIFT_MIN + bonus,
+            max: GameService.FREE_GIFT_MAX + bonus,
+            bonus,
         };
     }
     /** Забрать бесплатный подарок: раз в 24 часа, случайно от MIN до MAX ⭐. */
@@ -209,9 +223,11 @@ export class GameService {
             const hours = Math.ceil((nextAt - now) / 3_600_000);
             throw new Error(`Подарок уже получен. Следующий — через ${hours} ч`);
         }
-        const stars = amountStars ??
+        const bonus = this.statusInfo(user).dailyBonusStars;
+        const baseStars = amountStars ??
             GameService.FREE_GIFT_MIN +
                 Math.floor(Math.random() * (GameService.FREE_GIFT_MAX - GameService.FREE_GIFT_MIN + 1));
+        const stars = baseStars + bonus;
         const amountNano = BigInt(stars) * 1000000000n;
         this.ledger.post({
             id: this.nextTxId("free-gift"),
@@ -219,7 +235,7 @@ export class GameService {
                 { account: ACCOUNT.externalDeposit, delta: -amountNano },
                 { account: ACCOUNT.userAvailable(user.id), delta: amountNano },
             ],
-            meta: { type: "free_gift", userId: user.id, stars },
+            meta: { type: "free_gift", userId: user.id, stars, baseStars, bonusStars: bonus },
         });
         user.lastGiftAt = now;
         return { amountNano, nextAt: now + GameService.FREE_GIFT_COOLDOWN_MS };
@@ -264,6 +280,7 @@ export class GameService {
             ],
             meta: { type: "plinko", roundId, slot },
         });
+        this.recordSpend(user, amountNano);
         return { path, slot, multiplier, payoutNano, amountNano, rows };
     }
     // ---------- Кейсы со звёздами ----------
@@ -308,6 +325,7 @@ export class GameService {
             ],
             meta: { type: "case", roundId, caseId },
         });
+        this.recordSpend(user, def.priceNano);
         return { caseId: def.id, prizeNano: prize.amountNano, priceNano: def.priceNano, rtp: caseRtp(def) };
     }
     /** Монетка: шанс угадать сторону 50%, выплата ×1.9 (RTP 95%). */
@@ -344,6 +362,7 @@ export class GameService {
             ],
             meta: { type: "coin", roundId, landed },
         });
+        this.recordSpend(user, amountNano);
         return {
             side: landed,
             win,
@@ -414,6 +433,7 @@ export class GameService {
             meta: { type: "pot_ticket", roundId: round.id, count },
         });
         this.addTickets(round, user.id, user.name || "Игрок", count);
+        this.recordSpend(user, price);
     }
     /** Закрывает раунд, если время вышло. Возвращает true, если был розыгрыш. */
     settlePotIfDue(now = Date.now()) {
@@ -535,6 +555,7 @@ export class GameService {
             throw new Error("Предмет закончился, деньги возвращены");
         }
         this.inventory.award(item.id, user.id);
+        this.recordSpend(user, price);
         return { priceNano: price, model, roll, item };
     }
     /** Цели апгрейда — только реально доступные в вольте. */
@@ -662,6 +683,8 @@ export class GameService {
             });
         }
         this.inventory.swap(item.id, { kind: "house", id: "house" }, target.id, { kind: "user", id: user.id });
+        if (differenceNano > 0n)
+            this.recordSpend(user, differenceNano);
         return {
             itemId: item.id,
             itemModel: item.model,

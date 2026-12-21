@@ -6125,3 +6125,123 @@ body::after {
 .profile-reset:active {
   color: var(--text);
 }
+
+
+/* ==========================================================================
+   v58 — статус за оборот: печать, прогресс, рамка аватара, бонус
+   ========================================================================== */
+
+.profile-status-block {
+  margin-top: 14px;
+}
+
+.profile-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-status__seal {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 2px 0 var(--ink);
+  color: var(--ink);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.profile-status__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.profile-status__label {
+  color: #655A8B;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.profile-status__title {
+  color: var(--ink);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.2px;
+  overflow-wrap: anywhere;
+}
+
+.profile-status__progress {
+  margin-top: 8px;
+}
+
+.profile-status__track {
+  height: 10px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(14, 10, 36, 0.08);
+}
+
+.profile-status__fill {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  transition: width 0.35s ease;
+}
+
+.profile-status__hint {
+  margin-top: 6px;
+  color: #655A8B;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.profile-status__bonus {
+  margin-top: 3px;
+  color: #7A5A08;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.profile-pass--prygun .profile-pass__avatar {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.profile-pass--ushastik .profile-pass__avatar {
+  outline: 2px dashed var(--gold);
+  outline-offset: 3px;
+}
+
+.profile-pass--velikan .profile-pass__avatar {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.profile-pass--korol .profile-pass__avatar {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px var(--ink), 0 4px 0 var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-status__fill {
+    transition: none;
+  }
+}

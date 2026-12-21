@@ -22,6 +22,7 @@ const empty = () => ({
     targets: [],
     stake: null,
     giftMarket: null,
+    status: null,
     commitment: "",
     nonce: 0,
     cases: [],
@@ -66,7 +67,20 @@ class GameStore {
             stake: state.stake ? { ...state.stake, priceNano: BigInt(state.stake.priceNano), state: "vaulted" } : null,
             commitment: state.commitment,
             nonce: state.nonce,
-            gift: state.gift ?? null,
+            gift: state.gift ? { ...state.gift, bonus: state.gift.bonus ?? 0 } : null,
+            status: state.status
+                ? {
+                    ...state.status,
+                    spentNano: BigInt(state.status.spentNano),
+                    next: state.status.next
+                        ? {
+                            ...state.status.next,
+                            fromNano: BigInt(state.status.next.fromNano),
+                            remainingNano: BigInt(state.status.next.remainingNano),
+                        }
+                        : null,
+                }
+                : this.snapshot.status,
             giftMarket: state.giftMarket
                 ? {
                     sellRateBps: state.giftMarket.sellRateBps,

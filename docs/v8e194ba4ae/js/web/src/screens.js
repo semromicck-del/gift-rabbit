@@ -214,6 +214,7 @@ export function giftScreen(snapshot, actions) {
     const gift = snapshot.gift;
     const min = gift?.min ?? 3;
     const max = gift?.max ?? 10;
+    const bonus = gift?.bonus ?? 0;
     const nextAt = gift?.nextAt ?? null;
     const remaining = nextAt ? nextAt - Date.now() : 0;
     const available = remaining <= 0;
@@ -234,16 +235,32 @@ export function giftScreen(snapshot, actions) {
                 actions.claimGift();
             },
         }, snapshot.busy ? "Открываем…" : "Забрать подарок")
-        : null), el("p", { class: "footnote" }, `Награда случайная: от ${min} до ${max} ⭐, все суммы равновероятны.`));
+        : null), el("p", { class: "footnote" }, bonus > 0
+        ? `Награда случайная: от ${min} до ${max} ⭐, включая бонус статуса +${bonus} ⭐.`
+        : `Награда случайная: от ${min} до ${max} ⭐, все суммы равновероятны.`));
 }
 export function profileScreen(snapshot, actions) {
     const tgUser = telegramUser();
     const username = tgUser.username ? `@${tgUser.username}` : "";
     const gifts = snapshot.items.filter((item) => item.state === "vaulted");
     const collectionValue = gifts.reduce((sum, item) => sum + item.priceNano, 0n);
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Профиль")), el("section", { class: "profile-pass" }, el("div", { class: "profile-pass__top" }, el("span", {
+    const status = snapshot.status;
+    const statusBlock = status
+        ? el("div", { class: "profile-status-block" }, el("div", { class: "profile-status" }, el("span", { class: "profile-status__seal", "aria-hidden": "true" }, String(status.level)), el("div", { class: "profile-status__body" }, el("span", { class: "profile-status__label" }, "Статус"), el("strong", { class: "profile-status__title" }, status.title))), el("div", { class: "profile-status__progress" }, el("div", {
+            class: "profile-status__track",
+            role: "progressbar",
+            "aria-valuemin": "0",
+            "aria-valuemax": "100",
+            "aria-valuenow": String(Math.round(status.progress)),
+        }, el("span", { class: "profile-status__fill", style: { width: `${status.progress}%` } })), el("div", { class: "profile-status__hint" }, status.next
+            ? `Потрачено ${fmt(status.spentNano)} ⭐ · до «${status.next.title}» — ${fmt(status.next.remainingNano)} ⭐`
+            : `Потрачено ${fmt(status.spentNano)} ⭐ · максимальный статус`)), status.dailyBonusStars > 0
+            ? el("div", { class: "profile-status__bonus" }, `Бонус к дневному подарку: +${status.dailyBonusStars} ⭐`)
+            : null)
+        : null;
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Профиль")), el("section", { class: `profile-pass${status ? ` profile-pass--${status.key}` : ""}` }, el("div", { class: "profile-pass__top" }, el("span", {
         class: `profile-pass__avatar ${tgUser.photo_url ? "profile-pass__avatar--photo" : "profile-pass__avatar--rabbit"}`,
-    }, el("img", { src: tgUser.photo_url || "./rabbit.png", alt: "" })), el("div", { class: "profile-pass__identity" }, el("div", { class: "profile-pass__caption" }, "Игрок Rabbit Gifts"), el("h3", { class: "profile-pass__name" }, snapshot.name), username ? el("div", { class: "profile-pass__username" }, username) : null)), el("div", { class: "profile-pass__wallet" }, el("div", { class: "profile-pass__wallet-head" }, el("span", { class: "profile-pass__label" }, "Баланс"), el("span", { class: "profile-pass__locked" }, `В игре: ${fmt(snapshot.locked)}`)), el("div", { class: "profile-pass__amount-row" }, el("span", { class: "profile-pass__amount" }, fmt(snapshot.balance)), el("span", { class: "profile-pass__coin" }, "⭐"))), el("div", { class: "profile-pass__stats" }, el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Раундов"), el("strong", { class: "profile-stat__value" }, String(snapshot.nonce))), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Подарков"), el("strong", { class: "profile-stat__value" }, String(gifts.length))), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Коллекция"), el("strong", { class: "profile-stat__value" }, `${fmt(collectionValue)} ⭐`)))), el("div", { class: "profile-collection-head" }, el("h3", { class: "profile-collection-title" }, "Мои подарки"), el("span", { class: "profile-collection-meta" }, `${gifts.length} шт.`)), gifts.length === 0
+    }, el("img", { src: tgUser.photo_url || "./rabbit.png", alt: "" })), el("div", { class: "profile-pass__identity" }, el("div", { class: "profile-pass__caption" }, "Игрок Rabbit Gifts"), el("h3", { class: "profile-pass__name" }, snapshot.name), username ? el("div", { class: "profile-pass__username" }, username) : null)), statusBlock, el("div", { class: "profile-pass__wallet" }, el("div", { class: "profile-pass__wallet-head" }, el("span", { class: "profile-pass__label" }, "Баланс"), el("span", { class: "profile-pass__locked" }, `В игре: ${fmt(snapshot.locked)}`)), el("div", { class: "profile-pass__amount-row" }, el("span", { class: "profile-pass__amount" }, fmt(snapshot.balance)), el("span", { class: "profile-pass__coin" }, "⭐"))), el("div", { class: "profile-pass__stats" }, el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Раундов"), el("strong", { class: "profile-stat__value" }, String(snapshot.nonce))), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Подарков"), el("strong", { class: "profile-stat__value" }, String(gifts.length))), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Коллекция"), el("strong", { class: "profile-stat__value" }, `${fmt(collectionValue)} ⭐`)))), el("div", { class: "profile-collection-head" }, el("h3", { class: "profile-collection-title" }, "Мои подарки"), el("span", { class: "profile-collection-meta" }, `${gifts.length} шт.`)), gifts.length === 0
         ? el("div", { class: "profile-empty" }, el("img", { class: "profile-empty__art", src: "./gift-400.webp", alt: "" }), el("div", { class: "profile-empty__text" }, "Пока пусто. Подарки появятся здесь."))
         : el("div", { class: "items profile-items" }, ...gifts.map((item) => el("button", {
             class: "item item--trade",

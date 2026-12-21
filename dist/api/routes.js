@@ -25,6 +25,25 @@ async function readBody(req) {
         return {};
     }
 }
+function statusPayload(service, user) {
+    const status = service.statusInfo(user);
+    return {
+        key: status.key,
+        title: status.title,
+        level: status.level,
+        spentNano: status.spentNano.toString(),
+        progress: status.progress,
+        dailyBonusStars: status.dailyBonusStars,
+        next: status.next
+            ? {
+                title: status.next.title,
+                level: status.next.level,
+                fromNano: status.next.fromNano.toString(),
+                remainingNano: status.next.remainingNano.toString(),
+            }
+            : null,
+    };
+}
 function statePayload(service, user) {
     const balances = service.balances(user);
     const owned = service.ownedItems(user);
@@ -49,6 +68,7 @@ function statePayload(service, user) {
         commitment: user.commitment,
         nonce: user.nonce,
         gift: service.giftInfo(user),
+        status: statusPayload(service, user),
         giftMarket: {
             sellRateBps: giftMarket.sellRateBps,
             stock: giftMarket.stock.map((item) => ({
