@@ -5115,3 +5115,26 @@ body::after {
   transform: translateY(3px);
   box-shadow: 0 2px 0 var(--ink);
 }
+
+
+/* ---------- v50.2: экран монетки — плотнее и крупнее ---------- */
+
+.screen--coin {
+  gap: 14px;
+}
+
+.coin-wrap {
+  padding: 6px 0 0;
+}
+
+.coin-lottie {
+  width: 252px;
+  max-width: 68vw;
+  margin-bottom: -18px;
+}
+
+.coin__hint {
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 12.5px;
+}
