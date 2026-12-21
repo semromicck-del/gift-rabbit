@@ -239,7 +239,25 @@ export function giftScreen(snapshot, actions) {
 export function profileScreen(snapshot, actions) {
     return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Профиль"), el("span", { class: "screen__hint" }, snapshot.name)), balanceCard(snapshot), el("div", { class: "field-label" }, `Мои подарки · ${snapshot.items.length}`), snapshot.items.length === 0
         ? el("div", { class: "empty" }, "Пока пусто. Открой кейс.")
-        : el("div", { class: "items" }, ...snapshot.items.map((item) => el("div", { class: "item" }, el("div", { class: "item__dot" }), el("div", { class: "item__model" }, item.model), el("div", { class: "item__price" }, `${fmt(item.priceNano)} ⭐`)))), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Хеш сида, опубликованный до игры:"), el("code", { class: "note__code" }, snapshot.commitment), el("div", { class: "note__text" }, `Сыграно раундов: ${snapshot.nonce}`)), el("button", {
+        : el("div", { class: "items" }, ...snapshot.items.map((item) => {
+            const body = [
+                el("span", { class: "item__dot" }),
+                el("span", { class: "item__main" }, el("span", { class: "item__model" }, item.model), item.state === "vaulted"
+                    ? el("span", { class: "item__action" }, "Продать / обменять")
+                    : null),
+                el("span", { class: "item__price" }, `${fmt(item.priceNano)} ⭐`),
+            ];
+            return item.state === "vaulted"
+                ? el("button", {
+                    class: "item item--trade",
+                    type: "button",
+                    onClick: () => {
+                        haptic("light");
+                        actions.openGiftTrade(item.id);
+                    },
+                }, ...body)
+                : el("div", { class: "item" }, ...body);
+        })), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Хеш сида, опубликованный до игры:"), el("code", { class: "note__code" }, snapshot.commitment), el("div", { class: "note__text" }, `Сыграно раундов: ${snapshot.nonce}`)), el("button", {
         class: "btn btn--ghost",
         onClick: () => {
             haptic("light");

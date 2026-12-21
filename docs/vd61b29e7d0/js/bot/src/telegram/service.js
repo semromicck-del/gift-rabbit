@@ -25,6 +25,7 @@ export class GameService {
     static POT_RAKE = 0.07;
     static POT_ROUND_MS = 40_000;
     static POT_MIN_PLAYERS = 2;
+    static GIFT_SELL_RATE_BPS = 7500;
     constructor(options = {}) {
         if (options.seedVault !== false)
             this.seedVault();
@@ -566,6 +567,110 @@ export class GameService {
         catch (error) {
             return { ok: false, error: error instanceof Error ? error.message : String(error) };
         }
+    }
+    /** Витрина бота: реально доступные подарки для обмена. */
+    giftMarket() {
+        const groups = new Map();
+        for (const item of this.inventory.byState("vaulted")) {
+            if (item.owner.kind !== "house")
+                continue;
+            const key = `${item.model}\u0000${item.priceNano.toString()}`;
+            const existing = groups.get(key);
+            if (existing)
+                existing.count += 1;
+            else
+                groups.set(key, { id: item.id, model: item.model, priceNano: item.priceNano, count: 1 });
+        }
+        const stock = [...groups.values()].sort((a, b) => a.priceNano < b.priceNano ? -1 : a.priceNano > b.priceNano ? 1 : a.model.localeCompare(b.model));
+        return { sellRateBps: GameService.GIFT_SELL_RATE_BPS, stock };
+    }
+    /** Выкуп подарка ботом: 75% оценки, подарок переходит в сток дома. */
+    sellGift(user, itemId) {
+        const item = this.inventory.get(itemId);
+        if (item.owner.kind !== "user" || item.owner.id !== user.id) {
+            throw new Error("Это не твой подарок");
+        }
+        if (item.state !== "vaulted") {
+            throw new Error("Подарок сейчас недоступен для продажи");
+        }
+        const receivedNano = (item.priceNano * BigInt(GameService.GIFT_SELL_RATE_BPS)) / 10000n;
+        this.ledger.post({
+            id: this.nextTxId("gift-buyback"),
+            entries: [
+                { account: ACCOUNT.houseBank, delta: -receivedNano },
+                { account: ACCOUNT.userAvailable(user.id), delta: receivedNano },
+            ],
+            meta: {
+                type: "gift_buyback",
+                userId: user.id,
+                itemId: item.id,
+                model: item.model,
+                priceNano: item.priceNano.toString(),
+                receivedNano: receivedNano.toString(),
+                rateBps: GameService.GIFT_SELL_RATE_BPS,
+            },
+        });
+        this.inventory.transfer(item.id, { kind: "house", id: "house" });
+        return {
+            itemId: item.id,
+            model: item.model,
+            priceNano: item.priceNano,
+            receivedNano,
+            sellRateBps: GameService.GIFT_SELL_RATE_BPS,
+        };
+    }
+    /**
+     * Обмен подарка на подарок бота. Оба оцениваются по полной стоимости;
+     * игрок доплачивает разницу. Целевой подарок не может быть дешевле.
+     */
+    exchangeGift(user, itemId, targetId) {
+        if (itemId === targetId)
+            throw new Error("Выбери другой подарок");
+        const item = this.inventory.get(itemId);
+        if (item.owner.kind !== "user" || item.owner.id !== user.id) {
+            throw new Error("Это не твой подарок");
+        }
+        if (item.state !== "vaulted") {
+            throw new Error("Подарок сейчас недоступен для обмена");
+        }
+        const target = this.inventory.get(targetId);
+        if (target.owner.kind !== "house")
+            throw new Error("Этот подарок не из стока бота");
+        if (target.state !== "vaulted")
+            throw new Error("Подарок бота уже недоступен");
+        if (target.priceNano < item.priceNano) {
+            throw new Error("Обменять можно только на подарок не дешевле твоего");
+        }
+        const differenceNano = target.priceNano - item.priceNano;
+        if (differenceNano > 0n && this.balances(user).available < differenceNano) {
+            throw new Error("Недостаточно звёзд для доплаты");
+        }
+        if (differenceNano > 0n) {
+            this.ledger.post({
+                id: this.nextTxId("gift-exchange"),
+                entries: [
+                    { account: ACCOUNT.userAvailable(user.id), delta: -differenceNano },
+                    { account: ACCOUNT.houseBank, delta: differenceNano },
+                ],
+                meta: {
+                    type: "gift_exchange",
+                    userId: user.id,
+                    itemId: item.id,
+                    targetId: target.id,
+                    differenceNano: differenceNano.toString(),
+                },
+            });
+        }
+        this.inventory.swap(item.id, { kind: "house", id: "house" }, target.id, { kind: "user", id: user.id });
+        return {
+            itemId: item.id,
+            itemModel: item.model,
+            itemPriceNano: item.priceNano,
+            targetId: target.id,
+            targetModel: target.model,
+            targetPriceNano: target.priceNano,
+            differenceNano,
+        };
     }
     userItems(user) {
         return [...this.inventory.byState("vaulted"), ...this.inventory.byState("sold")].filter((i) => i.owner.kind === "user" && i.owner.id === user.id);

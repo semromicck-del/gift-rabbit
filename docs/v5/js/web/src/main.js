@@ -4,6 +4,7 @@ import { openCaseReel, preloadCaseIcons } from "./caseReel.js";
 import { renderScreen, tabBar } from "./screens.js";
 import { isRealTelegram, haptic, telegram } from "./telegram.js";
 import { animateDiceRoll } from "./diceScale.js";
+import { openGiftTradeSheet } from "./giftTrade.js";
 const GRAM = 1000000000n;
 const ui = {
     tab: "home",
@@ -131,6 +132,35 @@ const actions = {
                 render();
             }
         })();
+    },
+    openGiftTrade(itemId) {
+        const snapshot = store.getSnapshot();
+        if (snapshot.busy)
+            return;
+        const item = snapshot.items.find((candidate) => candidate.id === itemId);
+        const market = snapshot.giftMarket;
+        if (!item || item.state !== "vaulted")
+            return;
+        if (!market) {
+            showToast("Торговля подарками пока недоступна", "lose");
+            return;
+        }
+        const saleNano = (item.priceNano * BigInt(market.sellRateBps)) / 10000n;
+        openGiftTradeSheet({
+            item,
+            stock: market.stock,
+            sellRateBps: market.sellRateBps,
+            onSell: async () => {
+                await store.sellGift(item.id);
+                showToast(`+${fmt(saleNano)} ⭐ · продано боту`, "win");
+            },
+            onExchange: async (targetId) => {
+                const target = market.stock.find((candidate) => candidate.id === targetId);
+                await store.exchangeGift(item.id, targetId);
+                const difference = target ? target.priceNano - item.priceNano : 0n;
+                showToast(difference > 0n ? `Обмен · доплата ${fmt(difference)} ⭐` : "Обмен без доплаты", "even");
+            },
+        });
     },
     setCoinSide(side) {
         ui.coinSide = side;

@@ -29,6 +29,7 @@ function statePayload(service, user) {
     const balances = service.balances(user);
     const owned = service.ownedItems(user);
     const stake = owned.length > 0 ? owned.reduce((a, b) => (a.priceNano < b.priceNano ? a : b)) : null;
+    const giftMarket = service.giftMarket();
     return {
         name: user.name,
         balance: balances.available.toString(),
@@ -48,6 +49,15 @@ function statePayload(service, user) {
         commitment: user.commitment,
         nonce: user.nonce,
         gift: service.giftInfo(user),
+        giftMarket: {
+            sellRateBps: giftMarket.sellRateBps,
+            stock: giftMarket.stock.map((item) => ({
+                id: item.id,
+                model: item.model,
+                priceNano: item.priceNano.toString(),
+                count: item.count,
+            })),
+        },
     };
 }
 function potPayload(service, user) {
@@ -153,6 +163,43 @@ export async function handleApi(req, res, ctx) {
                     state: statePayload(ctx.service, user),
                 });
             }
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/gifts/sell") {
+            const body = await readBody(req);
+            const itemId = String(body.itemId ?? "");
+            const result = ctx.service.sellGift(user, itemId);
+            ctx.persist();
+            json(res, 200, {
+                result: {
+                    itemId: result.itemId,
+                    model: result.model,
+                    priceNano: result.priceNano.toString(),
+                    receivedNano: result.receivedNano.toString(),
+                    sellRateBps: result.sellRateBps,
+                },
+                state: statePayload(ctx.service, user),
+            });
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/gifts/exchange") {
+            const body = await readBody(req);
+            const itemId = String(body.itemId ?? "");
+            const targetId = String(body.targetId ?? "");
+            const result = ctx.service.exchangeGift(user, itemId, targetId);
+            ctx.persist();
+            json(res, 200, {
+                result: {
+                    itemId: result.itemId,
+                    itemModel: result.itemModel,
+                    itemPriceNano: result.itemPriceNano.toString(),
+                    targetId: result.targetId,
+                    targetModel: result.targetModel,
+                    targetPriceNano: result.targetPriceNano.toString(),
+                    differenceNano: result.differenceNano.toString(),
+                },
+                state: statePayload(ctx.service, user),
+            });
             return true;
         }
         if (req.method === "GET" && url.pathname === "/api/boxes") {

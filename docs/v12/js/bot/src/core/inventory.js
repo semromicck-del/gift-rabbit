@@ -90,6 +90,37 @@ export class Inventory {
     sell(itemId, toUserId) {
         return this.transition(itemId, "sold", { owner: { kind: "user", id: toUserId } });
     }
+    /**
+     * Передача свободного предмета другому владельцу.
+     * Нужна для кастодиального выкупа и обмена: предмет остаётся в вольте,
+     * меняется только владелец. Занятые/выведенные предметы трогать нельзя.
+     */
+    transfer(itemId, owner) {
+        const item = this.get(itemId);
+        if (item.state !== "vaulted") {
+            throw new InventoryError(`Предмет ${itemId} сейчас недоступен: ${item.state}`);
+        }
+        item.owner = owner;
+        item.updatedAt = Date.now();
+        return item;
+    }
+    /**
+     * Атомарный обмен владельцами двух свободных предметов.
+     * Сначала проверяются оба, потом меняются — полу-обмена быть не может.
+     */
+    swap(firstId, firstOwner, secondId, secondOwner) {
+        if (firstId === secondId)
+            throw new InventoryError("Нельзя обменять предмет сам с собой");
+        const first = this.get(firstId);
+        const second = this.get(secondId);
+        if (first.state !== "vaulted" || second.state !== "vaulted") {
+            throw new InventoryError("Один из предметов сейчас недоступен для обмена");
+        }
+        first.owner = firstOwner;
+        second.owner = secondOwner;
+        first.updatedAt = Date.now();
+        second.updatedAt = first.updatedAt;
+    }
     byState(state) {
         return [...this.items.values()].filter((i) => i.state === state);
     }

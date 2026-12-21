@@ -5496,3 +5496,271 @@ body::after {
     height: 160px;
   }
 }
+
+
+/* ==========================================================================
+   v55 — продажа боту и обмен подарками
+   ========================================================================== */
+
+.item--trade {
+  width: 100%;
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item--trade:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.item--trade:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.item__main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.item__main .item__model {
+  flex: initial;
+  font-weight: 900;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item__action {
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.gift-trade-overlay {
+  z-index: 70;
+}
+
+.gift-trade {
+  width: min(430px, 100%);
+  max-height: min(88dvh, 720px);
+  overflow-y: auto;
+  padding: 18px;
+  border: 3px solid var(--ink);
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: 0 7px 0 var(--ink);
+  color: var(--text);
+  font-family: "Nunito", sans-serif;
+  box-sizing: border-box;
+}
+
+.gift-trade * {
+  box-sizing: border-box;
+}
+
+.gift-trade__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+}
+
+.gift-trade__caption {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.gift-trade__title {
+  margin: 3px 0 0;
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+
+.gift-trade__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--card-2);
+  color: var(--text);
+  box-shadow: 0 3px 0 var(--ink);
+  font: inherit;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gift-trade__close:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.gift-trade__quote {
+  margin: 14px 0 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.gift-trade__quote strong {
+  color: var(--gold);
+  font-weight: 900;
+}
+
+.gift-trade__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.gift-trade .btn {
+  width: 100%;
+}
+
+.gift-trade .btn--ghost {
+  background: var(--card-2);
+  color: var(--text);
+  border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.gift-trade .btn--ghost:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.gift-trade__note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.gift-trade__label {
+  margin: 14px 0 8px;
+  padding: 0;
+  color: var(--gold);
+}
+
+.gift-trade__targets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.gift-trade__target {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--card-3);
+  color: var(--text);
+  box-shadow: 0 3px 0 var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gift-trade__target.is-selected {
+  border-color: var(--gold);
+  background: var(--card-2);
+}
+
+.gift-trade__target:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.gift-trade__target:disabled {
+  opacity: 0.6;
+  transform: none;
+}
+
+.gift-trade__target-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.gift-trade__target-price {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.gift-trade__target-delta {
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.gift-trade__confirm {
+  margin-top: 12px;
+}
+
+.gift-trade__back {
+  display: block;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.gift-trade__empty {
+  margin-top: 12px;
+  padding: 14px 12px;
+  border: 2px dashed var(--faint);
+  border-radius: 16px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.gift-trade__error {
+  margin-top: 12px;
+  padding: 9px 11px;
+  border: 2px solid var(--loss);
+  border-radius: 14px;
+  background: rgba(255, 92, 108, 0.12);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.35;
+}

@@ -21,6 +21,7 @@ const empty = () => ({
     items: [],
     targets: [],
     stake: null,
+    giftMarket: null,
     commitment: "",
     nonce: 0,
     cases: [],
@@ -66,6 +67,12 @@ class GameStore {
             commitment: state.commitment,
             nonce: state.nonce,
             gift: state.gift ?? null,
+            giftMarket: state.giftMarket
+                ? {
+                    sellRateBps: state.giftMarket.sellRateBps,
+                    stock: state.giftMarket.stock.map((item) => ({ ...item, priceNano: BigInt(item.priceNano) })),
+                }
+                : this.snapshot.giftMarket,
             history: this.history.slice(-14),
             error: null,
         };
@@ -287,6 +294,38 @@ class GameStore {
         }
         catch (error) {
             this.patch({ error: error instanceof Error ? error.message : String(error) });
+        }
+        finally {
+            this.patch({ busy: false });
+        }
+    }
+    async sellGift(itemId) {
+        if (this.snapshot.busy)
+            return;
+        this.patch({ busy: true, error: null });
+        try {
+            const data = await this.request("/api/gifts/sell", { itemId });
+            this.applyState(data.state);
+        }
+        catch (error) {
+            // Шит обмена показывает ошибку сам; глобальный тост за оверлеем не нужен.
+            throw error instanceof Error ? error : new Error(String(error));
+        }
+        finally {
+            this.patch({ busy: false });
+        }
+    }
+    async exchangeGift(itemId, targetId) {
+        if (this.snapshot.busy)
+            return;
+        this.patch({ busy: true, error: null });
+        try {
+            const data = await this.request("/api/gifts/exchange", { itemId, targetId });
+            this.applyState(data.state);
+        }
+        catch (error) {
+            // Шит обмена показывает ошибку сам; глобальный тост за оверлеем не нужен.
+            throw error instanceof Error ? error : new Error(String(error));
         }
         finally {
             this.patch({ busy: false });
