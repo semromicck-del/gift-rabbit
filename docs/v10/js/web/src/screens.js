@@ -430,7 +430,7 @@ export function plinkoScreen(snapshot, ui, actions) {
     const last = snapshot.lastPlinko;
     // кегль подписи подбираем под ширину лунки, чтобы «24.4» не наезжало
     const step = PLINKO_W / slots;
-    const fontSize = Math.min(11, Math.max(7.5, (step - 6) * 0.42));
+    const fontSize = Math.min(11, Math.max(9, (step - 6) * 0.42));
     const board = plinkoBoard(rows, mults, last?.slot ?? null, fontSize);
     const boardWrap = el("section", {
         class: "plinko__board",
