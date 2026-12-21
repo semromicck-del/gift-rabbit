@@ -1,11 +1,26 @@
 import { toNano } from "./money.js";
 export const STATUS_TIERS = [
-    { key: "pushok", title: "Пушок", level: 1, fromNano: 0n, dailyBonusStars: 0 },
-    { key: "prygun", title: "Прыгун", level: 2, fromNano: toNano("100"), dailyBonusStars: 1 },
-    { key: "ushastik", title: "Ушастик", level: 3, fromNano: toNano("500"), dailyBonusStars: 2 },
+    { key: "pushok", title: "Пушок", genitive: "Пушка", level: 1, fromNano: 0n, dailyBonusStars: 0 },
+    {
+        key: "prygun",
+        title: "Прыгун",
+        genitive: "Прыгуна",
+        level: 2,
+        fromNano: toNano("100"),
+        dailyBonusStars: 1,
+    },
+    {
+        key: "ushastik",
+        title: "Ушастик",
+        genitive: "Ушастика",
+        level: 3,
+        fromNano: toNano("500"),
+        dailyBonusStars: 2,
+    },
     {
         key: "velikan",
         title: "Кроличий великан",
+        genitive: "Кроличьего великана",
         level: 4,
         fromNano: toNano("2000"),
         dailyBonusStars: 4,
@@ -13,6 +28,7 @@ export const STATUS_TIERS = [
     {
         key: "korol",
         title: "Заячий король",
+        genitive: "Заячьего короля",
         level: 5,
         fromNano: toNano("10000"),
         dailyBonusStars: 7,
@@ -51,6 +67,7 @@ export function statusForSpent(spentNano) {
         progress: Math.max(0, Math.min(100, rawProgress)),
         next: {
             title: nextTier.title,
+            genitive: nextTier.genitive,
             level: nextTier.level,
             fromNano: nextTier.fromNano,
             remainingNano: nextTier.fromNano - spent,

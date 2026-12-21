@@ -253,7 +253,7 @@ export function profileScreen(snapshot, actions) {
             "aria-valuemax": "100",
             "aria-valuenow": String(Math.round(status.progress)),
         }, el("span", { class: "profile-status__fill", style: { width: `${status.progress}%` } })), el("div", { class: "profile-status__hint" }, status.next
-            ? `Потрачено ${fmt(status.spentNano)} ⭐ · до «${status.next.title}» — ${fmt(status.next.remainingNano)} ⭐`
+            ? `Потрачено ${fmt(status.spentNano)} ⭐ · до «${status.next.genitive}» — ${fmt(status.next.remainingNano)} ⭐`
             : `Потрачено ${fmt(status.spentNano)} ⭐ · максимальный статус`)), status.dailyBonusStars > 0
             ? el("div", { class: "profile-status__bonus" }, `Бонус к дневному подарку: +${status.dailyBonusStars} ⭐`)
             : null)

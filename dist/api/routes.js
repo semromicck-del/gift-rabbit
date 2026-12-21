@@ -37,6 +37,7 @@ function statusPayload(service, user) {
         next: status.next
             ? {
                 title: status.next.title,
+                genitive: status.next.genitive,
                 level: status.next.level,
                 fromNano: status.next.fromNano.toString(),
                 remainingNano: status.next.remainingNano.toString(),
