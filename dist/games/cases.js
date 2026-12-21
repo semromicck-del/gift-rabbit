@@ -4,7 +4,8 @@
  * Призы делятся на проигрышные (меньше цены), возврат (равно цене)
  * и выигрышные (больше цены). Шанс каждого приза задаётся весом.
  *
- * Сейчас один кейс — «Звёздный» за 50 ⭐:
+ * Семь кейсов: 25, 50, 100, 250, 500, 750 и 1000 ⭐. Во всех 12 призов:
+ *   8 «частых» с весом 9 и 4 «редких» с весом 1, RTP ≈ 88%.
  *   7 проигрышных (15, 20, 25, 30, 35, 40, 45) — вес 9 каждый
  *   1 возврат (50) — вес 9
  *   4 выигрышных (100, 200, 300, 400) — вес 1 каждый
@@ -13,6 +14,26 @@
 import { format, toNano } from "../core/money.js";
 const G = 1000000000n;
 export const CASES = [
+    {
+        id: "spark-25",
+        name: "Искра",
+        hint: "12 призов · от 7 до 200 ⭐",
+        priceNano: 25n * G,
+        prizes: [
+            { amountNano: 7n * G, weight: 9 },
+            { amountNano: 10n * G, weight: 9 },
+            { amountNano: 13n * G, weight: 9 },
+            { amountNano: 15n * G, weight: 9 },
+            { amountNano: 18n * G, weight: 9 },
+            { amountNano: 20n * G, weight: 9 },
+            { amountNano: 23n * G, weight: 9 },
+            { amountNano: 25n * G, weight: 9 },
+            { amountNano: 50n * G, weight: 1 },
+            { amountNano: 100n * G, weight: 1 },
+            { amountNano: 150n * G, weight: 1 },
+            { amountNano: 200n * G, weight: 1 },
+        ],
+    },
     {
         id: "star-50",
         name: "Звёздный",
@@ -31,6 +52,106 @@ export const CASES = [
             { amountNano: 200n * G, weight: 1 },
             { amountNano: 300n * G, weight: 1 },
             { amountNano: 400n * G, weight: 1 },
+        ],
+    },
+    {
+        id: "comet-100",
+        name: "Комета",
+        hint: "12 призов · от 30 до 800 ⭐",
+        priceNano: 100n * G,
+        prizes: [
+            { amountNano: 30n * G, weight: 9 },
+            { amountNano: 40n * G, weight: 9 },
+            { amountNano: 50n * G, weight: 9 },
+            { amountNano: 60n * G, weight: 9 },
+            { amountNano: 70n * G, weight: 9 },
+            { amountNano: 80n * G, weight: 9 },
+            { amountNano: 90n * G, weight: 9 },
+            { amountNano: 100n * G, weight: 9 },
+            { amountNano: 200n * G, weight: 1 },
+            { amountNano: 400n * G, weight: 1 },
+            { amountNano: 600n * G, weight: 1 },
+            { amountNano: 800n * G, weight: 1 },
+        ],
+    },
+    {
+        id: "nebula-250",
+        name: "Туманность",
+        hint: "12 призов · от 75 до 2000 ⭐",
+        priceNano: 250n * G,
+        prizes: [
+            { amountNano: 75n * G, weight: 9 },
+            { amountNano: 100n * G, weight: 9 },
+            { amountNano: 125n * G, weight: 9 },
+            { amountNano: 150n * G, weight: 9 },
+            { amountNano: 175n * G, weight: 9 },
+            { amountNano: 200n * G, weight: 9 },
+            { amountNano: 225n * G, weight: 9 },
+            { amountNano: 250n * G, weight: 9 },
+            { amountNano: 500n * G, weight: 1 },
+            { amountNano: 1000n * G, weight: 1 },
+            { amountNano: 1500n * G, weight: 1 },
+            { amountNano: 2000n * G, weight: 1 },
+        ],
+    },
+    {
+        id: "galaxy-500",
+        name: "Галактика",
+        hint: "12 призов · от 150 до 4000 ⭐",
+        priceNano: 500n * G,
+        prizes: [
+            { amountNano: 150n * G, weight: 9 },
+            { amountNano: 200n * G, weight: 9 },
+            { amountNano: 250n * G, weight: 9 },
+            { amountNano: 300n * G, weight: 9 },
+            { amountNano: 350n * G, weight: 9 },
+            { amountNano: 400n * G, weight: 9 },
+            { amountNano: 450n * G, weight: 9 },
+            { amountNano: 500n * G, weight: 9 },
+            { amountNano: 1000n * G, weight: 1 },
+            { amountNano: 2000n * G, weight: 1 },
+            { amountNano: 3000n * G, weight: 1 },
+            { amountNano: 4000n * G, weight: 1 },
+        ],
+    },
+    {
+        id: "supernova-750",
+        name: "Сверхновая",
+        hint: "12 призов · от 225 до 6000 ⭐",
+        priceNano: 750n * G,
+        prizes: [
+            { amountNano: 225n * G, weight: 9 },
+            { amountNano: 300n * G, weight: 9 },
+            { amountNano: 375n * G, weight: 9 },
+            { amountNano: 450n * G, weight: 9 },
+            { amountNano: 525n * G, weight: 9 },
+            { amountNano: 600n * G, weight: 9 },
+            { amountNano: 675n * G, weight: 9 },
+            { amountNano: 750n * G, weight: 9 },
+            { amountNano: 1500n * G, weight: 1 },
+            { amountNano: 3000n * G, weight: 1 },
+            { amountNano: 4500n * G, weight: 1 },
+            { amountNano: 6000n * G, weight: 1 },
+        ],
+    },
+    {
+        id: "legend-1000",
+        name: "Легенда",
+        hint: "12 призов · от 300 до 8000 ⭐",
+        priceNano: 1000n * G,
+        prizes: [
+            { amountNano: 300n * G, weight: 9 },
+            { amountNano: 400n * G, weight: 9 },
+            { amountNano: 500n * G, weight: 9 },
+            { amountNano: 600n * G, weight: 9 },
+            { amountNano: 700n * G, weight: 9 },
+            { amountNano: 800n * G, weight: 9 },
+            { amountNano: 900n * G, weight: 9 },
+            { amountNano: 1000n * G, weight: 9 },
+            { amountNano: 2000n * G, weight: 1 },
+            { amountNano: 4000n * G, weight: 1 },
+            { amountNano: 6000n * G, weight: 1 },
+            { amountNano: 8000n * G, weight: 1 },
         ],
     },
 ];
