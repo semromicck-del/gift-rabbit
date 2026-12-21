@@ -314,36 +314,46 @@ function mountGiftAnimation() {
     giftAnimation = animation;
 }
 function playGiftShake() {
-    const host = document.getElementById("gift-anim");
-    if (!host)
-        return Promise.resolve();
-    stopGiftAnimation();
-    const player = window.lottie;
-    if (!player)
-        return new Promise((resolve) => window.setTimeout(resolve, 900));
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-        return new Promise((resolve) => window.setTimeout(resolve, 900));
-    }
-    host.textContent = "";
-    const animation = player.loadAnimation({
-        container: host,
-        renderer: "svg",
-        loop: false,
-        autoplay: true,
-        path: "./gift-shake.json",
-    });
-    giftAnimation = animation;
-    return new Promise((resolve) => {
-        let done = false;
-        const finish = () => {
-            if (done)
-                return;
-            done = true;
-            resolve();
-        };
-        animation.addEventListener?.("complete", finish);
-        window.setTimeout(finish, 3200);
-    });
+    return (async () => {
+        const host = document.getElementById("gift-anim");
+        if (!host)
+            return;
+        // плавно гасим левитацию
+        host.classList.add("is-hiding");
+        await sleep(170);
+        stopGiftAnimation();
+        const player = window.lottie;
+        const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        if (!player || reduce) {
+            host.classList.remove("is-hiding");
+            await sleep(700);
+            return;
+        }
+        host.textContent = "";
+        host.classList.remove("is-hiding");
+        const animation = player.loadAnimation({
+            container: host,
+            renderer: "svg",
+            loop: false,
+            autoplay: true,
+            path: "./gift-shake.json",
+        });
+        giftAnimation = animation;
+        await new Promise((resolve) => {
+            let done = false;
+            const finish = () => {
+                if (done)
+                    return;
+                done = true;
+                resolve();
+            };
+            animation.addEventListener?.("complete", finish);
+            window.setTimeout(finish, 2200);
+        });
+        // подарок «выпадает» вниз и растворяется — без резкого обрыва
+        host.classList.add("is-falling");
+        await sleep(390);
+    })();
 }
 function stopCoinAnimation() {
     if (coinAnimation) {
