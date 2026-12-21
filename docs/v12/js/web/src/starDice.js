@@ -94,43 +94,48 @@ export function mountStarDice(container) {
     async function play(target) {
         const targetPromise = Promise.resolve(target).catch(() => -1);
         if (!calm) {
-            // 1. разгон: кубик дрожит всё сильнее и приседает
-            const shake = tween(850, (t) => {
+            // 1. короткий замах: присед и лёгкий наклон, без долгой тряски
+            const windUp = tween(280, (t) => {
                 const k = t * t;
-                pose(Math.sin(t * 70) * 0.05 * k, 0, 1 + 0.12 * k, 1 - 0.14 * k, Math.sin(t * 55) * 7 * k);
-                glow.style.opacity = String(k);
-                glow.style.setProperty("scale", String(1.25 - 0.45 * k));
+                pose(0, 0, 1 + 0.06 * k, 1 - 0.1 * k, Math.sin(t * Math.PI) * 3 * k);
+                glow.style.opacity = String(0.35 * k);
+                glow.style.setProperty("scale", String(1.1 - 0.2 * k));
             });
-            // цель обычно приходит от сервера быстрее, чем длится разгон
-            await Promise.all([shake, targetPromise]);
+            // ответ сервера обычно приходит быстрее замаха
+            await Promise.all([windUp, targetPromise]);
         }
         const raw = await targetPromise;
         const face = FACES.find((f) => f[0] === raw) ?? FACES[Math.floor(Math.random() * FACES.length)];
         const [value, , tx, ty] = face;
         const goal = (from, to, spins) => from + spins * 360 + (((to - from) % 360) + 360) % 360;
-        const endX = goal(rx, tx, calm ? 0 : 3);
-        const endY = goal(ry, ty, calm ? 0 : 2);
+        const endX = goal(rx, tx, calm ? 0 : 1);
+        const endY = goal(ry, ty, calm ? 0 : 1);
         if (!calm) {
             const fromX = rx;
             const fromY = ry;
-            // 2. полёт; останавливается «не на той» грани
-            await tween(1500, (t) => {
-                const e = 1 - Math.pow(1 - t, 2.4);
-                pose(0, 4 * t * (1 - t) * 1.05, 1, 1);
-                turn(lerp(fromX, endX - 90, e), lerp(fromY, endY, e));
-                glow.style.opacity = String(1 - t * 0.6);
-                glow.style.setProperty("scale", String(0.8 + t * 0.3));
+            // 2. чистый бросок: подъём, один оборот, посадка сразу нужной гранью
+            await tween(830, (t) => {
+                const e = 1 - Math.pow(1 - t, 2.2);
+                pose(0, 4 * t * (1 - t) * 0.95, 1, 1);
+                turn(lerp(fromX, endX, e), lerp(fromY, endY, e));
+                glow.style.opacity = String(0.35 + 0.3 * e);
+                glow.style.setProperty("scale", String(0.9 + 0.15 * (1 - t)));
             });
-            // 3. отскок
-            await tween(380, (t) => pose(0, Math.sin(t * Math.PI) * 0.22, 1 + 0.1 * (1 - t), 1 - 0.1 * (1 - t)));
-            // 4. интрига: балансирует на ребре
-            await tween(1000, (t) => {
-                turn(endX - 90 + Math.sin(t * Math.PI * 3) * 24 * t + 20 * t * t, endY);
-                glow.style.opacity = String(0.4 + 0.4 * Math.abs(Math.sin(t * 12)));
+            // 3. мягкое приземление
+            await tween(230, (t) => {
+                const s = Math.sin(t * Math.PI);
+                pose(0, s * 0.1, 1 + 0.05 * s, 1 - 0.05 * s);
+                glow.style.opacity = String(0.6 + 0.15 * s);
+            });
+            // 4. короткое затухающее покачивание, грань не меняется
+            await tween(360, (t) => {
+                const decay = (1 - t) * (1 - t);
+                pose(0, 0, 1, 1);
+                turn(endX + Math.sin(t * Math.PI * 3) * 5 * decay, endY + Math.sin(t * Math.PI * 2) * 2.5 * decay);
+                glow.style.opacity = String(0.55 + 0.25 * decay);
+                glow.style.setProperty("scale", "1");
             });
         }
-        const lastX = calm ? rx : endX - 70;
-        await tween(calm ? 1 : 260, (t) => turn(lerp(lastX, endX, t * t), endY));
         rx = endX;
         ry = endY;
         pose();
@@ -138,10 +143,10 @@ export function mountStarDice(container) {
         glow.style.opacity = value === 1 ? "1" : "0.35";
         glow.style.setProperty("scale", "1");
         if (!calm) {
-            sparks(value === 1 ? 26 : 10);
-            await tween(260, (t) => {
+            sparks(value === 1 ? 18 : 8);
+            await tween(220, (t) => {
                 const w = Math.sin(t * Math.PI);
-                pose(0, 0, 1 + 0.09 * w, 1 - 0.09 * w);
+                pose(0, 0, 1 + 0.07 * w, 1 - 0.07 * w);
             });
         }
         return value;
