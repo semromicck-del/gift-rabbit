@@ -5178,3 +5178,103 @@ body::after {
     animation: none;
   }
 }
+
+
+/* ==========================================================================
+   v51 — КРУПНЫЕ ИГРОВЫЕ БЛОКИ НА ГЛАВНОЙ
+   Сетка: Кейсы (широкая) → 4 игры в 2×2 → Подарок (широкая).
+   ========================================================================== */
+
+.tiles--arcade {
+  gap: 14px;
+}
+
+.tiles--arcade > .tile {
+  min-height: 140px;
+  padding: 16px;
+  border-radius: 24px;
+}
+
+.tiles--arcade > .tile:not(.tile--wide) {
+  justify-content: center;
+}
+
+.tiles--arcade > .tile.tile--art .tile__body {
+  max-width: 58%;
+}
+
+.tiles--arcade > .tile.tile--art .tile__art {
+  height: 86%;
+  max-height: 122px;
+  max-width: 48%;
+  right: 6px;
+  bottom: 4px;
+}
+
+.tiles--arcade > .tile:not(.tile--wide) .tile__title {
+  font-size: 18px;
+}
+
+.tiles--arcade > .tile:not(.tile--wide) .tile__sub {
+  font-size: 13px;
+}
+
+.tiles--arcade > .tile--wide {
+  min-height: 124px;
+  padding: 18px;
+}
+
+.tiles--arcade > .tile--wide.tile--art .tile__body {
+  max-width: 56%;
+}
+
+.tiles--arcade > .tile--wide.tile--art .tile__art {
+  height: 90%;
+  max-height: 108px;
+  max-width: 42%;
+  right: 8px;
+  bottom: 2px;
+}
+
+.tiles--arcade > .tile--wide .tile__title {
+  font-size: 21px;
+}
+
+.tiles--arcade > .tile--wide .tile__sub {
+  display: block;
+  font-size: 13px;
+}
+
+@media (max-width: 359px) {
+  .tiles--arcade {
+    gap: 12px;
+  }
+
+  .tiles--arcade > .tile {
+    min-height: 126px;
+    padding: 14px;
+  }
+
+  .tiles--arcade > .tile:not(.tile--wide) .tile__title {
+    font-size: 16px;
+  }
+
+  .tiles--arcade > .tile:not(.tile--wide) .tile__sub {
+    font-size: 12px;
+  }
+
+  .tiles--arcade > .tile.tile--art .tile__art {
+    height: 80%;
+    max-height: 96px;
+    max-width: 44%;
+  }
+
+  .tiles--arcade > .tile--wide {
+    min-height: 112px;
+    padding: 14px 16px;
+  }
+
+  .tiles--arcade > .tile--wide .tile__title {
+    font-size: 19px;
+  }
+}

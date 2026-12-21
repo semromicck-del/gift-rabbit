@@ -89,21 +89,19 @@ export function homeScreen(snapshot, actions) {
         subtitle: "честный бросок",
         iconName: "dice",
         image: "./tiles/dice.webp",
-        className: "tile--mini",
         onClick: () => actions.navigate("dice"),
     }), tile({
         title: "Котёл",
         subtitle: "общий банк",
         iconName: "swords",
         image: "./tiles/pot.webp",
-        className: "tile--mini",
         onClick: () => actions.navigate("pot"),
     }), tile({
         title: "Подарок",
         subtitle: "раз в 24 часа",
         iconName: "star",
         image: "./tiles/gift.webp",
-        className: "tile--mini",
+        className: "tile--wide",
         onClick: () => actions.navigate("gift"),
     })));
 }
