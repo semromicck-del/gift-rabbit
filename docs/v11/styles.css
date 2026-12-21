@@ -5138,3 +5138,43 @@ body::after {
   font-weight: 800;
   font-size: 12.5px;
 }
+
+
+/* ---------- v50.3: загрузка и бросок Dice на новых картинках ---------- */
+
+.loading__stage {
+  aspect-ratio: 1 / 1;
+  width: 200px;
+  max-width: 56vw;
+}
+
+.loading__anim {
+  display: none;
+}
+
+.loading__fallback {
+  mix-blend-mode: normal;
+  animation: float 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 8px 0 rgba(14, 10, 36, 0.4));
+}
+
+.dice-anim__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: dice-tumble 2.4s cubic-bezier(0.33, 0, 0.18, 1) both;
+  filter: drop-shadow(0 8px 0 rgba(14, 10, 36, 0.35));
+  transform-origin: 50% 60%;
+}
+
+.cube-stage::after {
+  background: radial-gradient(ellipse, rgba(255, 201, 60, 0.28), transparent 72%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading__fallback,
+  .dice-anim__img {
+    animation: none;
+  }
+}

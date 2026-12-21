@@ -473,27 +473,16 @@ function stopDiceAnimation() {
         diceAnimation.destroy();
         diceAnimation = null;
     }
+    const container = document.getElementById("dice-anim");
+    if (container)
+        container.innerHTML = "";
 }
 function playDiceAnimation() {
     const container = document.getElementById("dice-anim");
     if (!container)
         return;
-    const player = window.lottie;
-    if (!player) {
-        container.textContent = "🎲";
-        container.classList.add("dice-emoji");
-        return;
-    }
     container.innerHTML = "";
-    diceAnimation = player.loadAnimation({
-        container,
-        renderer: "svg",
-        loop: false,
-        autoplay: true,
-        path: "./running_rabbit.json",
-        rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
-    });
-    diceAnimation.setSpeed(ANIMATION_SPEED);
+    container.append(el("img", { class: "dice-anim__img", src: "./tiles/dice.webp", alt: "" }));
 }
 function stopLoadingAnimation() {
     if (loadingAnimation) {
@@ -502,28 +491,8 @@ function stopLoadingAnimation() {
     }
 }
 function playLoadingAnimation() {
-    if (loadingAnimation)
-        return;
-    const container = document.getElementById("loading-anim");
-    if (!container)
-        return;
-    const player = window.lottie;
-    if (!player) {
-        container.textContent = "🐰";
-        return;
-    }
-    loadingAnimation = player.loadAnimation({
-        container,
-        renderer: "svg",
-        loop: true,
-        autoplay: true,
-        path: "./rabbit-juggling.json",
-        rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
-    });
-    // Как только первый кадр готов — убираем статичную подложку
-    loadingAnimation.addEventListener?.("DOMLoaded", () => {
-        document.getElementById("loading-fallback")?.classList.add("is-hidden");
-    });
+    // Загрузка: мультяшная голова зайца + CSS-покачивание, Lottie не нужен.
+    document.getElementById("loading-fallback")?.classList.remove("is-hidden");
 }
 function renderLoading(snapshot) {
     const text = snapshot.error ?? "Загружаем…";

@@ -171,7 +171,7 @@ export function diceScreen(snapshot, ui, actions) {
     const chances = [0.5, 0.25, 0.1];
     const amounts = [1n, 5n, 10n, 25n];
     return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Dice"), el("span", { class: "screen__hint" }, "Возврат 98,5%")), ui.rolling
-        ? el("section", { class: "stage stage--rolling" }, el("div", { class: "stage__glow" }), diceCube(), el("div", { class: "stage__threshold stage__threshold--running" }, "Заяц несёт выигрыш"))
+        ? el("section", { class: "stage stage--rolling" }, el("div", { class: "stage__glow" }), diceCube(), el("div", { class: "stage__threshold stage__threshold--running" }, "Кубик катится…"))
         : el("section", { class: `stage${last ? (last.win ? " is-win" : " is-lose") : ""}` }, el("div", { class: "stage__value" }, last ? (last.roll * 100).toFixed(2).replace(".", ",") : "—"), el("div", { class: "stage__label" }, last
             ? last.win
                 ? `бросок · победа +${fmt(last.payoutNano - last.amountNano)} ⭐`
