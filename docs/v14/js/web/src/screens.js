@@ -237,27 +237,22 @@ export function giftScreen(snapshot, actions) {
         : null), el("p", { class: "footnote" }, `Награда случайная: от ${min} до ${max} ⭐, все суммы равновероятны.`));
 }
 export function profileScreen(snapshot, actions) {
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Профиль"), el("span", { class: "screen__hint" }, snapshot.name)), balanceCard(snapshot), el("div", { class: "field-label" }, `Мои подарки · ${snapshot.items.length}`), snapshot.items.length === 0
-        ? el("div", { class: "empty" }, "Пока пусто. Подарки появятся здесь.")
-        : el("div", { class: "items" }, ...snapshot.items.map((item) => {
-            const body = [
-                el("span", { class: "item__dot" }),
-                el("span", { class: "item__main" }, el("span", { class: "item__model" }, item.model), item.state === "vaulted"
-                    ? el("span", { class: "item__action" }, "Продать / обменять")
-                    : null),
-                el("span", { class: "item__price" }, `${fmt(item.priceNano)} ⭐`),
-            ];
-            return item.state === "vaulted"
-                ? el("button", {
-                    class: "item item--trade",
-                    type: "button",
-                    onClick: () => {
-                        haptic("light");
-                        actions.openGiftTrade(item.id);
-                    },
-                }, ...body)
-                : el("div", { class: "item" }, ...body);
-        })), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Хеш сида, опубликованный до игры:"), el("code", { class: "note__code" }, snapshot.commitment), el("div", { class: "note__text" }, `Сыграно раундов: ${snapshot.nonce}`)), el("button", {
+    const tgUser = telegramUser();
+    const username = tgUser.username ? `@${tgUser.username}` : "";
+    const gifts = snapshot.items.filter((item) => item.state === "vaulted");
+    const collectionValue = gifts.reduce((sum, item) => sum + item.priceNano, 0n);
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Профиль")), el("section", { class: "profile-pass" }, el("div", { class: "profile-pass__top" }, el("span", {
+        class: `profile-pass__avatar ${tgUser.photo_url ? "profile-pass__avatar--photo" : "profile-pass__avatar--rabbit"}`,
+    }, el("img", { src: tgUser.photo_url || "./rabbit.png", alt: "" })), el("div", { class: "profile-pass__identity" }, el("div", { class: "profile-pass__caption" }, "Игрок Rabbit Gifts"), el("h3", { class: "profile-pass__name" }, snapshot.name), username ? el("div", { class: "profile-pass__username" }, username) : null)), el("div", { class: "profile-pass__wallet" }, el("div", { class: "profile-pass__wallet-head" }, el("span", { class: "profile-pass__label" }, "Баланс"), el("span", { class: "profile-pass__locked" }, `В игре: ${fmt(snapshot.locked)}`)), el("div", { class: "profile-pass__amount-row" }, el("span", { class: "profile-pass__amount" }, fmt(snapshot.balance)), el("span", { class: "profile-pass__coin" }, "⭐"))), el("div", { class: "profile-pass__stats" }, el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Раундов"), el("strong", { class: "profile-stat__value" }, String(snapshot.nonce))), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Подарков"), el("strong", { class: "profile-stat__value" }, String(gifts.length))), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Коллекция"), el("strong", { class: "profile-stat__value" }, `${fmt(collectionValue)} ⭐`)))), el("div", { class: "field-label" }, `Мои подарки · ${gifts.length}`), gifts.length === 0
+        ? el("div", { class: "profile-empty" }, el("img", { class: "profile-empty__art", src: "./gift-400.webp", alt: "" }), el("div", { class: "profile-empty__text" }, "Пока пусто. Подарки появятся здесь."))
+        : el("div", { class: "items" }, ...gifts.map((item) => el("button", {
+            class: "item item--trade",
+            type: "button",
+            onClick: () => {
+                haptic("light");
+                actions.openGiftTrade(item.id);
+            },
+        }, el("span", { class: "item__dot" }), el("span", { class: "item__main" }, el("span", { class: "item__model" }, item.model), el("span", { class: "item__action" }, "Продать / обменять")), el("span", { class: "item__price" }, `${fmt(item.priceNano)} ⭐`)))), el("section", { class: "note" }, el("div", { class: "note__title" }, "Честность"), el("div", { class: "note__text" }, "Хеш сида, опубликованный до игры:"), el("code", { class: "note__code" }, snapshot.commitment)), el("button", {
         class: "btn btn--ghost",
         onClick: () => {
             haptic("light");
