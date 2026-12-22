@@ -22,6 +22,8 @@ const actions = {
         if (ui.tab === tab)
             return;
         ui.tab = tab;
+        if (tab === "profile")
+            void store.loadNftGifts();
         window.scrollTo({ top: 0 });
         render();
     },
@@ -132,6 +134,9 @@ const actions = {
                 render();
             }
         })();
+    },
+    reloadNftGifts() {
+        void store.loadNftGifts(true);
     },
     openGiftTrade(itemId) {
         const snapshot = store.getSnapshot();

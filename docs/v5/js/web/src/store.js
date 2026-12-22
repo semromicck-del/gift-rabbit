@@ -23,6 +23,11 @@ const empty = () => ({
     stake: null,
     giftMarket: null,
     status: null,
+    nftGifts: [],
+    nftGiftsStatus: "idle",
+    nftGiftsError: null,
+    nftGiftsLoadedAt: null,
+    nftGiftsIncomplete: false,
     commitment: "",
     nonce: 0,
     cases: [],
@@ -138,6 +143,35 @@ class GameStore {
         }
         finally {
             this.patch({ busy: false });
+        }
+    }
+    async loadNftGifts(force = false) {
+        const snapshot = this.snapshot;
+        if (snapshot.nftGiftsStatus === "loading")
+            return;
+        if (!force &&
+            snapshot.nftGiftsStatus === "ready" &&
+            snapshot.nftGiftsLoadedAt &&
+            Date.now() - snapshot.nftGiftsLoadedAt < 60_000) {
+            return;
+        }
+        this.patch({ nftGiftsStatus: "loading", nftGiftsError: null });
+        try {
+            const data = await this.request(`/api/nft-gifts${force ? "?refresh=1" : ""}`);
+            this.patch({
+                nftGifts: Array.isArray(data.gifts) ? data.gifts : [],
+                nftGiftsStatus: "ready",
+                nftGiftsError: null,
+                nftGiftsLoadedAt: Date.now(),
+                nftGiftsIncomplete: Boolean(data.incomplete),
+            });
+        }
+        catch (error) {
+            this.patch({
+                nftGiftsStatus: "error",
+                nftGiftsError: error instanceof Error ? error.message : String(error),
+                nftGiftsLoadedAt: null,
+            });
         }
     }
     async rollDice(amountNano, chance) {

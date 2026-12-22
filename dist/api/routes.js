@@ -3,6 +3,9 @@
  * клиент не может подкрутить баланс или исход.
  */
 import { validateInitData } from "./auth.js";
+import { fetchUserNftGifts } from "../telegram/nftGifts.js";
+const NFT_GIFTS_CACHE_MS = 60_000;
+const nftGiftsCache = new Map();
 function json(res, status, payload) {
     const body = JSON.stringify(payload);
     res.writeHead(status, {
@@ -122,6 +125,32 @@ export async function handleApi(req, res, ctx) {
     }
     const user = ctx.service.ensureUser(telegramUser.id, telegramUser.first_name || "Игрок");
     try {
+        if (req.method === "GET" && url.pathname === "/api/nft-gifts") {
+            if (!ctx.botToken) {
+                json(res, 503, { error: "Telegram Gifts не подключены" });
+                return true;
+            }
+            const force = url.searchParams.get("refresh") === "1";
+            const cached = nftGiftsCache.get(user.telegramId);
+            if (!force && cached && Date.now() - cached.at < NFT_GIFTS_CACHE_MS) {
+                json(res, 200, cached.payload);
+                return true;
+            }
+            try {
+                const payload = await fetchUserNftGifts({
+                    botToken: ctx.botToken,
+                    apiRoot: ctx.telegramApiRoot,
+                    userId: user.telegramId,
+                });
+                nftGiftsCache.set(user.telegramId, { at: Date.now(), payload });
+                json(res, 200, payload);
+            }
+            catch (error) {
+                console.error("Telegram Gifts:", error instanceof Error ? error.message : error);
+                json(res, 502, { error: "Не удалось загрузить NFT-подарки из Telegram" });
+            }
+            return true;
+        }
         if (req.method === "GET" && url.pathname === "/api/state") {
             json(res, 200, statePayload(ctx.service, user));
             return true;

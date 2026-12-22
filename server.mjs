@@ -77,6 +77,7 @@ const server = createServer(async (req, res) => {
   const handled = await handleApi(req, res, {
     service,
     botToken: process.env.BOT_TOKEN ?? "",
+    telegramApiRoot: process.env.TELEGRAM_API_ROOT,
     allowDev: process.env.ALLOW_DEV === "1",
     persist,
   });
