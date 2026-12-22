@@ -145,6 +145,10 @@ class GameStore {
             this.patch({ busy: false });
         }
     }
+    async fetchLiveWins() {
+        const data = await this.request("/api/wins");
+        return (data.wins ?? []).map((win) => ({ ...win, amountNano: BigInt(win.amountNano) }));
+    }
     async loadNftGifts(force = false) {
         const snapshot = this.snapshot;
         if (snapshot.nftGiftsStatus === "loading")

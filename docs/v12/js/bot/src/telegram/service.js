@@ -22,6 +22,7 @@ export class GameService {
     txCounter = 0;
     pot = null;
     potHistory = [];
+    winFeed = [];
     businessConnections = new Map();
     nftSellOrders = new Map();
     starsDeposits = new Map();
@@ -44,6 +45,7 @@ export class GameService {
             inventory: this.inventory.toSnapshot(),
             pot: this.pot,
             potHistory: this.potHistory,
+            winFeed: this.winFeed,
             businessConnections: [...this.businessConnections.values()],
             nftSellOrders: [...this.nftSellOrders.values()],
             starsDeposits: [...this.starsDeposits.values()],
@@ -57,6 +59,7 @@ export class GameService {
         service.inventory.loadFrom(snapshot.inventory);
         service.pot = snapshot.pot ?? null;
         service.potHistory = snapshot.potHistory ?? [];
+        service.winFeed = snapshot.winFeed ?? [];
         service.businessConnections = new Map((snapshot.businessConnections ?? []).map((connection) => [connection.id, connection]));
         service.nftSellOrders = new Map((snapshot.nftSellOrders ?? []).map((order) => [order.id, order]));
         service.starsDeposits = new Map((snapshot.starsDeposits ?? []).map((deposit) => [deposit.id, deposit]));
@@ -134,6 +137,27 @@ export class GameService {
         const current = BigInt(user.spentNano ?? "0");
         user.spentNano = (current + amountNano).toString();
     }
+    /** Последние чистые выигрыши для live-ленты. Новые — первыми. */
+    recentWins(limit = 20) {
+        const take = Math.min(50, Math.max(0, Math.floor(limit)));
+        if (take === 0)
+            return [];
+        return this.winFeed.slice(-take).reverse();
+    }
+    recordWin(id, name, game, amountNano, at = Date.now()) {
+        if (amountNano <= 0n)
+            return;
+        this.winFeed.push({
+            id,
+            name: name || "Игрок",
+            game,
+            amountNano: amountNano.toString(),
+            at,
+        });
+        if (this.winFeed.length > 40) {
+            this.winFeed.splice(0, this.winFeed.length - 40);
+        }
+    }
     statusInfo(user) {
         return statusForSpent(BigInt(user.spentNano ?? "0"));
     }
@@ -151,15 +175,19 @@ export class GameService {
         return this.ledger.userBalance(user.id);
     }
     playDice(user, amountNano, chance) {
+        const roundId = this.nextTxId("dice");
         const result = playDiceRound({
             ledger: this.ledger,
             userId: user.id,
             amountNano,
             chance,
             ctx: this.ctxFor(user, "dice"),
-            roundId: this.nextTxId("dice"),
+            roundId,
         });
         this.recordSpend(user, amountNano);
+        if (result.win && result.payoutNano > amountNano) {
+            this.recordWin(roundId, user.name, "dice", result.payoutNano - amountNano);
+        }
         return {
             win: result.win,
             roll: result.roll,
@@ -290,6 +318,9 @@ export class GameService {
             meta: { type: "plinko", roundId, slot },
         });
         this.recordSpend(user, amountNano);
+        if (payoutNano > amountNano) {
+            this.recordWin(roundId, user.name, "plinko", payoutNano - amountNano);
+        }
         return { path, slot, multiplier, payoutNano, amountNano, rows };
     }
     // ---------- Кейсы со звёздами ----------
@@ -335,6 +366,9 @@ export class GameService {
             meta: { type: "case", roundId, caseId },
         });
         this.recordSpend(user, def.priceNano);
+        if (prize.amountNano > def.priceNano) {
+            this.recordWin(roundId, user.name, "case", prize.amountNano - def.priceNano);
+        }
         return { caseId: def.id, prizeNano: prize.amountNano, priceNano: def.priceNano, rtp: caseRtp(def) };
     }
     /** Монетка: шанс угадать сторону 50%, выплата ×1.9 (RTP 95%). */
@@ -372,6 +406,9 @@ export class GameService {
             meta: { type: "coin", roundId, landed },
         });
         this.recordSpend(user, amountNano);
+        if (win && payoutNano > amountNano) {
+            this.recordWin(roundId, user.name, "coin", payoutNano - amountNano);
+        }
         return {
             side: landed,
             win,
@@ -483,6 +520,10 @@ export class GameService {
                 ],
                 meta: { type: "pot_win", roundId: round.id },
             });
+            const ownCost = GameService.POT_TICKET * BigInt(winner.count);
+            if (payoutNano > ownCost) {
+                this.recordWin(round.id, winner.name, "pot", payoutNano - ownCost, now);
+            }
         }
         this.potHistory.push({
             roundId: round.id,

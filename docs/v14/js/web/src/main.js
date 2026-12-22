@@ -7,6 +7,7 @@ import { animateDiceRoll } from "./diceScale.js";
 import { openGiftTradeSheet } from "./giftTrade.js";
 import { openNftSellSheet } from "./nftSell.js";
 import { openDepositSheet } from "./deposit.js";
+import { attachLiveWins, startLiveWins } from "./liveWins.js";
 const GRAM = 1000000000n;
 const ui = {
     tab: "home",
@@ -592,7 +593,9 @@ function render() {
         setTimeout(render, Math.max(30, loadingUntil - performance.now() + 20));
         return;
     }
-    const children = [renderScreen(snapshot, ui, actions)];
+    const screen = renderScreen(snapshot, ui, actions);
+    attachLiveWins(screen);
+    const children = [screen];
     if (snapshot.error) {
         children.push(el("div", { class: "toast" }, snapshot.error));
     }
@@ -674,6 +677,7 @@ function syncPotPolling() {
 }
 store.subscribe(render);
 render();
+startLiveWins(() => store.fetchLiveWins());
 void store.init();
 const tg = telegram();
 tg.ready();

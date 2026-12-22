@@ -462,6 +462,10 @@ export async function handleApi(req, res, ctx) {
             json(res, 200, statePayload(ctx.service, user));
             return true;
         }
+        if (req.method === "GET" && url.pathname === "/api/wins") {
+            json(res, 200, { wins: ctx.service.recentWins(20) });
+            return true;
+        }
         if (req.method === "POST" && url.pathname === "/api/dice") {
             const body = await readBody(req);
             const amount = BigInt(String(body.amount ?? "0"));
