@@ -245,16 +245,17 @@ const NFT_RARITY_LABELS = {
     epic: "Эпическая",
     legendary: "Легендарная",
 };
-function nftGiftCard(gift) {
+function nftGiftCard(gift, actions) {
     const initial = (gift.model || gift.baseName || "★").trim().charAt(0).toUpperCase() || "★";
     const rarity = gift.modelRarity ? NFT_RARITY_LABELS[gift.modelRarity] ?? gift.modelRarity : "";
     const tags = [rarity, gift.isBlockchain ? "TON" : ""].filter(Boolean);
-    return el("a", {
-        class: "nft-gift",
+    const openLabel = `Открыть ${gift.title} в Telegram`;
+    return el("div", { class: "nft-gift" }, el("a", {
+        class: "nft-gift__art-link",
         href: gift.url,
         target: "_blank",
         rel: "noreferrer",
-        "aria-label": `Открыть ${gift.title} в Telegram`,
+        "aria-label": openLabel,
         onClick: () => haptic("light"),
     }, el("span", {
         class: "nft-gift__art",
@@ -266,9 +267,33 @@ function nftGiftCard(gift) {
         ? el("img", { class: "nft-gift__img", src: gift.art, alt: "" })
         : el("span", { class: "nft-gift__art-initial" }, initial), gift.number > 0
         ? el("span", { class: "nft-gift__art-number", style: { color: gift.colors.text } }, `#${gift.number}`)
-        : null), el("span", { class: "nft-gift__body" }, el("span", { class: "nft-gift__name" }, gift.title), el("span", { class: "nft-gift__meta" }, [gift.model, gift.backdrop].filter(Boolean).join(" · ")), tags.length > 0
+        : null)), el("div", { class: "nft-gift__body" }, el("a", {
+        class: "nft-gift__name",
+        href: gift.url,
+        target: "_blank",
+        rel: "noreferrer",
+        onClick: () => haptic("light"),
+    }, gift.title), el("span", { class: "nft-gift__meta" }, [gift.model, gift.backdrop].filter(Boolean).join(" · ")), tags.length > 0
         ? el("span", { class: "nft-gift__tags" }, ...tags.map((tag) => el("span", { class: "nft-gift__tag" }, tag)))
-        : null, el("span", { class: "nft-gift__open" }, "Открыть в Telegram")));
+        : null, el("div", { class: "nft-gift__actions" }, el("a", {
+        class: "nft-gift__open",
+        href: gift.url,
+        target: "_blank",
+        rel: "noreferrer",
+        onClick: () => haptic("light"),
+    }, "Открыть в Telegram"), el("button", {
+        class: "nft-gift__sell",
+        type: "button",
+        disabled: gift.isBlockchain || undefined,
+        title: gift.isBlockchain ? "TON-подарки нельзя передать внутри Telegram" : undefined,
+        onClick: (event) => {
+            event.stopPropagation();
+            haptic("light");
+            actions.openNftSell(gift.name);
+        },
+    }, "Продать")), gift.isBlockchain
+        ? el("span", { class: "nft-gift__sell-note" }, "TON-подарок: передача только on-chain")
+        : null));
 }
 export function profileScreen(snapshot, actions) {
     const tgUser = telegramUser();
@@ -297,7 +322,7 @@ export function profileScreen(snapshot, actions) {
         : null;
     let collectionContent;
     if (nftGifts.length > 0) {
-        collectionContent = el("div", { class: "nft-gifts" }, ...nftGifts.map(nftGiftCard));
+        collectionContent = el("div", { class: "nft-gifts" }, ...nftGifts.map((gift) => nftGiftCard(gift, actions)));
     }
     else if (snapshot.nftGiftsStatus === "error") {
         collectionContent = el("div", { class: "profile-empty" }, el("img", { class: "profile-empty__art", src: "./gift-400.webp", alt: "" }), el("div", { class: "profile-empty__text" }, "Не удалось загрузить NFT-подарки из Telegram."), el("button", {

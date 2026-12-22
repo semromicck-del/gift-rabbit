@@ -5,6 +5,7 @@ import { renderScreen, tabBar } from "./screens.js";
 import { isRealTelegram, haptic, telegram } from "./telegram.js";
 import { animateDiceRoll } from "./diceScale.js";
 import { openGiftTradeSheet } from "./giftTrade.js";
+import { openNftSellSheet } from "./nftSell.js";
 const GRAM = 1000000000n;
 const ui = {
     tab: "home",
@@ -137,6 +138,28 @@ const actions = {
     },
     reloadNftGifts() {
         void store.loadNftGifts(true);
+    },
+    openNftSell(giftName) {
+        const snapshot = store.getSnapshot();
+        const gift = snapshot.nftGifts.find((candidate) => candidate.name === giftName);
+        if (!gift) {
+            showToast("Подарок уже недоступен", "lose");
+            return;
+        }
+        if (gift.isBlockchain) {
+            showToast("TON-подарок нельзя передать внутри Telegram", "lose");
+            return;
+        }
+        openNftSellSheet({
+            gift,
+            onOpen: () => store.nftSellQuote(gift.name),
+            onConfirm: () => store.nftSellConfirm(gift.name),
+            onCheck: () => store.nftSellCheck(gift.name),
+            onCompleted: (order) => {
+                showToast(`+${order.payoutStars.toLocaleString("ru-RU")} ⭐ · продано`, "win");
+                void store.loadNftGifts(true);
+            },
+        });
     },
     openGiftTrade(itemId) {
         const snapshot = store.getSnapshot();

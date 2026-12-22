@@ -6270,14 +6270,23 @@ body::after {
   text-decoration: none;
 }
 
-.nft-gift:focus-visible {
+.nft-gift__art-link {
+  display: block;
+  flex: none;
+  border-radius: 18px;
+  text-decoration: none;
+}
+
+.nft-gift__art-link:focus-visible,
+.nft-gift__name:focus-visible,
+.nft-gift__open:focus-visible,
+.nft-gift__sell:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
 
-.nft-gift:active {
+.nft-gift__art-link:active .nft-gift__art {
   transform: translateY(2px);
-  box-shadow: 0 2px 0 var(--ink);
 }
 
 .nft-gift__art {
@@ -6325,6 +6334,7 @@ body::after {
   font-weight: 700;
   line-height: 1.25;
   overflow-wrap: anywhere;
+  text-decoration: none;
 }
 
 .nft-gift__meta {
@@ -6354,14 +6364,57 @@ body::after {
   line-height: 1.2;
 }
 
-.nft-gift__open {
+.nft-gift__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 2px;
+}
+
+.nft-gift__open {
   color: var(--gold);
   font-size: 10.5px;
   font-weight: 800;
   line-height: 1.2;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.nft-gift__sell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 0 2px 0 var(--ink);
+  color: var(--ink);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.nft-gift__sell:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.nft-gift__sell:disabled {
+  opacity: 0.5;
+  filter: grayscale(0.4);
+  box-shadow: none;
+  transform: none;
+}
+
+.nft-gift__sell-note {
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .profile-nft-retry {
@@ -6391,4 +6444,328 @@ body::after {
   height: 88%;
   object-fit: contain;
   filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.22));
+}
+
+
+/* ==========================================================================
+   v60 — выкуп реальных NFT через Telegram Business
+   ========================================================================== */
+
+.nft-sell-overlay {
+  z-index: 85;
+}
+
+.nft-sell__gift {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 14px;
+  padding: 9px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: var(--card-3);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.nft-sell__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 15px;
+  box-shadow: inset 0 0 0 2px rgba(255, 246, 229, 0.18);
+}
+
+.nft-sell__art-img {
+  display: block;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.22));
+}
+
+.nft-sell__art-initial {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 2px 0 rgba(14, 10, 36, 0.22);
+}
+
+.nft-sell__gift-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nft-sell__gift-caption {
+  color: var(--gold);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.nft-sell__gift-meta {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.nft-sell__loading {
+  margin-top: 14px;
+  padding: 22px 12px;
+  border: 2px dashed var(--faint);
+  border-radius: 18px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.nft-sell__offer {
+  margin-top: 12px;
+  padding: 13px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(255, 201, 60, 0.32), transparent 58%),
+    linear-gradient(155deg, #4A329F 0%, #241B5C 100%);
+  box-shadow: 0 4px 0 var(--ink);
+  text-align: center;
+}
+
+.nft-sell__offer-label {
+  display: block;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  opacity: 0.85;
+}
+
+.nft-sell__offer-value {
+  display: block;
+  margin-top: 3px;
+  color: var(--gold);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+  text-shadow: 0 2px 0 rgba(14, 10, 36, 0.35);
+  overflow-wrap: anywhere;
+}
+
+.nft-sell__offer-sub {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.nft-sell__offer--compact {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 1px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.nft-sell__offer--compact .nft-sell__offer-label {
+  grid-column: 1 / -1;
+}
+
+.nft-sell__offer--compact .nft-sell__offer-value {
+  grid-column: 1;
+  margin-top: 1px;
+  font-size: 22px;
+}
+
+.nft-sell__offer--compact .nft-sell__offer-sub {
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: 0;
+  text-align: right;
+}
+
+.nft-sell__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 11px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--card-3);
+}
+
+.nft-sell__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.nft-sell__row strong {
+  color: var(--text);
+  font-weight: 900;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.nft-sell__row--muted {
+  font-size: 10.5px;
+}
+
+.nft-sell__row--muted span:last-child {
+  color: var(--text);
+  text-align: right;
+}
+
+.nft-sell__account {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-top: 12px;
+  padding: 11px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: var(--card-2);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.nft-sell__account-caption {
+  color: var(--gold);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.nft-sell__account-name {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.nft-sell__account-username {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.nft-sell__account-link {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 0 2px 0 var(--ink);
+  color: var(--ink);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.nft-sell__account-link:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.nft-sell__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.nft-sell__steps li {
+  padding-left: 2px;
+  overflow-wrap: anywhere;
+}
+
+.nft-sell__steps li::marker {
+  color: var(--gold);
+  font-weight: 900;
+}
+
+.nft-sell__link-btn {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.nft-sell__done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 18px;
+  text-align: center;
+}
+
+.nft-sell__done-mark {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.nft-sell__done-sum {
+  margin-top: 7px;
+  color: var(--gold);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.nft-sell__done-text {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
 }

@@ -174,6 +174,31 @@ class GameStore {
             });
         }
     }
+    nftSellOrderView(order) {
+        return { ...order, payoutNano: BigInt(order.payoutNano) };
+    }
+    async nftSellQuote(giftName) {
+        const data = await this.request("/api/nft-sell/quote", { giftName });
+        return { order: this.nftSellOrderView(data.order), business: data.business };
+    }
+    async nftSellConfirm(giftName) {
+        const data = await this.request("/api/nft-sell/confirm", { giftName });
+        return { order: this.nftSellOrderView(data.order), business: data.business };
+    }
+    async nftSellCheck(giftName) {
+        const data = await this.request("/api/nft-sell/check", {
+            giftName,
+        });
+        const order = this.nftSellOrderView(data.order);
+        if (data.state)
+            this.applyState(data.state);
+        if (order.status === "completed") {
+            this.patch({
+                nftGifts: this.snapshot.nftGifts.filter((gift) => gift.name !== order.giftName),
+            });
+        }
+        return { order, business: data.business, completed: order.status === "completed" };
+    }
     async rollDice(amountNano, chance) {
         if (this.snapshot.busy)
             return;

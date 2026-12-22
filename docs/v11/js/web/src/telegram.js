@@ -33,3 +33,11 @@ export function haptic(kind) {
     else
         hf.impactOccurred(kind);
 }
+export function openTelegramLink(url) {
+    const app = telegram();
+    if (app.openTelegramLink) {
+        app.openTelegramLink(url);
+        return;
+    }
+    window.open(url, "_blank", "noreferrer");
+}
