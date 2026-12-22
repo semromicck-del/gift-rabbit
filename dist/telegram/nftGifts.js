@@ -103,7 +103,13 @@ async function artForFile(fetcher, apiRoot, botToken, fileId) {
     const cached = artCache.get(fileId);
     if (cached)
         return cached;
-    const art = await downloadArt(fetcher, apiRoot, botToken, fileId);
+    let art = null;
+    try {
+        art = await downloadArt(fetcher, apiRoot, botToken, fileId);
+    }
+    catch {
+        art = null;
+    }
     if (art) {
         if (artCache.size >= ART_CACHE_MAX) {
             const oldest = artCache.keys().next().value;
