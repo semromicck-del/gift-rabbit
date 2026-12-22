@@ -6797,6 +6797,34 @@ body::after {
   box-shadow: 0 1px 0 var(--ink);
 }
 
+.balance__foot {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin-top: 9px;
+}
+
+.balance__topup {
+  flex: 1;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 18px;
+  border-width: 3px;
+  box-shadow: 0 4px 0 var(--ink);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.balance__topup:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.balance__fair {
+  flex: none;
+  white-space: nowrap;
+}
+
 .balance__actions {
   display: flex;
   justify-content: flex-start;
