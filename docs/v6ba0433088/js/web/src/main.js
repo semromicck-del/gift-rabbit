@@ -6,6 +6,7 @@ import { isRealTelegram, haptic, telegram } from "./telegram.js";
 import { animateDiceRoll } from "./diceScale.js";
 import { openGiftTradeSheet } from "./giftTrade.js";
 import { openNftSellSheet } from "./nftSell.js";
+import { openDepositSheet } from "./deposit.js";
 const GRAM = 1000000000n;
 const ui = {
     tab: "home",
@@ -157,6 +158,22 @@ const actions = {
             onCheck: () => store.nftSellCheck(gift.name),
             onCompleted: (order) => {
                 showToast(`+${order.payoutStars.toLocaleString("ru-RU")} ⭐ · продано`, "win");
+            },
+        });
+    },
+    openDeposit() {
+        const snapshot = store.getSnapshot();
+        openDepositSheet({
+            balance: snapshot.balance,
+            onCreateStars: (stars) => store.createStarsDeposit(stars),
+            onStarsStatus: (invoiceId) => store.starsDepositStatus(invoiceId),
+            onGift: () => {
+                actions.navigate("profile");
+                showToast("Выбери NFT-подарок и нажми «Продать»", "even");
+            },
+            onCompleted: (stars) => {
+                haptic("success");
+                showToast(`+${stars.toLocaleString("ru-RU")} ⭐ · баланс пополнен`, "win");
             },
         });
     },

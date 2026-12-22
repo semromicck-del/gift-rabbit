@@ -4,7 +4,7 @@
  */
 import { ACCOUNT, Ledger } from "../core/ledger.js";
 import { Inventory } from "../core/inventory.js";
-import { toNano, mulFloatFloor } from "../core/money.js";
+import { NANO, toNano, mulFloatFloor } from "../core/money.js";
 import { commit, newServerSeed, rollFloat, rollFloatAt } from "../core/rng.js";
 import { playDiceRound } from "../engine/diceEngine.js";
 import { runUpgrade } from "../engine/upgradeEngine.js";
@@ -24,6 +24,7 @@ export class GameService {
     potHistory = [];
     businessConnections = new Map();
     nftSellOrders = new Map();
+    starsDeposits = new Map();
     static POT_TICKET = 10n * 1000000000n;
     static POT_RAKE = 0.07;
     static POT_ROUND_MS = 40_000;
@@ -45,6 +46,7 @@ export class GameService {
             potHistory: this.potHistory,
             businessConnections: [...this.businessConnections.values()],
             nftSellOrders: [...this.nftSellOrders.values()],
+            starsDeposits: [...this.starsDeposits.values()],
         };
     }
     static fromSnapshot(snapshot) {
@@ -57,6 +59,7 @@ export class GameService {
         service.potHistory = snapshot.potHistory ?? [];
         service.businessConnections = new Map((snapshot.businessConnections ?? []).map((connection) => [connection.id, connection]));
         service.nftSellOrders = new Map((snapshot.nftSellOrders ?? []).map((order) => [order.id, order]));
+        service.starsDeposits = new Map((snapshot.starsDeposits ?? []).map((deposit) => [deposit.id, deposit]));
         return service;
     }
     /** Стартовый сток дома — в проде наполняется депозитами и рейком. */
@@ -610,6 +613,68 @@ export class GameService {
         }
         const stock = [...groups.values()].sort((a, b) => a.priceNano < b.priceNano ? -1 : a.priceNano > b.priceNano ? 1 : a.model.localeCompare(b.model));
         return { sellRateBps: GameService.GIFT_SELL_RATE_BPS, stock };
+    }
+    // ---------- Telegram Stars депозит ----------
+    static MAX_STARS_DEPOSIT = 10_000;
+    createStarsDeposit(user, stars, now = Date.now()) {
+        if (!Number.isInteger(stars) || stars < 1 || stars > GameService.MAX_STARS_DEPOSIT) {
+            throw new Error(`Сумма должна быть от 1 до ${GameService.MAX_STARS_DEPOSIT} ⭐`);
+        }
+        const invoice = {
+            id: this.nextTxId("deposit"),
+            userId: user.id,
+            telegramId: user.telegramId,
+            stars,
+            status: "pending",
+            createdAt: now,
+        };
+        this.starsDeposits.set(invoice.id, invoice);
+        return invoice;
+    }
+    failStarsDeposit(id, now = Date.now()) {
+        const invoice = this.starsDeposits.get(id);
+        if (!invoice)
+            return null;
+        if (invoice.status === "pending") {
+            invoice.status = "failed";
+            invoice.paidAt = now;
+        }
+        return invoice;
+    }
+    starsDepositById(id) {
+        return this.starsDeposits.get(id) ?? null;
+    }
+    starsDepositForUser(user, id) {
+        const invoice = this.starsDeposits.get(id);
+        return invoice && invoice.telegramId === user.telegramId ? invoice : null;
+    }
+    markStarsDepositPaid(id, chargeId, now = Date.now()) {
+        const invoice = this.starsDeposits.get(id);
+        if (!invoice)
+            throw new Error("Счёт на пополнение не найден");
+        if (invoice.status === "paid")
+            return invoice;
+        if (invoice.status === "failed")
+            throw new Error("Счёт на пополнение отменён");
+        const amountNano = BigInt(invoice.stars) * NANO;
+        this.ledger.post({
+            id: `stars-deposit:${invoice.id}`,
+            entries: [
+                { account: ACCOUNT.externalDeposit, delta: -amountNano },
+                { account: ACCOUNT.userAvailable(invoice.userId), delta: amountNano },
+            ],
+            meta: {
+                type: "stars_deposit",
+                invoiceId: invoice.id,
+                userId: invoice.userId,
+                stars: invoice.stars,
+                chargeId,
+            },
+        });
+        invoice.status = "paid";
+        invoice.paidAt = now;
+        invoice.chargeId = chargeId;
+        return invoice;
     }
     // ---------- Telegram Business и выкуп реальных NFT ----------
     upsertBusinessConnection(connection) {

@@ -197,6 +197,55 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
                 "Проверь права Business-бота на передачу подарков и активность чата получателя за последние 24 часа.");
         }
     });
+    bot.on("pre_checkout_query", async (ctx) => {
+        const query = ctx.preCheckoutQuery;
+        if (!query)
+            return;
+        const invoice = service.starsDepositById(query.invoice_payload);
+        const ok = !!invoice &&
+            invoice.status === "pending" &&
+            invoice.telegramId === query.from.id &&
+            query.currency === "XTR" &&
+            query.total_amount === invoice.stars;
+        try {
+            if (ok)
+                await ctx.answerPreCheckoutQuery(true);
+            else
+                await ctx.answerPreCheckoutQuery(false, "Счёт не найден или уже обработан");
+        }
+        catch (error) {
+            console.error("pre_checkout_query:", error instanceof Error ? error.message : error);
+        }
+    });
+    bot.on("message", async (ctx, next) => {
+        const payment = ctx.message?.successful_payment;
+        if (!payment) {
+            await next();
+            return;
+        }
+        const senderId = ctx.from?.id;
+        const invoice = service.starsDepositById(payment.invoice_payload);
+        if (!invoice ||
+            !senderId ||
+            invoice.telegramId !== senderId ||
+            payment.currency !== "XTR" ||
+            payment.total_amount !== invoice.stars) {
+            console.warn(`Stars deposit: неизвестный платёж payload=${payment.invoice_payload} from=${senderId ?? "?"} ` +
+                `currency=${payment.currency} amount=${payment.total_amount}`);
+            return;
+        }
+        if (invoice.status === "paid")
+            return;
+        try {
+            const paid = service.markStarsDepositPaid(invoice.id, payment.telegram_payment_charge_id);
+            hooks.persist?.();
+            await ctx.reply(`Баланс пополнен на ${paid.stars} ⭐.`);
+        }
+        catch (error) {
+            console.error("Stars deposit:", error instanceof Error ? error.message : error);
+            await ctx.reply("Не удалось зачислить платёж. Напиши администратору.");
+        }
+    });
     bot.command("topup", async (ctx) => {
         if (!adminId || ctx.from?.id !== adminId) {
             await ctx.reply("Команда доступна только администратору.");
@@ -230,7 +279,7 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
     });
     bot.callbackQuery(views.MENU.topup, async (ctx) => {
         await ctx.answerCallbackQuery();
-        await show(ctx, views.topupView());
+        await show(ctx, views.topupView(process.env.MINIAPP_URL));
     });
     bot.callbackQuery(views.MENU.dice, async (ctx) => {
         await ctx.answerCallbackQuery();

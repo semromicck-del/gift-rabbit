@@ -6769,3 +6769,245 @@ body::after {
   font-weight: 700;
   line-height: 1.4;
 }
+
+
+/* ==========================================================================
+   v61 — пополнение баланса
+   ========================================================================== */
+
+.deposit-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 0 2px 0 var(--ink);
+  color: var(--ink);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.deposit-cta:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.balance__actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 6px;
+}
+
+.profile-pass__wallet-head .deposit-cta {
+  align-self: center;
+}
+
+.deposit-overlay {
+  z-index: 88;
+}
+
+.deposit__balance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--card-3);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.deposit__balance strong {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.deposit__methods {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.deposit__method {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  background: var(--card-3);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.deposit__method-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.deposit__method-head > div {
+  min-width: 0;
+}
+
+.deposit__method-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 2px 0 var(--ink);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.deposit__gift-art {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.deposit__method-title {
+  display: block;
+  color: var(--text);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.deposit__method-desc {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.deposit__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.deposit__chip {
+  min-width: 46px;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.deposit__chip.is-active {
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.deposit__custom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.deposit__amount-input {
+  width: 125px;
+  min-height: 38px;
+  padding: 4px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: right;
+}
+
+.deposit__amount-input:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.deposit__notice {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card-2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.deposit__result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 18px;
+  text-align: center;
+}
+
+.deposit__result-mark {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  font-size: 27px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.deposit__result-mark--success {
+  font-size: 30px;
+}
+
+.deposit__result-sum {
+  margin-top: 7px;
+  color: var(--gold);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.deposit__result-text {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}

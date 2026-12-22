@@ -32,8 +32,15 @@ export function tabBar(active, actions) {
         },
     }, icon(item.icon), el("span", {}, item.label))));
 }
-function balanceCard(snapshot) {
-    return el("section", { class: "balance" }, el("div", { class: "balance__top" }, el("span", { class: "balance__label" }, "Баланс"), el("span", { class: "balance__badge" }, "⭐")), el("div", { class: "balance__value" }, fmt(snapshot.balance)), el("div", { class: "balance__foot" }, el("span", {}, `В игре: ${fmt(snapshot.locked)}`), el("span", { class: "balance__fair" }, `раундов: ${snapshot.nonce}`)));
+function balanceCard(snapshot, actions) {
+    return el("section", { class: "balance" }, el("div", { class: "balance__top" }, el("span", { class: "balance__label" }, "Баланс"), el("span", { class: "balance__badge" }, "⭐")), el("div", { class: "balance__value" }, fmt(snapshot.balance)), el("div", { class: "balance__actions" }, el("button", {
+        class: "deposit-cta",
+        type: "button",
+        onClick: () => {
+            haptic("light");
+            actions.openDeposit();
+        },
+    }, "＋ Пополнить")), el("div", { class: "balance__foot" }, el("span", {}, `В игре: ${fmt(snapshot.locked)}`), el("span", { class: "balance__fair" }, `раундов: ${snapshot.nonce}`)));
 }
 function tile(opts) {
     return el("button", {
@@ -118,7 +125,7 @@ export function gamesScreen(snapshot, actions) {
         { title: "Котёл", subtitle: "общий банк", iconName: "swords", image: "./tiles/pot.webp", tab: "pot" },
         { title: "Подарок", subtitle: "раз в 24 часа", iconName: "star", image: "./tiles/gift.webp", tab: "gift", className: "tile--wide" },
     ];
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Игры"), el("span", { class: "screen__hint" }, "Возврат 88–98,5%")), balanceCard(snapshot), el("div", { class: "tiles tiles--arcade" }, ...items.map((item) => tile({
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Игры"), el("span", { class: "screen__hint" }, "Возврат 88–98,5%")), balanceCard(snapshot, actions), el("div", { class: "tiles tiles--arcade" }, ...items.map((item) => tile({
         title: item.title,
         subtitle: item.subtitle,
         iconName: item.iconName,
@@ -342,7 +349,14 @@ export function profileScreen(snapshot, actions) {
     }
     return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Профиль")), el("section", { class: `profile-pass${status ? ` profile-pass--${status.key}` : ""}` }, el("div", { class: "profile-pass__top" }, el("span", {
         class: `profile-pass__avatar ${tgUser.photo_url ? "profile-pass__avatar--photo" : "profile-pass__avatar--rabbit"}`,
-    }, el("img", { src: tgUser.photo_url || "./rabbit.png", alt: "" })), el("div", { class: "profile-pass__identity" }, el("div", { class: "profile-pass__caption" }, "Игрок Rabbit Gifts"), el("h3", { class: "profile-pass__name" }, snapshot.name), username ? el("div", { class: "profile-pass__username" }, username) : null)), statusBlock, el("div", { class: "profile-pass__wallet" }, el("div", { class: "profile-pass__wallet-head" }, el("span", { class: "profile-pass__label" }, "Баланс")), el("div", { class: "profile-pass__amount-row" }, el("span", { class: "profile-pass__amount" }, fmt(snapshot.balance)), el("span", { class: "profile-pass__coin" }, "⭐"))), el("div", { class: "profile-pass__stats" }, el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Раундов"), el("strong", { class: "profile-stat__value" }, String(snapshot.nonce))), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "NFT-подарков"), el("strong", { class: "profile-stat__value" }, nftCount)), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "В игре"), el("strong", { class: "profile-stat__value" }, fmt(snapshot.locked))))), el("div", { class: "profile-collection-head" }, el("h3", { class: "profile-collection-title" }, "Мои NFT-подарки"), el("span", { class: "profile-collection-meta" }, nftGifts.length > 0
+    }, el("img", { src: tgUser.photo_url || "./rabbit.png", alt: "" })), el("div", { class: "profile-pass__identity" }, el("div", { class: "profile-pass__caption" }, "Игрок Rabbit Gifts"), el("h3", { class: "profile-pass__name" }, snapshot.name), username ? el("div", { class: "profile-pass__username" }, username) : null)), statusBlock, el("div", { class: "profile-pass__wallet" }, el("div", { class: "profile-pass__wallet-head" }, el("span", { class: "profile-pass__label" }, "Баланс"), el("button", {
+        class: "deposit-cta",
+        type: "button",
+        onClick: () => {
+            haptic("light");
+            actions.openDeposit();
+        },
+    }, "＋ Пополнить")), el("div", { class: "profile-pass__amount-row" }, el("span", { class: "profile-pass__amount" }, fmt(snapshot.balance)), el("span", { class: "profile-pass__coin" }, "⭐"))), el("div", { class: "profile-pass__stats" }, el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Раундов"), el("strong", { class: "profile-stat__value" }, String(snapshot.nonce))), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "NFT-подарков"), el("strong", { class: "profile-stat__value" }, nftCount)), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "В игре"), el("strong", { class: "profile-stat__value" }, fmt(snapshot.locked))))), el("div", { class: "profile-collection-head" }, el("h3", { class: "profile-collection-title" }, "Мои NFT-подарки"), el("span", { class: "profile-collection-meta" }, nftGifts.length > 0
         ? `${nftGifts.length} шт.${snapshot.nftGiftsIncomplete ? "+" : ""}`
         : snapshot.nftGiftsStatus === "ready"
             ? "0 шт."
@@ -375,7 +389,7 @@ export function casesScreen(snapshot, actions) {
                 actions.openCase(item.id);
             },
         }, snapshot.busy ? "Крутим…" : `Открыть за ${fmt(item.priceNano)} ⭐`))));
-    return el("div", { class: "screen" }, header, balanceCard(snapshot), result, list, el("p", { class: "footnote" }, "Призы распределены по весам: проигрышные выпадают чаще, выигрышные — реже. Шансы и средний возврат показаны на карточке."));
+    return el("div", { class: "screen" }, header, balanceCard(snapshot, actions), result, list, el("p", { class: "footnote" }, "Призы распределены по весам: проигрышные выпадают чаще, выигрышные — реже. Шансы и средний возврат показаны на карточке."));
 }
 export function potScreen(snapshot, actions) {
     const pot = snapshot.pot;

@@ -41,3 +41,11 @@ export function openTelegramLink(url) {
     }
     window.open(url, "_blank", "noreferrer");
 }
+export function openInvoice(url, callback) {
+    const app = telegram();
+    if (app.openInvoice) {
+        app.openInvoice(url, callback);
+        return;
+    }
+    callback?.("failed");
+}

@@ -185,6 +185,15 @@ class GameStore {
         const data = await this.request("/api/nft-sell/confirm", { giftName });
         return { order: this.nftSellOrderView(data.order), business: data.business };
     }
+    async createStarsDeposit(stars) {
+        return this.request("/api/deposit/stars/invoice", { stars });
+    }
+    async starsDepositStatus(invoiceId) {
+        const data = await this.request(`/api/deposit/stars/status?invoiceId=${encodeURIComponent(invoiceId)}`);
+        if (data.state)
+            this.applyState(data.state);
+        return { invoiceId: data.invoiceId, stars: data.stars, status: data.status };
+    }
     async nftSellCheck(giftName) {
         const data = await this.request("/api/nft-sell/check", {
             giftName,

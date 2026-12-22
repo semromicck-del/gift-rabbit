@@ -67,17 +67,20 @@ export function fairnessView(user, commitment, nonce) {
     const keyboard = new InlineKeyboard().text("‹ В меню", MENU.back);
     return { text, keyboard };
 }
-export function topupView() {
+export function topupView(appUrl) {
     const text = [
         "<b>Пополнение</b>",
         "",
-        "Скоро здесь появятся два способа:",
-        "• перевод ⭐ с подключённого кошелька — в один клик;",
-        "• занос подарка: сначала в блокчейн, затем на адрес вольта.",
+        "Доступно в мини-приложении:",
+        "• Telegram Stars — 1 Star = 1 ⭐;",
+        "• Telegram-подарок — сдать unique-подарок за внутренние ⭐.",
         "",
-        "Пока в демо-режиме начислено 100 ⭐ для теста механик.",
+        "Открой приложение, чтобы пополнить баланс.",
     ].join("\n");
-    const keyboard = new InlineKeyboard().text("‹ В меню", MENU.back);
+    const keyboard = new InlineKeyboard();
+    if (appUrl)
+        keyboard.webApp("Открыть приложение", appUrl).row();
+    keyboard.text("‹ В меню", MENU.back);
     return { text, keyboard };
 }
 export function diceMenu(available) {

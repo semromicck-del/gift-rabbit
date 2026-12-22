@@ -7,6 +7,7 @@ import { validateInitData } from "./auth.js";
 import { fetchUserNftGifts } from "../telegram/nftGifts.js";
 import { fetchBusinessGiftNames } from "../telegram/businessGifts.js";
 import { fetchGiftMarketQuote } from "../telegram/giftPrice.js";
+import { createStarsInvoiceLink } from "../telegram/payments.js";
 const NFT_GIFTS_CACHE_MS = 60_000;
 const NFT_SELL_QUOTE_TTL_MS = 15 * 60_000;
 const nftGiftsCache = new Map();
@@ -396,6 +397,64 @@ export async function handleApi(req, res, ctx) {
                 order: sellOrderView(completed),
                 business: sellBusinessView(connection),
                 state: statePayload(ctx.service, user),
+            });
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/deposit/stars/invoice") {
+            if (!ctx.botToken) {
+                json(res, 503, { error: "Telegram не подключён" });
+                return true;
+            }
+            const body = await readBody(req);
+            const stars = Number(body.stars ?? 0);
+            if (!Number.isInteger(stars) || stars < 1 || stars > GameService.MAX_STARS_DEPOSIT) {
+                json(res, 400, { error: `Сумма должна быть от 1 до ${GameService.MAX_STARS_DEPOSIT} ⭐` });
+                return true;
+            }
+            let invoice;
+            try {
+                invoice = ctx.service.createStarsDeposit(user, stars);
+            }
+            catch (error) {
+                json(res, 400, { error: error instanceof Error ? error.message : String(error) });
+                return true;
+            }
+            try {
+                const invoiceUrl = await createStarsInvoiceLink({
+                    botToken: ctx.botToken,
+                    apiRoot: ctx.telegramApiRoot,
+                    payload: invoice.id,
+                    title: "Пополнение Rabbit Gifts",
+                    description: `Зачисление ${stars} внутренних ⭐ на баланс`,
+                    stars,
+                });
+                ctx.persist();
+                json(res, 200, {
+                    invoiceId: invoice.id,
+                    stars: invoice.stars,
+                    url: invoiceUrl,
+                });
+            }
+            catch (error) {
+                ctx.service.failStarsDeposit(invoice.id);
+                ctx.persist();
+                console.error("Stars invoice:", error instanceof Error ? error.message : error);
+                json(res, 502, { error: "Не удалось создать счёт Telegram Stars" });
+            }
+            return true;
+        }
+        if (req.method === "GET" && url.pathname === "/api/deposit/stars/status") {
+            const invoiceId = url.searchParams.get("invoiceId") ?? "";
+            const invoice = ctx.service.starsDepositForUser(user, invoiceId);
+            if (!invoice) {
+                json(res, 404, { error: "Счёт на пополнение не найден" });
+                return true;
+            }
+            json(res, 200, {
+                invoiceId: invoice.id,
+                stars: invoice.stars,
+                status: invoice.status,
+                ...(invoice.status === "paid" ? { state: statePayload(ctx.service, user) } : {}),
             });
             return true;
         }
