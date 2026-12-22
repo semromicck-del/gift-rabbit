@@ -6809,8 +6809,8 @@ body::after {
   flex: 1;
   justify-content: center;
   width: 100%;
-  min-height: 52px;
-  padding: 12px 20px;
+  min-height: 54px;
+  padding: 13px 20px;
   border-width: 3px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 46%),
@@ -6819,7 +6819,7 @@ body::after {
     0 4px 0 var(--ink),
     inset 0 2px 0 rgba(255, 255, 255, 0.38),
     inset 0 -3px 0 rgba(139, 85, 0, 0.22);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.2;
   transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
 }
@@ -6835,6 +6835,12 @@ body::after {
 .balance__topup:focus-visible {
   outline: 3px solid #FFF6E5;
   outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .balance__topup {
+    transition: none;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
