@@ -262,7 +262,9 @@ function nftGiftCard(gift) {
             background: `linear-gradient(135deg, ${gift.colors.center} 0%, ${gift.colors.edge} 100%)`,
             color: gift.colors.symbol,
         },
-    }, el("span", { class: "nft-gift__art-initial" }, initial), gift.number > 0
+    }, gift.art
+        ? el("img", { class: "nft-gift__img", src: gift.art, alt: "" })
+        : el("span", { class: "nft-gift__art-initial" }, initial), gift.number > 0
         ? el("span", { class: "nft-gift__art-number", style: { color: gift.colors.text } }, `#${gift.number}`)
         : null), el("span", { class: "nft-gift__body" }, el("span", { class: "nft-gift__name" }, gift.title), el("span", { class: "nft-gift__meta" }, [gift.model, gift.backdrop].filter(Boolean).join(" · ")), tags.length > 0
         ? el("span", { class: "nft-gift__tags" }, ...tags.map((tag) => el("span", { class: "nft-gift__tag" }, tag)))

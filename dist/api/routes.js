@@ -141,6 +141,7 @@ export async function handleApi(req, res, ctx) {
                     botToken: ctx.botToken,
                     apiRoot: ctx.telegramApiRoot,
                     userId: user.telegramId,
+                    includeArt: true,
                 });
                 nftGiftsCache.set(user.telegramId, { at: Date.now(), payload });
                 json(res, 200, payload);

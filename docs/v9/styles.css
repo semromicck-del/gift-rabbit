@@ -6383,3 +6383,12 @@ body::after {
   transform: translateY(2px);
   box-shadow: 0 0 0 var(--ink);
 }
+
+
+.nft-gift__img {
+  display: block;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.22));
+}

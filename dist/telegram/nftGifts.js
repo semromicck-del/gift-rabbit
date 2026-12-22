@@ -8,6 +8,10 @@ const DEFAULT_COLORS = {
     symbol: "#FFC93C",
     text: "#FFF6E5",
 };
+const ART_CACHE_MAX = 400;
+const ART_MAX_PER_REQUEST = 30;
+const ART_CONCURRENCY = 4;
+const artCache = new Map();
 function color(value, fallback) {
     if (typeof value !== "number" || !Number.isFinite(value))
         return fallback;
@@ -41,7 +45,93 @@ function mapUnique(owned) {
         url: `https://t.me/nft/${encodeURIComponent(gift.name)}`,
         sendDate: typeof owned.send_date === "number" ? owned.send_date : 0,
         isBlockchain: gift.is_from_blockchain === true,
+        art: null,
     };
+}
+function artFileIdOf(owned) {
+    const gift = owned.gift;
+    const modelSticker = gift?.model?.sticker;
+    if (modelSticker?.thumbnail?.file_id)
+        return modelSticker.thumbnail.file_id;
+    if (modelSticker &&
+        modelSticker.is_animated !== true &&
+        modelSticker.is_video !== true &&
+        modelSticker.file_id) {
+        return modelSticker.file_id;
+    }
+    return gift?.symbol?.sticker?.thumbnail?.file_id;
+}
+function mimeFromPath(filePath) {
+    const clean = filePath.split("?")[0].toLowerCase();
+    if (clean.endsWith(".png"))
+        return "image/png";
+    if (clean.endsWith(".jpg") || clean.endsWith(".jpeg"))
+        return "image/jpeg";
+    if (clean.endsWith(".gif"))
+        return "image/gif";
+    if (clean.endsWith(".webp"))
+        return "image/webp";
+    return "image/jpeg";
+}
+async function downloadArt(fetcher, apiRoot, botToken, fileId) {
+    const fileResponse = await fetcher(`${apiRoot}/bot${botToken}/getFile`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ file_id: fileId }),
+    });
+    let fileData = {};
+    try {
+        fileData = ((await fileResponse.json()) ?? {});
+    }
+    catch {
+        fileData = {};
+    }
+    const filePath = fileData.result?.file_path;
+    if (!fileResponse.ok || fileData.ok !== true || !filePath)
+        return null;
+    const mediaResponse = await fetcher(`${apiRoot}/file/bot${botToken}/${filePath}`, {
+        method: "GET",
+        headers: {},
+        body: "",
+    });
+    if (!mediaResponse.ok || typeof mediaResponse.arrayBuffer !== "function")
+        return null;
+    const buffer = await mediaResponse.arrayBuffer();
+    return `data:${mimeFromPath(filePath)};base64,${Buffer.from(buffer).toString("base64")}`;
+}
+async function artForFile(fetcher, apiRoot, botToken, fileId) {
+    const cached = artCache.get(fileId);
+    if (cached)
+        return cached;
+    const art = await downloadArt(fetcher, apiRoot, botToken, fileId);
+    if (art) {
+        if (artCache.size >= ART_CACHE_MAX) {
+            const oldest = artCache.keys().next().value;
+            if (oldest !== undefined)
+                artCache.delete(oldest);
+        }
+        artCache.set(fileId, art);
+    }
+    return art;
+}
+async function attachArt(items, fetcher, apiRoot, botToken) {
+    const targets = items.slice(0, ART_MAX_PER_REQUEST).filter((item) => item.artFileId);
+    let cursor = 0;
+    const worker = async () => {
+        for (;;) {
+            const index = cursor;
+            cursor += 1;
+            if (index >= targets.length)
+                return;
+            const item = targets[index];
+            if (!item.artFileId)
+                continue;
+            const art = await artForFile(fetcher, apiRoot, botToken, item.artFileId);
+            if (art)
+                item.gift.art = art;
+        }
+    };
+    await Promise.all(Array.from({ length: Math.min(ART_CONCURRENCY, targets.length) }, () => worker()));
 }
 export async function fetchUserNftGifts(options) {
     if (!options.botToken)
@@ -51,7 +141,7 @@ export async function fetchUserNftGifts(options) {
     const fetcher = options.fetchImpl ?? globalThis.fetch;
     const maxPages = Math.max(1, options.maxPages ?? 10);
     const pageSize = Math.min(100, Math.max(1, options.pageSize ?? 100));
-    const gifts = [];
+    const collected = [];
     let offset;
     let incomplete = false;
     for (let page = 0; page < maxPages; page += 1) {
@@ -85,7 +175,7 @@ export async function fetchUserNftGifts(options) {
                 continue;
             const gift = mapUnique(raw);
             if (gift)
-                gifts.push(gift);
+                collected.push({ gift, artFileId: artFileIdOf(raw) });
         }
         const next = data.result?.next_offset;
         if (!next)
@@ -94,5 +184,9 @@ export async function fetchUserNftGifts(options) {
         if (page === maxPages - 1)
             incomplete = true;
     }
+    if (options.includeArt) {
+        await attachArt(collected, fetcher, apiRoot, options.botToken);
+    }
+    const gifts = collected.map((item) => item.gift);
     return { total: gifts.length, gifts, incomplete };
 }
