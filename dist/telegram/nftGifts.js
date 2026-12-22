@@ -92,7 +92,6 @@ async function downloadArt(fetcher, apiRoot, botToken, fileId) {
     const mediaResponse = await fetcher(`${apiRoot}/file/bot${botToken}/${filePath}`, {
         method: "GET",
         headers: {},
-        body: "",
     });
     if (!mediaResponse.ok || typeof mediaResponse.arrayBuffer !== "function")
         return null;
