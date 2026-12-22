@@ -76,11 +76,13 @@ export function openDepositSheet(options) {
             inputmode: "numeric",
             autocomplete: "off",
             value: String(selectedStars),
+            disabled: busy || undefined,
             "aria-label": "Сумма пополнения в Telegram Stars",
         });
         const chips = [10, 50, 100, 250, 500, 1000].map((value) => el("button", {
             class: "deposit__chip",
             type: "button",
+            disabled: busy || undefined,
             onClick: () => {
                 if (busy)
                     return;
