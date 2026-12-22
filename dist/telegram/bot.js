@@ -5,11 +5,14 @@
 import { Bot } from "grammy";
 import { format, toNano } from "../core/money.js";
 import { GameService } from "./service.js";
+import { fetchBusinessUniqueGifts, transferBusinessGift, } from "./businessGifts.js";
 import * as views from "./views.js";
 export function createBot(token, apiRoot, sharedService, hooks = {}) {
     const bot = new Bot(token, apiRoot ? { client: { apiRoot } } : undefined);
     const service = sharedService ?? new GameService();
-    const businessOwnerId = Number(process.env.BUSINESS_OWNER_ID ?? process.env.ADMIN_ID ?? 0);
+    const adminId = Number(process.env.ADMIN_ID ?? 0);
+    const businessOwnerId = Number(process.env.BUSINESS_OWNER_ID ?? adminId);
+    const withdrawAdmins = new Set([adminId, businessOwnerId].filter((id) => id > 0));
     const userOf = (ctx) => {
         if (!ctx.from)
             throw new Error("Нет отправителя");
@@ -87,8 +90,99 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
             `Подключение: ${connection.isEnabled ? "активно" : "выключено"}\n` +
             `Права: ${missing.length ? `не хватает — ${missing.join(", ")}` : "на месте"}`);
     });
+    // Временный админский вывод купленного подарка обратно в Telegram.
+    // Нужен для тестирования выкупа: звёзды не списываются.
+    bot.command("withdraw", async (ctx) => {
+        const senderId = ctx.from?.id;
+        if (!senderId || !withdrawAdmins.has(senderId)) {
+            await ctx.reply("Команда доступна только администратору.");
+            return;
+        }
+        if (ctx.chat?.type !== "private") {
+            await ctx.reply("Эту команду нужно использовать в личке с ботом.");
+            return;
+        }
+        const connection = service.activeBusinessConnection();
+        if (!connection) {
+            await ctx.reply("Активный Business-аккаунт не подключён.");
+            return;
+        }
+        if (!connection.rights.canTransferAndUpgradeGifts) {
+            await ctx.reply("У бота нет права на передачу подарков в Telegram Business.");
+            return;
+        }
+        let gifts;
+        try {
+            const result = await fetchBusinessUniqueGifts({
+                botToken: token,
+                apiRoot,
+                businessConnectionId: connection.id,
+            });
+            gifts = result.gifts;
+        }
+        catch (error) {
+            await ctx.reply(`Не удалось получить подарки Business-аккаунта: ${error instanceof Error ? error.message : String(error)}`);
+            return;
+        }
+        const args = (ctx.match ?? "").trim().split(/\s+/).filter(Boolean);
+        if (args.length === 0) {
+            if (gifts.length === 0) {
+                await ctx.reply("В Business-аккаунте нет unique-подарков.");
+                return;
+            }
+            const rows = gifts.slice(0, 40).map((gift) => {
+                const status = gift.canBeTransferred ? "можно вывести" : "нельзя передать";
+                return `${gift.name} — ${status}`;
+            });
+            await ctx.reply(`Подарки в Business-аккаунте:\n${rows.join("\n")}${gifts.length > 40 ? `\n…и ещё ${gifts.length - 40}` : ""}\n\n` +
+                "Тестовый вывод: /withdraw <имя подарка> [Telegram ID получателя].\n" +
+                "Без ID подарок уйдёт тебе, звёзды не списываются.");
+            return;
+        }
+        const requested = args[0].toLowerCase();
+        const gift = gifts.find((item) => item.name.toLowerCase() === requested) ??
+            gifts.find((item) => item.name.toLowerCase().includes(requested));
+        if (!gift) {
+            await ctx.reply("Подарок с таким именем не найден в Business-аккаунте. Отправь /withdraw без аргументов, чтобы увидеть список.");
+            return;
+        }
+        if (!gift.canBeTransferred || !gift.ownedGiftId) {
+            await ctx.reply("Этот подарок нельзя передать из Business-аккаунта.");
+            return;
+        }
+        let targetId = senderId;
+        if (args[1]) {
+            if (!/^\d+$/.test(args[1])) {
+                await ctx.reply("Telegram ID получателя должен быть числом.");
+                return;
+            }
+            targetId = Number(args[1]);
+        }
+        if (!Number.isSafeInteger(targetId) || targetId <= 0) {
+            await ctx.reply("Неверный Telegram ID получателя.");
+            return;
+        }
+        if (gift.transferStarCount > 0 && !connection.rights.canTransferStars) {
+            await ctx.reply("Для вывода нужен доступ бота к «Перевод звезд» в Telegram Business.");
+            return;
+        }
+        try {
+            await transferBusinessGift({
+                botToken: token,
+                apiRoot,
+                businessConnectionId: connection.id,
+                ownedGiftId: gift.ownedGiftId,
+                newOwnerChatId: targetId,
+                starCount: gift.transferStarCount,
+            });
+            await ctx.reply(`Подарок ${gift.name} отправлен в Telegram (ID ${targetId}). Если он не появился в профиле, проверь, что получатель писал боту за последние 24 часа.`);
+        }
+        catch (error) {
+            await ctx.reply(`Не удалось вывести подарок: ${error instanceof Error ? error.message : String(error)}. ` +
+                "Проверь права Business-бота на передачу подарков и активность чата получателя за последние 24 часа.");
+        }
+    });
     bot.command("topup", async (ctx) => {
-        const adminId = Number(process.env.ADMIN_ID ?? 0);
         if (!adminId || ctx.from?.id !== adminId) {
             await ctx.reply("Команда доступна только администратору.");
             return;
