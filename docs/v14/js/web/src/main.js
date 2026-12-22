@@ -1,4 +1,4 @@
-import { el, mount, qs } from "./dom.js";
+import { append, el, mount, qs } from "./dom.js";
 import { game, fmt } from "./store.js";
 import { openCaseReel, preloadCaseIcons } from "./caseReel.js";
 import { renderScreen, tabBar } from "./screens.js";
@@ -449,7 +449,7 @@ function showToast(text, kind) {
         old.remove();
     const node = document.createElement("div");
     node.className = `toast-top is-${kind}`;
-    node.textContent = text;
+    append(node, [text]);
     document.body.append(node);
     requestAnimationFrame(() => node.classList.add("is-visible"));
     window.setTimeout(() => {

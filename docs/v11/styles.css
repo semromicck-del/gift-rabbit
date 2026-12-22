@@ -7011,3 +7011,46 @@ body::after {
   font-weight: 700;
   line-height: 1.4;
 }
+
+
+/* ==========================================================================
+   v62 — золотая звезда вместо emoji
+   ========================================================================== */
+
+.star-inline {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  margin: 0 0.06em;
+  line-height: 1;
+  vertical-align: -0.14em;
+}
+
+.star-inline img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.profile-pass__coin .star-inline {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  vertical-align: 0;
+}
+
+.deposit__method-icon .star-inline {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  vertical-align: 0;
+}
+
+.deposit__result-mark .star-inline {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  vertical-align: 0;
+}
