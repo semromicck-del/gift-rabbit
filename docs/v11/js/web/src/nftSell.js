@@ -318,9 +318,10 @@ export function openNftSellSheet(options) {
         if (!order || checking || mode !== "awaiting")
             return;
         checking = true;
-        if (manual)
+        if (manual) {
             error = "";
-        render();
+            render();
+        }
         try {
             const result = await onCheck();
             if (closed)
@@ -331,25 +332,34 @@ export function openNftSellSheet(options) {
                 handleCompleted(result.order);
                 return;
             }
-            if (manual)
+            if (manual) {
                 error = "Пока не вижу подарок. Если уже перевёл — подожди пару секунд и попробуй ещё раз.";
-            else
+                render();
+            }
+            else if (error) {
                 error = "";
-            render();
+                render();
+            }
             schedulePoll(5000);
         }
         catch (reason) {
             if (closed)
                 return;
-            error = reason instanceof Error ? reason.message : String(reason);
-            if (manual)
+            const message = reason instanceof Error ? reason.message : String(reason);
+            if (manual) {
+                error = message;
                 haptic("error");
-            render();
+                render();
+            }
+            else if (!error) {
+                error = message;
+                render();
+            }
             schedulePoll(5000);
         }
         finally {
             checking = false;
-            if (!closed && mode === "awaiting")
+            if (!closed && manual && mode === "awaiting")
                 render();
         }
     }
