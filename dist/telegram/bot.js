@@ -6,9 +6,10 @@ import { Bot } from "grammy";
 import { format, toNano } from "../core/money.js";
 import { GameService } from "./service.js";
 import * as views from "./views.js";
-export function createBot(token, apiRoot, sharedService) {
+export function createBot(token, apiRoot, sharedService, hooks = {}) {
     const bot = new Bot(token, apiRoot ? { client: { apiRoot } } : undefined);
     const service = sharedService ?? new GameService();
+    const businessOwnerId = Number(process.env.BUSINESS_OWNER_ID ?? process.env.ADMIN_ID ?? 0);
     const userOf = (ctx) => {
         if (!ctx.from)
             throw new Error("Нет отправителя");
@@ -31,6 +32,60 @@ export function createBot(token, apiRoot, sharedService) {
     });
     bot.command("id", async (ctx) => {
         await ctx.reply(`Ваш Telegram ID: <code>${ctx.from?.id}</code>`, { parse_mode: "HTML" });
+    });
+    bot.on("business_connection", async (ctx) => {
+        const connection = ctx.businessConnection;
+        if (!connection)
+            return;
+        if (!businessOwnerId || connection.user.id !== businessOwnerId) {
+            console.warn(`Business-подключение проигнорировано: user_id=${connection.user.id}, нужен BUSINESS_OWNER_ID=${businessOwnerId || "не задан"}`);
+            return;
+        }
+        const rights = connection.rights;
+        service.upsertBusinessConnection({
+            id: connection.id,
+            ownerId: connection.user.id,
+            ownerName: [connection.user.first_name, connection.user.last_name].filter(Boolean).join(" ") ||
+                connection.user.username ||
+                "Business",
+            ownerUsername: connection.user.username ?? null,
+            userChatId: connection.user_chat_id,
+            connectedAt: connection.date > 0 ? connection.date * 1000 : Date.now(),
+            updatedAt: Date.now(),
+            isEnabled: connection.is_enabled,
+            rights: {
+                canViewGiftsAndStars: rights?.can_view_gifts_and_stars === true,
+                canTransferAndUpgradeGifts: rights?.can_transfer_and_upgrade_gifts === true,
+                canChangeGiftSettings: rights?.can_change_gift_settings === true,
+                canTransferStars: rights?.can_transfer_stars === true,
+            },
+        });
+        hooks.persist?.();
+        console.log(`Business: ${connection.is_enabled ? "подключён" : "отключён"} @${connection.user.username ?? connection.user.id}; ` +
+            `view=${rights?.can_view_gifts_and_stars === true}, transfer=${rights?.can_transfer_and_upgrade_gifts === true}`);
+    });
+    bot.command("business", async (ctx) => {
+        if (!ctx.from)
+            return;
+        const connection = service.activeBusinessConnection();
+        const configured = businessOwnerId === ctx.from.id;
+        if (!configured) {
+            await ctx.reply("Команда доступна только владельцу Business-аккаунта.");
+            return;
+        }
+        if (!connection) {
+            await ctx.reply("Активный Business-аккаунт не подключён.\n" +
+                "Настройки Telegram → Telegram Business → Чат-боты → добавь бота и дай права на подарки.");
+            return;
+        }
+        const missing = [];
+        if (!connection.rights.canViewGiftsAndStars)
+            missing.push("просмотр подарков и звёзд");
+        if (!connection.rights.canTransferAndUpgradeGifts)
+            missing.push("передача и улучшение подарков");
+        await ctx.reply(`Business: ${connection.ownerName}${connection.ownerUsername ? ` (@${connection.ownerUsername})` : ""}\n` +
+            `Подключение: ${connection.isEnabled ? "активно" : "выключено"}\n` +
+            `Права: ${missing.length ? `не хватает — ${missing.join(", ")}` : "на месте"}`);
     });
     bot.command("topup", async (ctx) => {
         const adminId = Number(process.env.ADMIN_ID ?? 0);

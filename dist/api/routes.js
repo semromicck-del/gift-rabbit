@@ -2,10 +2,65 @@
  * HTTP API мини-аппа. Игра считается на сервере:
  * клиент не может подкрутить баланс или исход.
  */
+import { GameService, } from "../telegram/service.js";
 import { validateInitData } from "./auth.js";
 import { fetchUserNftGifts } from "../telegram/nftGifts.js";
+import { fetchBusinessGiftNames } from "../telegram/businessGifts.js";
+import { fetchGiftMarketQuote } from "../telegram/giftPrice.js";
 const NFT_GIFTS_CACHE_MS = 60_000;
+const NFT_SELL_QUOTE_TTL_MS = 15 * 60_000;
 const nftGiftsCache = new Map();
+function sellBusinessView(connection) {
+    const link = connection.ownerUsername
+        ? `https://t.me/${connection.ownerUsername}`
+        : `tg://user?id=${connection.ownerId}`;
+    return {
+        name: connection.ownerName,
+        username: connection.ownerUsername,
+        link,
+    };
+}
+function sellOrderView(order) {
+    return {
+        id: order.id,
+        giftName: order.giftName,
+        title: order.title,
+        baseName: order.baseName,
+        number: order.number,
+        model: order.model,
+        sourceCurrency: order.sourceCurrency,
+        sourceAmount: order.sourceAmount,
+        sourceMarket: order.sourceMarket,
+        sourceAt: order.sourceAt,
+        starsPerTon: order.starsPerTon,
+        marketStars: order.marketStars,
+        payoutStars: order.payoutStars,
+        payoutNano: order.payoutNano,
+        status: order.status,
+        createdAt: order.createdAt,
+        updatedAt: order.updatedAt,
+        expiresAt: order.expiresAt,
+        confirmedAt: order.confirmedAt,
+        completedAt: order.completedAt,
+        txId: order.txId,
+    };
+}
+function requireSellBusiness(ctx, res) {
+    const connection = ctx.service.activeBusinessConnection();
+    if (!connection) {
+        json(res, 409, {
+            error: "Business-аккаунт не подключён. Подключи бота в Telegram Business и дай права на просмотр подарков и передачу.",
+        });
+        return null;
+    }
+    if (!connection.rights.canTransferAndUpgradeGifts) {
+        json(res, 409, {
+            error: "Business-аккаунту не хватает права на передачу и улучшение подарков.",
+        });
+        return null;
+    }
+    return connection;
+}
 function json(res, status, payload) {
     const body = JSON.stringify(payload);
     res.writeHead(status, {
@@ -150,6 +205,186 @@ export async function handleApi(req, res, ctx) {
                 console.error("Telegram Gifts:", error instanceof Error ? error.message : error);
                 json(res, 502, { error: "Не удалось загрузить NFT-подарки из Telegram" });
             }
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/nft-sell/quote") {
+            const connection = requireSellBusiness(ctx, res);
+            if (!connection)
+                return true;
+            const body = await readBody(req);
+            const giftName = String(body.giftName ?? "").trim();
+            if (!giftName) {
+                json(res, 400, { error: "Не указан подарок" });
+                return true;
+            }
+            const existing = ctx.service.activeNftSellOrder(user, giftName);
+            if (existing) {
+                json(res, 200, {
+                    order: sellOrderView(existing),
+                    business: sellBusinessView(connection),
+                });
+                return true;
+            }
+            if (!ctx.giftsniperKey) {
+                json(res, 503, {
+                    error: "Оценка выкупа не настроена: добавь GIFTSNIPER_API_KEY на сервере.",
+                });
+                return true;
+            }
+            if (!ctx.botToken) {
+                json(res, 503, { error: "Telegram не подключён" });
+                return true;
+            }
+            let owned;
+            try {
+                owned = await fetchUserNftGifts({
+                    botToken: ctx.botToken,
+                    apiRoot: ctx.telegramApiRoot,
+                    userId: user.telegramId,
+                    includeArt: false,
+                });
+            }
+            catch (error) {
+                console.error("NFT sell ownership:", error instanceof Error ? error.message : error);
+                json(res, 502, { error: "Не удалось проверить подарок в Telegram" });
+                return true;
+            }
+            const gift = owned.gifts.find((candidate) => candidate.name === giftName);
+            if (!gift) {
+                json(res, 409, { error: "Подарок не найден в твоём Telegram-профиле" });
+                return true;
+            }
+            if (gift.isBlockchain) {
+                json(res, 409, {
+                    error: "Этот подарок из TON-блокчейна — передать его внутри Telegram нельзя.",
+                });
+                return true;
+            }
+            if (!gift.baseName || gift.number <= 0) {
+                json(res, 409, { error: "У подарка нет данных для оценки" });
+                return true;
+            }
+            let market = null;
+            try {
+                market = await fetchGiftMarketQuote({
+                    apiKey: ctx.giftsniperKey,
+                    baseName: gift.baseName,
+                    number: gift.number,
+                    starsPerTon: ctx.starsPerTon,
+                    buybackBps: GameService.GIFT_SELL_RATE_BPS,
+                });
+            }
+            catch (error) {
+                const message = error instanceof Error ? error.message : String(error);
+                console.error("GiftSniper quote:", message);
+                json(res, 502, { error: message });
+                return true;
+            }
+            let order;
+            try {
+                order = ctx.service.createNftSellQuote({
+                    user,
+                    giftName: gift.name,
+                    title: gift.title,
+                    baseName: gift.baseName,
+                    number: gift.number,
+                    model: gift.model,
+                    sourceCurrency: market.currency,
+                    sourceAmount: market.sourceAmount,
+                    sourceMarket: market.market,
+                    sourceAt: market.at,
+                    starsPerTon: market.starsPerTon,
+                    marketStars: market.marketStars,
+                    payoutStars: market.payoutStars,
+                    ttlMs: NFT_SELL_QUOTE_TTL_MS,
+                });
+            }
+            catch (error) {
+                json(res, 409, { error: error instanceof Error ? error.message : String(error) });
+                return true;
+            }
+            ctx.persist();
+            json(res, 200, {
+                order: sellOrderView(order),
+                business: sellBusinessView(connection),
+            });
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/nft-sell/confirm") {
+            const connection = requireSellBusiness(ctx, res);
+            if (!connection)
+                return true;
+            const body = await readBody(req);
+            const giftName = String(body.giftName ?? "").trim();
+            if (!giftName) {
+                json(res, 400, { error: "Не указан подарок" });
+                return true;
+            }
+            try {
+                const order = ctx.service.confirmNftSell(user, giftName);
+                ctx.persist();
+                json(res, 200, {
+                    order: sellOrderView(order),
+                    business: sellBusinessView(connection),
+                });
+            }
+            catch (error) {
+                json(res, 409, { error: error instanceof Error ? error.message : String(error) });
+            }
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/nft-sell/check") {
+            const connection = requireSellBusiness(ctx, res);
+            if (!connection)
+                return true;
+            if (!ctx.botToken) {
+                json(res, 503, { error: "Telegram не подключён" });
+                return true;
+            }
+            const body = await readBody(req);
+            const giftName = String(body.giftName ?? "").trim();
+            if (!giftName) {
+                json(res, 400, { error: "Не указан подарок" });
+                return true;
+            }
+            const order = ctx.service.activeNftSellOrder(user, giftName);
+            if (!order) {
+                json(res, 409, { error: "Активная заявка на продажу не найдена" });
+                return true;
+            }
+            if (order.status !== "awaiting_transfer") {
+                json(res, 409, { error: "Сначала подтверди продажу подарка" });
+                return true;
+            }
+            let names;
+            try {
+                const businessGifts = await fetchBusinessGiftNames({
+                    botToken: ctx.botToken,
+                    apiRoot: ctx.telegramApiRoot,
+                    businessConnectionId: connection.id,
+                });
+                names = businessGifts.names;
+            }
+            catch (error) {
+                console.error("Business gifts:", error instanceof Error ? error.message : error);
+                json(res, 502, { error: "Не удалось проверить подарки Business-аккаунта" });
+                return true;
+            }
+            if (!names.has(giftName)) {
+                json(res, 200, {
+                    order: sellOrderView(order),
+                    business: sellBusinessView(connection),
+                });
+                return true;
+            }
+            const completed = ctx.service.completeNftSell(order.id);
+            nftGiftsCache.delete(user.telegramId);
+            ctx.persist();
+            json(res, 200, {
+                order: sellOrderView(completed),
+                business: sellBusinessView(connection),
+                state: statePayload(ctx.service, user),
+            });
             return true;
         }
         if (req.method === "GET" && url.pathname === "/api/state") {

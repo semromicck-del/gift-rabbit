@@ -22,6 +22,8 @@ export class GameService {
     txCounter = 0;
     pot = null;
     potHistory = [];
+    businessConnections = new Map();
+    nftSellOrders = new Map();
     static POT_TICKET = 10n * 1000000000n;
     static POT_RAKE = 0.07;
     static POT_ROUND_MS = 40_000;
@@ -41,6 +43,8 @@ export class GameService {
             inventory: this.inventory.toSnapshot(),
             pot: this.pot,
             potHistory: this.potHistory,
+            businessConnections: [...this.businessConnections.values()],
+            nftSellOrders: [...this.nftSellOrders.values()],
         };
     }
     static fromSnapshot(snapshot) {
@@ -51,6 +55,8 @@ export class GameService {
         service.inventory.loadFrom(snapshot.inventory);
         service.pot = snapshot.pot ?? null;
         service.potHistory = snapshot.potHistory ?? [];
+        service.businessConnections = new Map((snapshot.businessConnections ?? []).map((connection) => [connection.id, connection]));
+        service.nftSellOrders = new Map((snapshot.nftSellOrders ?? []).map((order) => [order.id, order]));
         return service;
     }
     /** Стартовый сток дома — в проде наполняется депозитами и рейком. */
@@ -604,6 +610,131 @@ export class GameService {
         }
         const stock = [...groups.values()].sort((a, b) => a.priceNano < b.priceNano ? -1 : a.priceNano > b.priceNano ? 1 : a.model.localeCompare(b.model));
         return { sellRateBps: GameService.GIFT_SELL_RATE_BPS, stock };
+    }
+    // ---------- Telegram Business и выкуп реальных NFT ----------
+    upsertBusinessConnection(connection) {
+        this.businessConnections.set(connection.id, connection);
+    }
+    activeBusinessConnection() {
+        const active = [...this.businessConnections.values()].filter((connection) => connection.isEnabled && connection.rights.canViewGiftsAndStars);
+        active.sort((a, b) => {
+            const transferDiff = Number(b.rights.canTransferAndUpgradeGifts) - Number(a.rights.canTransferAndUpgradeGifts);
+            return transferDiff || b.updatedAt - a.updatedAt;
+        });
+        return active[0] ?? null;
+    }
+    expireNftSellQuotes(now = Date.now()) {
+        for (const order of this.nftSellOrders.values()) {
+            if (order.status === "quoted" && order.expiresAt !== null && order.expiresAt <= now) {
+                order.status = "expired";
+                order.updatedAt = now;
+            }
+        }
+    }
+    /** Активная заявка на продажу конкретного подарка (если есть). */
+    activeNftSellOrder(user, giftName, now = Date.now()) {
+        this.expireNftSellQuotes(now);
+        const orders = [...this.nftSellOrders.values()].filter((order) => order.userId === user.id &&
+            order.giftName === giftName &&
+            (order.status === "quoted" || order.status === "awaiting_transfer"));
+        orders.sort((a, b) => Number(b.status === "awaiting_transfer") - Number(a.status === "awaiting_transfer") || b.updatedAt - a.updatedAt);
+        return orders[0] ?? null;
+    }
+    pendingNftSellOrders() {
+        return [...this.nftSellOrders.values()].filter((order) => order.status === "awaiting_transfer");
+    }
+    allNftSellOrders() {
+        return [...this.nftSellOrders.values()];
+    }
+    createNftSellQuote(input, now = Date.now()) {
+        if (!Number.isFinite(input.marketStars) || input.marketStars <= 0) {
+            throw new Error("Не удалось определить рыночную цену подарка");
+        }
+        if (!Number.isFinite(input.payoutStars) || input.payoutStars <= 0) {
+            throw new Error("Цена выкупа слишком мала");
+        }
+        this.expireNftSellQuotes(now);
+        for (const existing of this.nftSellOrders.values()) {
+            if (existing.userId !== input.user.id || existing.giftName !== input.giftName)
+                continue;
+            if (existing.status === "awaiting_transfer") {
+                throw new Error("Этот подарок уже ждёт перевода. Переведи его и нажми «Проверить».");
+            }
+            if (existing.status === "quoted") {
+                existing.status = "cancelled";
+                existing.updatedAt = now;
+            }
+        }
+        const order = {
+            id: this.nextTxId("nft-sell"),
+            userId: input.user.id,
+            telegramId: input.user.telegramId,
+            giftName: input.giftName,
+            title: input.title,
+            baseName: input.baseName,
+            number: input.number,
+            model: input.model,
+            sourceCurrency: input.sourceCurrency,
+            sourceAmount: input.sourceAmount,
+            sourceMarket: input.sourceMarket,
+            sourceAt: input.sourceAt,
+            starsPerTon: input.starsPerTon,
+            marketStars: input.marketStars,
+            payoutStars: input.payoutStars,
+            payoutNano: (BigInt(input.payoutStars) * 1000000000n).toString(),
+            status: "quoted",
+            createdAt: now,
+            updatedAt: now,
+            expiresAt: now + input.ttlMs,
+        };
+        this.nftSellOrders.set(order.id, order);
+        return order;
+    }
+    confirmNftSell(user, giftName, now = Date.now()) {
+        this.expireNftSellQuotes(now);
+        const order = [...this.nftSellOrders.values()]
+            .filter((candidate) => candidate.userId === user.id && candidate.giftName === giftName && candidate.status === "quoted")
+            .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+        if (!order)
+            throw new Error("Котировка истекла — открой продажу заново");
+        order.status = "awaiting_transfer";
+        order.confirmedAt = now;
+        order.updatedAt = now;
+        order.expiresAt = null;
+        return order;
+    }
+    completeNftSell(orderId, now = Date.now()) {
+        const order = this.nftSellOrders.get(orderId);
+        if (!order)
+            throw new Error("Заявка на продажу не найдена");
+        if (order.status === "completed")
+            return order;
+        if (order.status !== "awaiting_transfer")
+            throw new Error("Подарок ещё не подтверждён к передаче");
+        const payoutNano = BigInt(order.payoutNano);
+        this.ledger.post({
+            id: `nft-buyback:${order.id}`,
+            entries: [
+                { account: ACCOUNT.houseBank, delta: -payoutNano },
+                { account: ACCOUNT.userAvailable(order.userId), delta: payoutNano },
+            ],
+            meta: {
+                type: "nft_buyback",
+                orderId: order.id,
+                giftName: order.giftName,
+                payoutStars: order.payoutStars,
+                payoutNano: order.payoutNano,
+                marketStars: order.marketStars,
+                sourceCurrency: order.sourceCurrency,
+                sourceAmount: order.sourceAmount,
+                sourceMarket: order.sourceMarket,
+            },
+        });
+        order.status = "completed";
+        order.completedAt = now;
+        order.updatedAt = now;
+        order.txId = `nft-buyback:${order.id}`;
+        return order;
     }
     /** Выкуп подарка ботом: 75% оценки, подарок переходит в сток дома. */
     sellGift(user, itemId) {

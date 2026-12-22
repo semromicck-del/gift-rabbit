@@ -18,6 +18,9 @@ const ROOT = join(HERE, "docs");
 const PORT = Number(process.env.PORT ?? 3123);
 const DATA_DIR = process.env.DATA_DIR ?? join(HERE, "data");
 const DATA_FILE = resolve(process.env.DATA_FILE ?? join(DATA_DIR, "state.json"));
+const STARS_PER_TON_RAW = Number(process.env.STARS_PER_TON ?? 200);
+const STARS_PER_TON =
+  Number.isFinite(STARS_PER_TON_RAW) && STARS_PER_TON_RAW > 0 ? STARS_PER_TON_RAW : 200;
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -80,6 +83,8 @@ const server = createServer(async (req, res) => {
     telegramApiRoot: process.env.TELEGRAM_API_ROOT,
     allowDev: process.env.ALLOW_DEV === "1",
     persist,
+    giftsniperKey: process.env.GIFTSNIPER_API_KEY ?? "",
+    starsPerTon: STARS_PER_TON,
   });
   if (handled) return;
 
@@ -142,7 +147,7 @@ setInterval(() => {
 
 if (process.env.BOT_TOKEN) {
   const { createBot } = await import("./dist/telegram/bot.js");
-  const { bot } = createBot(process.env.BOT_TOKEN, process.env.TELEGRAM_API_ROOT, service);
+  const { bot } = createBot(process.env.BOT_TOKEN, process.env.TELEGRAM_API_ROOT, service, { persist });
 
   // 409 Conflict случается, когда параллельно работает второй поллер
   // (передеплой, старая копия, чужой диагностический запрос). Это не повод
