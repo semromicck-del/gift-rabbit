@@ -157,7 +157,6 @@ const actions = {
             onCheck: () => store.nftSellCheck(gift.name),
             onCompleted: (order) => {
                 showToast(`+${order.payoutStars.toLocaleString("ru-RU")} ⭐ · продано`, "win");
-                void store.loadNftGifts(true);
             },
         });
     },

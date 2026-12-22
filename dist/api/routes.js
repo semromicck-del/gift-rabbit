@@ -10,6 +10,9 @@ import { fetchGiftMarketQuote } from "../telegram/giftPrice.js";
 const NFT_GIFTS_CACHE_MS = 60_000;
 const NFT_SELL_QUOTE_TTL_MS = 15 * 60_000;
 const nftGiftsCache = new Map();
+export function invalidateNftGiftsCache(telegramId) {
+    nftGiftsCache.delete(telegramId);
+}
 function sellBusinessView(connection) {
     const link = connection.ownerUsername
         ? `https://t.me/${connection.ownerUsername}`
@@ -349,6 +352,15 @@ export async function handleApi(req, res, ctx) {
             }
             const order = ctx.service.activeNftSellOrder(user, giftName);
             if (!order) {
+                const latest = ctx.service.latestNftSellOrder(user, giftName);
+                if (latest?.status === "completed") {
+                    json(res, 200, {
+                        order: sellOrderView(latest),
+                        business: sellBusinessView(connection),
+                        state: statePayload(ctx.service, user),
+                    });
+                    return true;
+                }
                 json(res, 409, { error: "Активная заявка на продажу не найдена" });
                 return true;
             }

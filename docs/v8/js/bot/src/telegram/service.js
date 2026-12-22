@@ -643,6 +643,12 @@ export class GameService {
     pendingNftSellOrders() {
         return [...this.nftSellOrders.values()].filter((order) => order.status === "awaiting_transfer");
     }
+    latestNftSellOrder(user, giftName, now = Date.now()) {
+        this.expireNftSellQuotes(now);
+        const orders = [...this.nftSellOrders.values()].filter((order) => order.userId === user.id && order.giftName === giftName);
+        orders.sort((a, b) => b.updatedAt - a.updatedAt);
+        return orders[0] ?? null;
+    }
     allNftSellOrders() {
         return [...this.nftSellOrders.values()];
     }

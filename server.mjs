@@ -11,7 +11,8 @@ import { fileURLToPath } from "node:url";
 
 import { GameService } from "./dist/telegram/service.js";
 import { FileStore } from "./dist/persist/store.js";
-import { handleApi } from "./dist/api/routes.js";
+import { handleApi, invalidateNftGiftsCache } from "./dist/api/routes.js";
+import { syncPendingNftSales } from "./dist/telegram/nftSellSync.js";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const ROOT = join(HERE, "docs");
@@ -83,7 +84,7 @@ const server = createServer(async (req, res) => {
     telegramApiRoot: process.env.TELEGRAM_API_ROOT,
     allowDev: process.env.ALLOW_DEV === "1",
     persist,
-    giftsniperKey: process.env.GIFTSNIPER_API_KEY ?? "",
+    giftsniperKey: (process.env.GIFTSNIPER_API_KEY ?? "").trim(),
     starsPerTon: STARS_PER_TON,
   });
   if (handled) return;
@@ -169,6 +170,39 @@ if (process.env.BOT_TOKEN) {
   };
 
   void startWithRetry();
+
+  // Фоновая сверка выкупов: пользователь мог закрыть мини-апп после перевода подарка.
+  let nftSyncBusy = false;
+  setInterval(async () => {
+    if (nftSyncBusy) return;
+    nftSyncBusy = true;
+    try {
+      const result = await syncPendingNftSales({
+        service,
+        botToken: process.env.BOT_TOKEN ?? "",
+        apiRoot: process.env.TELEGRAM_API_ROOT,
+      });
+      if (result.completed.length > 0) {
+        persist();
+        for (const order of result.completed) {
+          invalidateNftGiftsCache(order.telegramId);
+          console.log(`NFT-выкуп: ${order.giftName} → ${order.telegramId}, +${order.payoutStars} ⭐`);
+          try {
+            await bot.api.sendMessage(
+              order.telegramId,
+              `Подарок ${order.title} продан. Начислено ${order.payoutStars} ⭐.`,
+            );
+          } catch {
+            // Пользователь мог не запускать бота — мини-апп всё равно покажет баланс.
+          }
+        }
+      }
+    } catch (error) {
+      console.error("NFT-выкуп:", error instanceof Error ? error.message : error);
+    } finally {
+      nftSyncBusy = false;
+    }
+  }, 10_000);
 } else {
   console.log("BOT_TOKEN не задан — работает только статика и API");
 }
