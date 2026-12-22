@@ -136,12 +136,19 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
             });
             await ctx.reply(`Подарки в Business-аккаунте:\n${rows.join("\n")}${gifts.length > 40 ? `\n…и ещё ${gifts.length - 40}` : ""}\n\n` +
                 "Тестовый вывод: /withdraw <имя подарка> [Telegram ID получателя].\n" +
-                "Без ID подарок уйдёт тебе, звёзды не списываются.");
+                "Без ID подарок вернётся последнему продавцу (если он был), иначе — тебе. Звёзды не списываются.");
             return;
         }
-        const requested = args[0].toLowerCase();
-        const gift = gifts.find((item) => item.name.toLowerCase() === requested) ??
-            gifts.find((item) => item.name.toLowerCase().includes(requested));
+        const targetRaw = args.length >= 2 && /^\d+$/.test(args[args.length - 1] ?? "") ? args.pop() : undefined;
+        const requested = args.join(" ").trim();
+        if (!requested) {
+            await ctx.reply("Укажи имя подарка.");
+            return;
+        }
+        const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9а-яё]/gi, "");
+        const query = normalize(requested);
+        const gift = gifts.find((item) => normalize(item.name) === query) ??
+            gifts.find((item) => query.length >= 3 && normalize(item.name).includes(query));
         if (!gift) {
             await ctx.reply("Подарок с таким именем не найден в Business-аккаунте. Отправь /withdraw без аргументов, чтобы увидеть список.");
             return;
@@ -151,12 +158,20 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
             return;
         }
         let targetId = senderId;
-        if (args[1]) {
-            if (!/^\d+$/.test(args[1])) {
-                await ctx.reply("Telegram ID получателя должен быть числом.");
-                return;
+        let targetDescription = "тебе";
+        if (targetRaw) {
+            targetId = Number(targetRaw);
+            targetDescription = `получателю ${targetId}`;
+        }
+        else {
+            const lastSale = service
+                .allNftSellOrders()
+                .filter((order) => order.giftName === gift.name && order.status === "completed")
+                .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+            if (lastSale) {
+                targetId = lastSale.telegramId;
+                targetDescription = `продавцу ${targetId}`;
             }
-            targetId = Number(args[1]);
         }
         if (!Number.isSafeInteger(targetId) || targetId <= 0) {
             await ctx.reply("Неверный Telegram ID получателя.");
@@ -175,7 +190,7 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
                 newOwnerChatId: targetId,
                 starCount: gift.transferStarCount,
             });
-            await ctx.reply(`Подарок ${gift.name} отправлен в Telegram (ID ${targetId}). Если он не появился в профиле, проверь, что получатель писал боту за последние 24 часа.`);
+            await ctx.reply(`Подарок ${gift.name} отправлен в Telegram ${targetDescription}. Если он не появился в профиле, проверь, что получатель писал боту за последние 24 часа.`);
         }
         catch (error) {
             await ctx.reply(`Не удалось вывести подарок: ${error instanceof Error ? error.message : String(error)}. ` +
