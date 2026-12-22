@@ -7237,7 +7237,7 @@ body::after {
 }
 
 .live-wins__game {
-  color: var(--faint);
+  color: var(--muted);
   font-size: 9.5px;
   font-weight: 800;
 }

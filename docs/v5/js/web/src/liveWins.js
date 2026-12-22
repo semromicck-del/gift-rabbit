@@ -22,7 +22,7 @@ let fetchWins = null;
 let pollTimer = null;
 let visibilityListeners = false;
 function signature(list) {
-    return list.map((win) => `${win.id}:${win.amountNano.toString()}`).join("|");
+    return list.map((win) => `${win.id}:${win.name}:${win.game}:${win.amountNano.toString()}`).join("|");
 }
 export function startLiveWins(fetcher) {
     fetchWins = fetcher;
@@ -84,7 +84,7 @@ function buildTicker() {
         const text = failed
             ? "Лента временно недоступна"
             : loaded
-                ? "Пока нет выигрышей — сыграй и попади в ленту"
+                ? "Пока нет выигрышей"
                 : "Загружаем выигрыши…";
         root.append(el("span", { class: "live-wins__empty" }, text));
         return root;
