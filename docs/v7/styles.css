@@ -6799,25 +6799,53 @@ body::after {
 
 .balance__foot {
   align-items: center;
+  justify-content: flex-end;
   flex-wrap: nowrap;
   gap: 10px;
-  margin-top: 9px;
+  margin-top: 7px;
 }
 
 .balance__topup {
   flex: 1;
   justify-content: center;
-  min-height: 46px;
-  padding: 10px 18px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 20px;
   border-width: 3px;
-  box-shadow: 0 4px 0 var(--ink);
-  font-size: 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #FFD876 0%, #FFC93C 54%, #E8A11B 100%);
+  box-shadow:
+    0 4px 0 var(--ink),
+    inset 0 2px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -3px 0 rgba(139, 85, 0, 0.22);
+  font-size: 15px;
   line-height: 1.2;
+  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
 }
 
 .balance__topup:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 var(--ink);
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 var(--ink),
+    inset 0 2px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 rgba(139, 85, 0, 0.22);
+}
+
+.balance__topup:focus-visible {
+  outline: 3px solid #FFF6E5;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .balance__topup:hover:not(:active) {
+    transform: translateY(-1px);
+    filter: brightness(1.03);
+    box-shadow:
+      0 5px 0 var(--ink),
+      inset 0 2px 0 rgba(255, 255, 255, 0.44),
+      inset 0 -3px 0 rgba(139, 85, 0, 0.22);
+  }
 }
 
 .balance__fair {
@@ -6828,7 +6856,7 @@ body::after {
 .balance__actions {
   display: flex;
   justify-content: flex-start;
-  margin-top: 6px;
+  margin-top: 10px;
 }
 
 .profile-pass__wallet-head .deposit-cta {

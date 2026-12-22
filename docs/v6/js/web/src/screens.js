@@ -33,14 +33,14 @@ export function tabBar(active, actions) {
     }, icon(item.icon), el("span", {}, item.label))));
 }
 function balanceCard(snapshot, actions) {
-    return el("section", { class: "balance" }, el("div", { class: "balance__top" }, el("span", { class: "balance__label" }, "Баланс"), el("span", { class: "balance__badge" }, "⭐")), el("div", { class: "balance__value" }, fmt(snapshot.balance)), el("div", { class: "balance__foot" }, el("button", {
+    return el("section", { class: "balance" }, el("div", { class: "balance__top" }, el("span", { class: "balance__label" }, "Баланс"), el("span", { class: "balance__badge" }, "⭐")), el("div", { class: "balance__value" }, fmt(snapshot.balance)), el("div", { class: "balance__actions" }, el("button", {
         class: "deposit-cta balance__topup",
         type: "button",
         onClick: () => {
             haptic("light");
             actions.openDeposit();
         },
-    }, "＋ Пополнить"), el("span", { class: "balance__fair" }, `раундов: ${snapshot.nonce}`)));
+    }, "＋ Пополнить")), el("div", { class: "balance__foot" }, el("span", { class: "balance__fair" }, `раундов: ${snapshot.nonce}`)));
 }
 function tile(opts) {
     return el("button", {
