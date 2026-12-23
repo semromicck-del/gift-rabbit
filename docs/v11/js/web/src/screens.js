@@ -62,9 +62,9 @@ export function homeScreen(snapshot, actions) {
     const nickname = tgUser.username ? `@${tgUser.username}` : tgUser.first_name || "Игрок";
     const initials = (tgUser.first_name || nickname).trim().slice(0, 2).toUpperCase();
     let heroTapTimer = null;
-    return el("div", { class: "screen" }, el("header", { class: "topbar" }, el("div", { class: "topbar__brand" }, tgUser.photo_url
+    return el("div", { class: "screen" }, el("header", { class: "topbar" }, el("div", { class: "topbar__brand" }, withSantaHat(tgUser.photo_url
         ? el("span", { class: "topbar__avatar" }, el("img", { src: tgUser.photo_url, alt: "" }))
-        : el("span", { class: "topbar__avatar topbar__avatar--fallback" }, initials), el("span", { class: "topbar__name" }, nickname)), el("div", { class: "topbar__balance" }, el("span", { class: "topbar__sum" }, fmt(snapshot.balance)), el("span", { class: "topbar__unit" }, "⭐"))), el("section", { class: "hero" }, el("div", {
+        : el("span", { class: "topbar__avatar topbar__avatar--fallback" }, initials), "topbar"), el("span", { class: "topbar__name" }, nickname)), el("div", { class: "topbar__balance" }, el("span", { class: "topbar__sum" }, fmt(snapshot.balance)), el("span", { class: "topbar__unit" }, "⭐"))), el("section", { class: "hero" }, el("div", {
         class: "hero__art",
         onClick: (event) => {
             haptic("medium");

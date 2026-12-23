@@ -7339,3 +7339,12 @@ body::after {
   transform: rotate(-6deg);
   transform-origin: 50% 90%;
 }
+
+.avatar-hat--topbar .avatar-hat__img {
+  top: -42%;
+  left: -14%;
+  width: 128%;
+  filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.28));
+  transform: rotate(-6deg);
+  transform-origin: 50% 90%;
+}
