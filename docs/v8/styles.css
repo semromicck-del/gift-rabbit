@@ -7333,37 +7333,40 @@ body::after {
 
 .snowfall__layer--far {
   background-image:
-    radial-gradient(circle at 13% 18%, rgba(232, 225, 255, 0.5) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 67% 8%, rgba(232, 225, 255, 0.38) 0 0.8px, transparent 1.4px),
-    radial-gradient(circle at 86% 37%, rgba(232, 225, 255, 0.44) 0 0.9px, transparent 1.5px),
-    radial-gradient(circle at 29% 55%, rgba(232, 225, 255, 0.4) 0 0.9px, transparent 1.5px),
-    radial-gradient(circle at 52% 73%, rgba(232, 225, 255, 0.46) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 91% 84%, rgba(232, 225, 255, 0.36) 0 0.8px, transparent 1.4px);
+    radial-gradient(circle at 12% 16%, rgba(255, 250, 240, 0.68) 0 1.1px, transparent 2.1px),
+    radial-gradient(circle at 66% 7%, rgba(235, 228, 255, 0.55) 0 0.9px, transparent 1.8px),
+    radial-gradient(circle at 86% 36%, rgba(255, 250, 240, 0.62) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 29% 54%, rgba(235, 228, 255, 0.5) 0 0.9px, transparent 1.7px),
+    radial-gradient(circle at 53% 72%, rgba(255, 250, 240, 0.6) 0 1.1px, transparent 2.1px),
+    radial-gradient(circle at 92% 84%, rgba(255, 250, 240, 0.5) 0 0.8px, transparent 1.6px),
+    radial-gradient(circle at 8% 89%, rgba(235, 228, 255, 0.5) 0 1px, transparent 1.9px),
+    radial-gradient(circle at 43% 30%, rgba(255, 250, 240, 0.58) 0 1px, transparent 1.9px);
   background-size: 190px 270px;
-  animation: snowfallFar 32s linear infinite;
-  animation-delay: -7s;
+  animation: snowfallFar 34s linear infinite;
+  animation-delay: -9s;
 }
 
 .snowfall__layer--mid {
   background-image:
-    radial-gradient(circle at 22% 12%, rgba(255, 246, 229, 0.58) 0 1.5px, transparent 2.3px),
-    radial-gradient(circle at 72% 28%, rgba(255, 246, 229, 0.48) 0 1.2px, transparent 1.9px),
-    radial-gradient(circle at 44% 48%, rgba(255, 246, 229, 0.55) 0 1.6px, transparent 2.4px),
-    radial-gradient(circle at 88% 68%, rgba(255, 246, 229, 0.45) 0 1.2px, transparent 1.9px),
-    radial-gradient(circle at 10% 86%, rgba(255, 246, 229, 0.52) 0 1.4px, transparent 2.1px);
-  background-size: 260px 380px;
-  animation: snowfallMid 24s linear infinite;
-  animation-delay: -13s;
+    radial-gradient(circle at 20% 11%, rgba(255, 250, 240, 0.82) 0 1.7px, transparent 3.2px),
+    radial-gradient(circle at 72% 27%, rgba(255, 250, 240, 0.72) 0 1.4px, transparent 2.8px),
+    radial-gradient(circle at 43% 48%, rgba(240, 236, 255, 0.78) 0 1.8px, transparent 3.3px),
+    radial-gradient(circle at 88% 67%, rgba(255, 250, 240, 0.68) 0 1.4px, transparent 2.7px),
+    radial-gradient(circle at 9% 85%, rgba(255, 250, 240, 0.76) 0 1.6px, transparent 3px);
+  background-size: 250px 380px;
+  animation: snowfallMid 26s linear infinite;
+  animation-delay: -14s;
 }
 
 .snowfall__layer--near {
   background-image:
-    radial-gradient(circle at 18% 24%, rgba(255, 246, 229, 0.72) 0 2.1px, transparent 3.1px),
-    radial-gradient(circle at 74% 46%, rgba(255, 246, 229, 0.62) 0 1.8px, transparent 2.7px),
-    radial-gradient(circle at 38% 82%, rgba(255, 246, 229, 0.7) 0 2.3px, transparent 3.3px);
-  background-size: 360px 540px;
-  animation: snowfallNear 18s linear infinite;
-  animation-delay: -5s;
+    radial-gradient(circle at 18% 23%, rgba(255, 253, 247, 0.95) 0 2.4px, rgba(255, 250, 240, 0.72) 3.2px, transparent 5.4px),
+    radial-gradient(circle at 74% 45%, rgba(255, 253, 247, 0.9) 0 2.1px, rgba(255, 250, 240, 0.66) 2.9px, transparent 4.9px),
+    radial-gradient(circle at 38% 82%, rgba(255, 253, 247, 0.95) 0 2.7px, rgba(255, 250, 240, 0.7) 3.5px, transparent 5.8px),
+    radial-gradient(circle at 90% 10%, rgba(255, 253, 247, 0.86) 0 1.9px, rgba(255, 250, 240, 0.6) 2.6px, transparent 4.5px);
+  background-size: 340px 520px;
+  animation: snowfallNear 22s linear infinite;
+  animation-delay: -7s;
 }
 
 @keyframes snowfallFar {
@@ -7380,7 +7383,7 @@ body::after {
     background-position: 0 0;
   }
   to {
-    background-position: -260px 380px;
+    background-position: -250px 380px;
   }
 }
 
@@ -7389,7 +7392,7 @@ body::after {
     background-position: 0 0;
   }
   to {
-    background-position: 360px 540px;
+    background-position: 340px 520px;
   }
 }
 
