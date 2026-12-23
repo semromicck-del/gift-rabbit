@@ -8,6 +8,7 @@ import { openGiftTradeSheet } from "./giftTrade.js";
 import { openNftSellSheet } from "./nftSell.js";
 import { openDepositSheet } from "./deposit.js";
 import { attachLiveWins, startLiveWins } from "./liveWins.js";
+import { startSnowIdleGrowth } from "./snowIdle.js";
 const GRAM = 1000000000n;
 const ui = {
     tab: "home",
@@ -678,6 +679,7 @@ function syncPotPolling() {
 store.subscribe(render);
 render();
 startLiveWins(() => store.fetchLiveWins());
+startSnowIdleGrowth();
 void store.init();
 const tg = telegram();
 tg.ready();
