@@ -1,11 +1,11 @@
 /**
- * Сугробы на карточках растут, пока пользователь не двигает экран.
- * Любой ввод ставит рост на паузу; уже накопленный снег остаётся.
+ * Сугробы на карточках растут с нуля, пока пользователь не двигает экран.
+ * Любой ввод сбрасывает накопление, и после паузы оно начинается заново.
  */
 const IDLE_DELAY_MS = 1600;
 const GROW_TIME_MS = 12000;
-const MAX_GROW = 5;
-const MAX_GROW_TILE = 4;
+const MAX_GROW = 19;
+const MAX_GROW_TILE = 15;
 const TICK_MS = 180;
 let started = false;
 export function startSnowIdleGrowth() {
@@ -19,8 +19,17 @@ export function startSnowIdleGrowth() {
     let grow = 0;
     let growTile = 0;
     const root = document.documentElement.style;
+    const resetSnow = () => {
+        if (grow === 0 && growTile === 0)
+            return;
+        grow = 0;
+        growTile = 0;
+        root.setProperty("--snow-cap-grow", "0px");
+        root.setProperty("--snow-cap-grow-tile", "0px");
+    };
     const markActivity = () => {
         lastActivity = Date.now();
+        resetSnow();
     };
     const events = [
         "pointerdown",
@@ -35,6 +44,8 @@ export function startSnowIdleGrowth() {
         window.addEventListener(eventName, markActivity, { capture: true, passive: true });
     }
     document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden")
+            resetSnow();
         lastActivity = Date.now();
         lastTick = Date.now();
     });
