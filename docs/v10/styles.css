@@ -7336,7 +7336,7 @@ body::after {
   left: 78%;
   width: 64%;
   filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.22));
-  transform: rotate(90deg);
+  transform: rotate(45deg);
   transform-origin: 50% 50%;
 }
 
