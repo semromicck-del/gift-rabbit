@@ -17,15 +17,6 @@ const ICONS = {
 function icon(name) {
     return el("span", { class: "icon", html: ICONS[name] ?? "" });
 }
-/** Праздничная шапка поверх аватара: отдельный слой, чтобы её не резал overflow. */
-function withSantaHat(avatar, variant) {
-    return el("span", { class: `avatar-hat avatar-hat--${variant}` }, avatar, el("img", {
-        class: "avatar-hat__img",
-        src: "./santa-hat.webp",
-        alt: "",
-        "aria-hidden": "true",
-    }));
-}
 export function tabBar(active, actions) {
     const items = [
         { tab: "home", label: "Главная", icon: "home" },
@@ -62,9 +53,9 @@ export function homeScreen(snapshot, actions) {
     const nickname = tgUser.username ? `@${tgUser.username}` : tgUser.first_name || "Игрок";
     const initials = (tgUser.first_name || nickname).trim().slice(0, 2).toUpperCase();
     let heroTapTimer = null;
-    return el("div", { class: "screen" }, el("header", { class: "topbar" }, el("div", { class: "topbar__brand" }, withSantaHat(tgUser.photo_url
+    return el("div", { class: "screen" }, el("header", { class: "topbar" }, el("div", { class: "topbar__brand" }, tgUser.photo_url
         ? el("span", { class: "topbar__avatar" }, el("img", { src: tgUser.photo_url, alt: "" }))
-        : el("span", { class: "topbar__avatar topbar__avatar--fallback" }, initials), "topbar"), el("span", { class: "topbar__name" }, nickname)), el("div", { class: "topbar__balance" }, el("span", { class: "topbar__sum" }, fmt(snapshot.balance)), el("span", { class: "topbar__unit" }, "⭐"))), el("section", { class: "hero" }, el("div", {
+        : el("span", { class: "topbar__avatar topbar__avatar--fallback" }, initials), el("span", { class: "topbar__name" }, nickname)), el("div", { class: "topbar__balance" }, el("span", { class: "topbar__sum" }, fmt(snapshot.balance)), el("span", { class: "topbar__unit" }, "⭐"))), el("section", { class: "hero" }, el("div", {
         class: "hero__art",
         onClick: (event) => {
             haptic("medium");
@@ -356,9 +347,9 @@ export function profileScreen(snapshot, actions) {
     else {
         collectionContent = el("div", { class: "profile-empty" }, el("img", { class: "profile-empty__art", src: "./gift-400.webp", alt: "" }), el("div", { class: "profile-empty__text" }, "Загружаем NFT-подарки из Telegram…"));
     }
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Профиль")), el("section", { class: `profile-pass${status ? ` profile-pass--${status.key}` : ""}` }, el("div", { class: "profile-pass__top" }, withSantaHat(el("span", {
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Профиль")), el("section", { class: `profile-pass${status ? ` profile-pass--${status.key}` : ""}` }, el("div", { class: "profile-pass__top" }, el("span", {
         class: `profile-pass__avatar ${tgUser.photo_url ? "profile-pass__avatar--photo" : "profile-pass__avatar--rabbit"}`,
-    }, el("img", { src: tgUser.photo_url || "./rabbit.png", alt: "" })), "profile"), el("div", { class: "profile-pass__identity" }, el("div", { class: "profile-pass__caption" }, "Игрок Rabbit Gifts"), el("h3", { class: "profile-pass__name" }, snapshot.name), username ? el("div", { class: "profile-pass__username" }, username) : null)), statusBlock, el("div", { class: "profile-pass__wallet" }, el("div", { class: "profile-pass__wallet-head" }, el("span", { class: "profile-pass__label" }, "Баланс"), el("button", {
+    }, el("img", { src: tgUser.photo_url || "./rabbit.png", alt: "" })), el("div", { class: "profile-pass__identity" }, el("div", { class: "profile-pass__caption" }, "Игрок Rabbit Gifts"), el("h3", { class: "profile-pass__name" }, snapshot.name), username ? el("div", { class: "profile-pass__username" }, username) : null)), statusBlock, el("div", { class: "profile-pass__wallet" }, el("div", { class: "profile-pass__wallet-head" }, el("span", { class: "profile-pass__label" }, "Баланс"), el("button", {
         class: "deposit-cta",
         type: "button",
         onClick: () => {

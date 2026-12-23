@@ -7311,40 +7311,90 @@ body::after {
   }
 }
 
-
 /* ==========================================================================
-   v64 — новогодняя шапка на аватаре
+   v65 — снег на фоне
    ========================================================================== */
 
-.avatar-hat {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-}
-
-.avatar-hat__img {
-  position: absolute;
-  z-index: 3;
-  height: auto;
-  max-width: none;
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
   pointer-events: none;
-  user-select: none;
+  contain: layout paint;
 }
 
-.avatar-hat--profile .avatar-hat__img {
-  top: -22%;
-  left: 78%;
-  width: 64%;
-  filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.22));
-  transform: rotate(45deg);
-  transform-origin: 50% 50%;
+.snowfall__layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  will-change: background-position;
 }
 
-.avatar-hat--topbar .avatar-hat__img {
-  top: -42%;
-  left: -14%;
-  width: 128%;
-  filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.28));
-  transform: rotate(-6deg);
-  transform-origin: 50% 90%;
+.snowfall__layer--far {
+  background-image:
+    radial-gradient(circle at 13% 18%, rgba(232, 225, 255, 0.5) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 67% 8%, rgba(232, 225, 255, 0.38) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 86% 37%, rgba(232, 225, 255, 0.44) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 29% 55%, rgba(232, 225, 255, 0.4) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 52% 73%, rgba(232, 225, 255, 0.46) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 91% 84%, rgba(232, 225, 255, 0.36) 0 0.8px, transparent 1.4px);
+  background-size: 190px 270px;
+  animation: snowfallFar 32s linear infinite;
+  animation-delay: -7s;
+}
+
+.snowfall__layer--mid {
+  background-image:
+    radial-gradient(circle at 22% 12%, rgba(255, 246, 229, 0.58) 0 1.5px, transparent 2.3px),
+    radial-gradient(circle at 72% 28%, rgba(255, 246, 229, 0.48) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle at 44% 48%, rgba(255, 246, 229, 0.55) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 88% 68%, rgba(255, 246, 229, 0.45) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle at 10% 86%, rgba(255, 246, 229, 0.52) 0 1.4px, transparent 2.1px);
+  background-size: 260px 380px;
+  animation: snowfallMid 24s linear infinite;
+  animation-delay: -13s;
+}
+
+.snowfall__layer--near {
+  background-image:
+    radial-gradient(circle at 18% 24%, rgba(255, 246, 229, 0.72) 0 2.1px, transparent 3.1px),
+    radial-gradient(circle at 74% 46%, rgba(255, 246, 229, 0.62) 0 1.8px, transparent 2.7px),
+    radial-gradient(circle at 38% 82%, rgba(255, 246, 229, 0.7) 0 2.3px, transparent 3.3px);
+  background-size: 360px 540px;
+  animation: snowfallNear 18s linear infinite;
+  animation-delay: -5s;
+}
+
+@keyframes snowfallFar {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 190px 270px;
+  }
+}
+
+@keyframes snowfallMid {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -260px 380px;
+  }
+}
+
+@keyframes snowfallNear {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 360px 540px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall__layer {
+    animation: none;
+  }
 }

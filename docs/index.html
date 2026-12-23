@@ -42,6 +42,11 @@
   </head>
   <body>
     <div id="root"><div id="boot">Запуск…</div></div>
+    <div class="snowfall" aria-hidden="true">
+      <span class="snowfall__layer snowfall__layer--far"></span>
+      <span class="snowfall__layer snowfall__layer--mid"></span>
+      <span class="snowfall__layer snowfall__layer--near"></span>
+    </div>
 
     <script>
       // Статика может жить на GitHub Pages, а API — на BotHost.
@@ -61,7 +66,7 @@
     -->
     <script>
       (async function boot() {
-        var FALLBACK_BUILD = "69a9eec2a8";
+        var FALLBACK_BUILD = "16a14f1bf1";
         var root = document.getElementById("root");
 
         function fail(reason) {
