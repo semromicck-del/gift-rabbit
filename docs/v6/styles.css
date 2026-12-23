@@ -7418,8 +7418,7 @@ body::after {
   top: 0;
   left: 0;
   right: 0;
-  height: var(--snow-cap-grow, 0px);
-  transition: height 260ms linear;
+  height: calc(14px + var(--snow-cap-grow, 0px));
   z-index: 5;
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%2030%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FFFDF8%22%2F%3E%3Cstop%20offset%3D%220.62%22%20stop-color%3D%22%23FFF6E5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23E6DEFF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%200H480V9C468%209%20464%2018%20450%2018C434%2018%20430%208%20414%208C398%208%20394%2020%20376%2020C360%2020%20354%209%20338%209C322%209%20316%2021%20298%2021C282%2021%20276%2010%20260%2010C244%2010%20238%2019%20222%2019C206%2019%20200%208%20184%208C168%208%20162%2020%20146%2020C130%2020%20124%209%20108%209C92%209%2086%2018%2070%2018C54%2018%2048%208%2032%208C18%208%2010%2012%200%2012Z%22%20fill%3D%22url(%23s)%22%2F%3E%3C%2Fsvg%3E");
@@ -7432,7 +7431,7 @@ body::after {
 }
 
 .tile::after {
-  height: var(--snow-cap-grow-tile, 0px);
+  height: calc(11px + var(--snow-cap-grow-tile, 0px));
 }
 
 
@@ -7443,7 +7442,7 @@ body::after {
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --snow-cap-grow: 19px;
-    --snow-cap-grow-tile: 15px;
+    --snow-cap-grow: 0px;
+    --snow-cap-grow-tile: 0px;
   }
 }
