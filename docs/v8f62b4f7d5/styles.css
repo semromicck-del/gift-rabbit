@@ -7310,3 +7310,32 @@ body::after {
     display: none;
   }
 }
+
+
+/* ==========================================================================
+   v64 — новогодняя шапка на аватаре
+   ========================================================================== */
+
+.avatar-hat {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.avatar-hat__img {
+  position: absolute;
+  z-index: 3;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.avatar-hat--profile .avatar-hat__img {
+  top: -20%;
+  left: -2.5%;
+  width: 105%;
+  filter: drop-shadow(0 3px 0 rgba(14, 10, 36, 0.28));
+  transform: rotate(-6deg);
+  transform-origin: 50% 90%;
+}
