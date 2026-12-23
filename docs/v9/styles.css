@@ -7333,7 +7333,7 @@ body::after {
 
 .avatar-hat--profile .avatar-hat__img {
   top: -22%;
-  left: 104%;
+  left: 78%;
   width: 64%;
   filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.22));
   transform: rotate(90deg);
