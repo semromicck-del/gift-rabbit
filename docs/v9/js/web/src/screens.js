@@ -77,7 +77,7 @@ export function homeScreen(snapshot, actions) {
             haptic("light");
             actions.navigate("games");
         },
-    }, "Играть"), el("p", { class: "hero__sub" }, "Возврат 88–98,5%"))), el("div", { class: "tiles tiles--arcade" }, tile({
+    }, "Играть"), el("p", { class: "hero__sub" }, "Возврат 76–98,5%"))), el("div", { class: "tiles tiles--arcade" }, tile({
         title: "Кейсы",
         subtitle: "Звёздные ящики · от 50 ⭐",
         iconName: "star",
@@ -125,7 +125,7 @@ export function gamesScreen(snapshot, actions) {
         { title: "Котёл", subtitle: "общий банк", iconName: "swords", image: "./tiles/pot.webp", tab: "pot" },
         { title: "Подарок", subtitle: "раз в 24 часа", iconName: "star", image: "./tiles/gift.webp", tab: "gift", className: "tile--wide" },
     ];
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Игры"), el("span", { class: "screen__hint" }, "Возврат 88–98,5%")), balanceCard(snapshot, actions), el("div", { class: "tiles tiles--arcade" }, ...items.map((item) => tile({
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Игры"), el("span", { class: "screen__hint" }, "Возврат 76–98,5%")), balanceCard(snapshot, actions), el("div", { class: "tiles tiles--arcade" }, ...items.map((item) => tile({
         title: item.title,
         subtitle: item.subtitle,
         iconName: item.iconName,
@@ -603,7 +603,7 @@ export function coinScreen(snapshot, ui, actions) {
             haptic("medium");
             actions.flipCoin();
         },
-    }, snapshot.busy ? "Монетка крутится…" : `Подбросить · ${fmt(ui.coinAmount)} ⭐`), el("p", { class: "footnote" }, "Шанс угадать сторону — 50%. Угадали — выплата ×1,9; не угадали — ставка сгорает. Возврат 95%."));
+    }, snapshot.busy ? "Монетка крутится…" : `Подбросить · ${fmt(ui.coinAmount)} ⭐`), el("p", { class: "footnote" }, "Шанс угадать сторону — 40%. Угадали — выплата ×1,9; не угадали — ставка сгорает. Возврат 76%."));
 }
 export function renderScreen(snapshot, ui, actions) {
     switch (ui.tab) {

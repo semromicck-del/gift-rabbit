@@ -371,9 +371,9 @@ export class GameService {
         }
         return { caseId: def.id, prizeNano: prize.amountNano, priceNano: def.priceNano, rtp: caseRtp(def) };
     }
-    /** Монетка: шанс угадать сторону 50%, выплата ×1.9 (RTP 95%). */
+    /** Монетка: шанс угадать сторону 40%, выплата ×1.9 (RTP 76%). */
     static COIN_MULTIPLIER = 1.9;
-    static COIN_WIN_CHANCE = 0.5;
+    static COIN_WIN_CHANCE = 0.4;
     playCoin(user, amountNano, sideInput) {
         if (amountNano <= 0n)
             throw new Error("Ставка должна быть больше нуля");
@@ -392,7 +392,7 @@ export class GameService {
             meta: { type: "coin", roundId },
         });
         const ctx = this.ctxFor(user, "coin");
-        // шанс выигрыша для выбранной стороны — COIN_WIN_CHANCE (50%)
+        // шанс выигрыша для выбранной стороны — COIN_WIN_CHANCE (40%)
         const win = rollFloatAt(ctx, 0) < GameService.COIN_WIN_CHANCE;
         const landed = win ? side : side === "heads" ? "tails" : "heads";
         const payoutNano = win ? mulFloatFloor(amountNano, GameService.COIN_MULTIPLIER) : 0n;
