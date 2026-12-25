@@ -14,6 +14,7 @@ import { FileStore } from "./dist/persist/store.js";
 import { handleApi, invalidateNftGiftsCache } from "./dist/api/routes.js";
 import { syncPendingNftSales } from "./dist/telegram/nftSellSync.js";
 import { syncPendingTonDeposits } from "./dist/telegram/tonDeposits.js";
+import { Address } from "@ton/core";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const ROOT = join(HERE, "docs");
@@ -24,7 +25,7 @@ const STARS_PER_TON_RAW = Number(process.env.STARS_PER_TON ?? 200);
 const STARS_PER_TON =
   Number.isFinite(STARS_PER_TON_RAW) && STARS_PER_TON_RAW > 0 ? STARS_PER_TON_RAW : 200;
 const TON_NETWORK = process.env.TON_NETWORK === "testnet" ? "testnet" : "mainnet";
-const TON_DEPOSIT_ADDRESS = (process.env.TON_DEPOSIT_ADDRESS ?? "").trim();
+let TON_DEPOSIT_ADDRESS = (process.env.TON_DEPOSIT_ADDRESS ?? "").trim();
 const TONCENTER_API_URL =
   process.env.TONCENTER_API_URL ||
   (TON_NETWORK === "testnet"
@@ -46,6 +47,15 @@ const TON_DEPOSIT_MAX_STARS =
 const TWA_RETURN_URL = (
   process.env.TWA_RETURN_URL ?? "https://t.me/rabbitgift_bot?startapp="
 ).trim();
+
+if (TON_DEPOSIT_ADDRESS) {
+  try {
+    Address.parse(TON_DEPOSIT_ADDRESS);
+  } catch {
+    console.warn("TON_DEPOSIT_ADDRESS некорректен — TON-пополнения выключены");
+    TON_DEPOSIT_ADDRESS = "";
+  }
+}
 
 const MIME = {
   ".html": "text/html; charset=utf-8",

@@ -321,6 +321,7 @@ export function openTonDepositSheet(options) {
             render();
             await ui.sendTransaction({
                 validUntil: Math.floor(Date.now() / 1000) + 300,
+                network: expectedChain,
                 messages: [
                     {
                         address: intent.address,
