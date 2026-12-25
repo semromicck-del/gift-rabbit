@@ -6036,6 +6036,24 @@ body::after {
   font-weight: 800;
 }
 
+.profile-data-source {
+  margin-top: -10px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.profile-data-source a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.profile-data-source a:active {
+  opacity: 0.8;
+}
+
 .profile-items .item {
   position: relative;
   overflow: hidden;

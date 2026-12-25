@@ -6,7 +6,7 @@ import { GameService, } from "../telegram/service.js";
 import { validateInitData } from "./auth.js";
 import { fetchUserNftGifts } from "../telegram/nftGifts.js";
 import { fetchBusinessGiftNames } from "../telegram/businessGifts.js";
-import { fetchGiftMarketQuote } from "../telegram/giftPrice.js";
+import { fetchGiftFloorQuote, TG_GIFTS_SOURCE } from "../telegram/giftPrice.js";
 import { createStarsInvoiceLink } from "../telegram/payments.js";
 import { buildTonCommentPayload } from "../telegram/tonDeposits.js";
 const NFT_GIFTS_CACHE_MS = 60_000;
@@ -220,12 +220,6 @@ export async function handleApi(req, res, ctx) {
                 json(res, 503, { error: "Telegram Gifts не подключены" });
                 return true;
             }
-            if (!ctx.giftsniperKey) {
-                json(res, 503, {
-                    error: "Оценка выкупа не настроена: добавь GIFTSNIPER_API_KEY на сервере.",
-                });
-                return true;
-            }
             let owned = null;
             const cachedGifts = nftGiftsCache.get(user.telegramId);
             if (cachedGifts && Date.now() - cachedGifts.at < NFT_GIFTS_CACHE_MS) {
@@ -259,6 +253,7 @@ export async function handleApi(req, res, ctx) {
                         order.giftName === gift.name &&
                         (order.status === "awaiting_transfer" ||
                             (order.status === "quoted" &&
+                                order.sourceMarket === TG_GIFTS_SOURCE &&
                                 (order.expiresAt === null || order.expiresAt > now))));
                     if (active) {
                         prices[gift.name] = {
@@ -274,8 +269,7 @@ export async function handleApi(req, res, ctx) {
                         return;
                     }
                     try {
-                        const market = await fetchGiftMarketQuote({
-                            apiKey: ctx.giftsniperKey,
+                        const market = await fetchGiftFloorQuote({
                             baseName: gift.baseName,
                             number: gift.number,
                             starsPerTon: ctx.starsPerTon,
@@ -289,7 +283,7 @@ export async function handleApi(req, res, ctx) {
                         prices[gift.name] = price;
                     }
                     catch (error) {
-                        console.error("GiftSniper preview:", gift.baseName, gift.number, error instanceof Error ? error.message : error);
+                        console.error("Gift floor preview:", gift.baseName, gift.number, error instanceof Error ? error.message : error);
                     }
                 }));
             }
@@ -307,16 +301,11 @@ export async function handleApi(req, res, ctx) {
                 return true;
             }
             const existing = ctx.service.activeNftSellOrder(user, giftName);
-            if (existing) {
+            if (existing &&
+                (existing.status === "awaiting_transfer" || existing.sourceMarket === TG_GIFTS_SOURCE)) {
                 json(res, 200, {
                     order: sellOrderView(existing),
                     business: sellBusinessView(connection),
-                });
-                return true;
-            }
-            if (!ctx.giftsniperKey) {
-                json(res, 503, {
-                    error: "Оценка выкупа не настроена: добавь GIFTSNIPER_API_KEY на сервере.",
                 });
                 return true;
             }
@@ -353,10 +342,9 @@ export async function handleApi(req, res, ctx) {
                 json(res, 409, { error: "У подарка нет данных для оценки" });
                 return true;
             }
-            let market = null;
+            let market;
             try {
-                market = await fetchGiftMarketQuote({
-                    apiKey: ctx.giftsniperKey,
+                market = await fetchGiftFloorQuote({
                     baseName: gift.baseName,
                     number: gift.number,
                     starsPerTon: ctx.starsPerTon,
@@ -365,7 +353,7 @@ export async function handleApi(req, res, ctx) {
             }
             catch (error) {
                 const message = error instanceof Error ? error.message : String(error);
-                console.error("GiftSniper quote:", message);
+                console.error("Gift floor quote:", message);
                 json(res, 502, { error: message });
                 return true;
             }

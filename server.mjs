@@ -118,7 +118,6 @@ const server = createServer(async (req, res) => {
     telegramApiRoot: process.env.TELEGRAM_API_ROOT,
     allowDev: process.env.ALLOW_DEV === "1",
     persist,
-    giftsniperKey: (process.env.GIFTSNIPER_API_KEY ?? "").trim(),
     starsPerTon: STARS_PER_TON,
     tonDepositAddress: TON_DEPOSIT_ADDRESS,
     tonDepositMinStars: TON_DEPOSIT_MIN_STARS,

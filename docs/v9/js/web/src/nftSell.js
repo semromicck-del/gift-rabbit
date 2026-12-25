@@ -1,12 +1,13 @@
 /**
  * Шит продажи реального Telegram-подарка:
- * 1) цена с маркета и −25%; 2) инструкция перевода на Business-аккаунт;
+ * 1) цена по флору и −25%; 2) инструкция перевода на Business-аккаунт;
  * 3) проверка получения и начисление внутренних ⭐.
  */
 import { clear, el } from "./dom.js";
 import { haptic, openTelegramLink } from "./telegram.js";
 let closeCurrent = null;
 const MARKET_LABELS = {
+    "tg-gifts": "TG Gifts",
     portals: "Portals",
     mrkt: "MRKT",
     telegram: "Telegram",
@@ -17,8 +18,11 @@ const MARKET_LABELS = {
 function marketLabel(value) {
     const key = value.trim().toLowerCase();
     if (!key)
-        return "маркет";
+        return "источник";
     return MARKET_LABELS[key] ?? value.trim();
+}
+function isFloorPrice(order) {
+    return order.sourceMarket === "tg-gifts";
 }
 function formatNumber(value) {
     const number = typeof value === "number" ? value : Number(value);
@@ -117,18 +121,21 @@ export function openNftSellSheet(options) {
         return el("div", { class: "gift-trade__error", role: "alert", "aria-live": "assertive" }, error);
     }
     function offerBlock(current, compact = false) {
-        return el("div", { class: `nft-sell__offer${compact ? " nft-sell__offer--compact" : ""}` }, el("span", { class: "nft-sell__offer-label" }, "Выкуп за подарок"), el("strong", { class: "nft-sell__offer-value" }, `+${formatNumber(current.payoutStars)} ⭐`), el("span", { class: "nft-sell__offer-sub" }, "−25% от рыночной оценки"));
+        return el("div", { class: `nft-sell__offer${compact ? " nft-sell__offer--compact" : ""}` }, el("span", { class: "nft-sell__offer-label" }, "Выкуп за подарок"), el("strong", { class: "nft-sell__offer-value" }, `+${formatNumber(current.payoutStars)} ⭐`), el("span", { class: "nft-sell__offer-sub" }, isFloorPrice(current)
+            ? "−25% от минимальной цены (флора)"
+            : "−25% от рыночной оценки"));
     }
     function sourceRows(current) {
         const isTon = current.sourceCurrency === "TON";
+        const floor = isFloorPrice(current);
         const sale = isTon
             ? `${formatNumber(current.sourceAmount)} TON`
             : `${formatNumber(current.sourceAmount)} ⭐`;
         const date = formatDate(current.sourceAt);
-        return el("div", { class: "nft-sell__rows" }, el("div", { class: "nft-sell__row" }, el("span", {}, "Последняя продажа"), el("strong", {}, sale)), el("div", { class: "nft-sell__row" }, el("span", {}, "Оценка"), el("strong", {}, `${formatNumber(current.marketStars)} ⭐`)), el("div", { class: "nft-sell__row nft-sell__row--muted" }, el("span", {}, "Маркет"), el("span", {}, [marketLabel(current.sourceMarket), date].filter(Boolean).join(" · "))));
+        return el("div", { class: "nft-sell__rows" }, el("div", { class: "nft-sell__row" }, el("span", {}, floor ? "Минимальная цена (флор)" : "Последняя продажа"), el("strong", {}, sale)), el("div", { class: "nft-sell__row" }, el("span", {}, floor ? "Оценка по флору" : "Оценка"), el("strong", {}, `${formatNumber(current.marketStars)} ⭐`)), el("div", { class: "nft-sell__row nft-sell__row--muted" }, el("span", {}, floor ? "Источник" : "Маркет"), el("span", {}, [marketLabel(current.sourceMarket), date].filter(Boolean).join(" · "))));
     }
     function renderLoading() {
-        dialog.append(header("Выкуп подарка"), giftSummary(), el("div", { class: "nft-sell__loading" }, "Считаем цену на маркете…"));
+        dialog.append(header("Выкуп подарка"), giftSummary(), el("div", { class: "nft-sell__loading" }, "Считаем цену по флору…"));
     }
     function renderError() {
         dialog.append(header("Выкуп подарка"), giftSummary(), ...(error ? [errorBox()] : []), el("div", { class: "gift-trade__actions" }, el("button", {

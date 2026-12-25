@@ -292,7 +292,7 @@ function nftGiftCard(gift, actions, price) {
         : null, price
         ? el("div", {
             class: "nft-gift__price",
-            title: "Цена выкупа: −25% от рыночной оценки",
+            title: "Цена выкупа: −25% от минимальной цены (флора)",
         }, el("span", { class: "nft-gift__price-label" }, "Выкуп"), el("strong", { class: "nft-gift__price-stars" }, `${price.stars.toLocaleString("ru-RU")} ⭐`), el("span", { class: "nft-gift__price-ton" }, `≈ ${formatNftTon(price.ton)} TON`))
         : null, el("div", { class: "nft-gift__actions" }, el("a", {
         class: "nft-gift__open",
@@ -359,6 +359,14 @@ export function profileScreen(snapshot, actions) {
     else {
         collectionContent = el("div", { class: "profile-empty" }, el("img", { class: "profile-empty__art", src: "./gift-400.webp", alt: "" }), el("div", { class: "profile-empty__text" }, "Загружаем NFT-подарки из Telegram…"));
     }
+    const floorSource = nftGifts.some((gift) => !gift.isBlockchain)
+        ? el("div", { class: "profile-data-source" }, "Флор выкупа: ", el("a", {
+            href: "https://tggifts.com",
+            target: "_blank",
+            rel: "noreferrer",
+            onClick: () => haptic("light"),
+        }, "Data: TG Gifts (tggifts.com)"))
+        : null;
     return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Профиль")), el("section", { class: `profile-pass${status ? ` profile-pass--${status.key}` : ""}` }, el("div", { class: "profile-pass__top" }, el("span", {
         class: `profile-pass__avatar ${tgUser.photo_url ? "profile-pass__avatar--photo" : "profile-pass__avatar--rabbit"}`,
     }, el("img", { src: tgUser.photo_url || "./rabbit.png", alt: "" })), el("div", { class: "profile-pass__identity" }, el("div", { class: "profile-pass__caption" }, "Игрок Rabbit Gifts"), el("h3", { class: "profile-pass__name" }, snapshot.name), username ? el("div", { class: "profile-pass__username" }, username) : null)), statusBlock, el("div", { class: "profile-pass__wallet" }, el("div", { class: "profile-pass__wallet-head" }, el("span", { class: "profile-pass__label" }, "Баланс"), el("button", {
@@ -374,7 +382,7 @@ export function profileScreen(snapshot, actions) {
             ? "0 шт."
             : snapshot.nftGiftsStatus === "error"
                 ? "—"
-                : "…")), collectionContent, el("section", { class: "profile-proof" }, el("h3", { class: "profile-proof__title" }, "Честность"), el("div", { class: "profile-proof__text" }, "Хеш сида, опубликованный до начала игры"), el("code", { class: "profile-proof__hash" }, snapshot.commitment)), el("button", {
+                : "…")), collectionContent, floorSource, el("section", { class: "profile-proof" }, el("h3", { class: "profile-proof__title" }, "Честность"), el("div", { class: "profile-proof__text" }, "Хеш сида, опубликованный до начала игры"), el("code", { class: "profile-proof__hash" }, snapshot.commitment)), el("button", {
         class: "profile-reset",
         type: "button",
         onClick: () => {
