@@ -4158,8 +4158,11 @@ body {
   color: var(--text);
   background-color: #1B1546;
   background-image:
+    url("./vendor/rabbit-pattern.webp"),
     radial-gradient(115% 65% at 50% -12%, rgba(255, 201, 60, 0.07), transparent 62%),
     linear-gradient(180deg, #211957 0%, #1B1546 46%, #120D31 100%);
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size: 440px 440px, auto, auto;
   background-attachment: fixed;
 }
 
