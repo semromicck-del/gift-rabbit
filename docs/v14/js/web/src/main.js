@@ -23,13 +23,20 @@ const ui = {
     coinAmount: 5n * GRAM,
 };
 const store = game();
+function reloadProfileGifts(force = false) {
+    void store.loadNftGifts(force).then(() => {
+        if (store.getSnapshot().nftGiftsStatus === "ready") {
+            void store.loadNftGiftPrices(force);
+        }
+    });
+}
 const actions = {
     navigate(tab) {
         if (ui.tab === tab)
             return;
         ui.tab = tab;
         if (tab === "profile")
-            void store.loadNftGifts();
+            reloadProfileGifts();
         window.scrollTo({ top: 0 });
         render();
     },
@@ -142,7 +149,7 @@ const actions = {
         })();
     },
     reloadNftGifts() {
-        void store.loadNftGifts(true);
+        reloadProfileGifts(true);
     },
     openNftSell(giftName) {
         const snapshot = store.getSnapshot();

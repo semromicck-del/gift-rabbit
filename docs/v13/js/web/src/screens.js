@@ -3,7 +3,7 @@
  * Никаких фреймворков — только el() и данные из стора.
  */
 import { el } from "./dom.js";
-import { fmt } from "./store.js";
+import { fmt, } from "./store.js";
 import { haptic, telegramUser } from "./telegram.js";
 const GRAM = 1000000000n;
 const ICONS = {
@@ -252,7 +252,14 @@ const NFT_RARITY_LABELS = {
     epic: "Эпическая",
     legendary: "Легендарная",
 };
-function nftGiftCard(gift, actions) {
+function formatNftTon(value) {
+    if (!Number.isFinite(value) || value <= 0)
+        return "0";
+    return value.toLocaleString("ru-RU", {
+        maximumFractionDigits: value >= 1 ? 3 : 6,
+    });
+}
+function nftGiftCard(gift, actions, price) {
     const initial = (gift.model || gift.baseName || "★").trim().charAt(0).toUpperCase() || "★";
     const rarity = gift.modelRarity ? NFT_RARITY_LABELS[gift.modelRarity] ?? gift.modelRarity : "";
     const tags = [rarity, gift.isBlockchain ? "TON" : ""].filter(Boolean);
@@ -282,6 +289,11 @@ function nftGiftCard(gift, actions) {
         onClick: () => haptic("light"),
     }, gift.title), el("span", { class: "nft-gift__meta" }, [gift.model, gift.backdrop].filter(Boolean).join(" · ")), tags.length > 0
         ? el("span", { class: "nft-gift__tags" }, ...tags.map((tag) => el("span", { class: "nft-gift__tag" }, tag)))
+        : null, price
+        ? el("div", {
+            class: "nft-gift__price",
+            title: "Цена выкупа: −25% от рыночной оценки",
+        }, el("span", { class: "nft-gift__price-label" }, "Выкуп"), el("strong", { class: "nft-gift__price-stars" }, `${price.stars.toLocaleString("ru-RU")} ⭐`), el("span", { class: "nft-gift__price-ton" }, `≈ ${formatNftTon(price.ton)} TON`))
         : null, el("div", { class: "nft-gift__actions" }, el("a", {
         class: "nft-gift__open",
         href: gift.url,
@@ -329,7 +341,7 @@ export function profileScreen(snapshot, actions) {
         : null;
     let collectionContent;
     if (nftGifts.length > 0) {
-        collectionContent = el("div", { class: "nft-gifts" }, ...nftGifts.map((gift) => nftGiftCard(gift, actions)));
+        collectionContent = el("div", { class: "nft-gifts" }, ...nftGifts.map((gift) => nftGiftCard(gift, actions, gift.isBlockchain ? undefined : snapshot.nftGiftPrices[gift.name])));
     }
     else if (snapshot.nftGiftsStatus === "error") {
         collectionContent = el("div", { class: "profile-empty" }, el("img", { class: "profile-empty__art", src: "./gift-400.webp", alt: "" }), el("div", { class: "profile-empty__text" }, "Не удалось загрузить NFT-подарки из Telegram."), el("button", {

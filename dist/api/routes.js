@@ -11,7 +11,10 @@ import { createStarsInvoiceLink } from "../telegram/payments.js";
 import { buildTonCommentPayload } from "../telegram/tonDeposits.js";
 const NFT_GIFTS_CACHE_MS = 60_000;
 const NFT_SELL_QUOTE_TTL_MS = 15 * 60_000;
+const NFT_PRICE_CACHE_MS = 60_000;
+const NFT_PRICE_CONCURRENCY = 3;
 const nftGiftsCache = new Map();
+const nftPriceCache = new Map();
 export function invalidateNftGiftsCache(telegramId) {
     nftGiftsCache.delete(telegramId);
 }
@@ -210,6 +213,87 @@ export async function handleApi(req, res, ctx) {
                 console.error("Telegram Gifts:", error instanceof Error ? error.message : error);
                 json(res, 502, { error: "Не удалось загрузить NFT-подарки из Telegram" });
             }
+            return true;
+        }
+        if (req.method === "GET" && url.pathname === "/api/nft-gifts/prices") {
+            if (!ctx.botToken) {
+                json(res, 503, { error: "Telegram Gifts не подключены" });
+                return true;
+            }
+            if (!ctx.giftsniperKey) {
+                json(res, 503, {
+                    error: "Оценка выкупа не настроена: добавь GIFTSNIPER_API_KEY на сервере.",
+                });
+                return true;
+            }
+            let owned = null;
+            const cachedGifts = nftGiftsCache.get(user.telegramId);
+            if (cachedGifts && Date.now() - cachedGifts.at < NFT_GIFTS_CACHE_MS) {
+                owned = cachedGifts.payload;
+            }
+            else {
+                try {
+                    owned = await fetchUserNftGifts({
+                        botToken: ctx.botToken,
+                        apiRoot: ctx.telegramApiRoot,
+                        userId: user.telegramId,
+                        includeArt: false,
+                    });
+                }
+                catch (error) {
+                    console.error("NFT price gifts:", error instanceof Error ? error.message : error);
+                    json(res, 502, { error: "Не удалось загрузить NFT-подарки из Telegram" });
+                    return true;
+                }
+            }
+            const eligible = owned.gifts.filter((gift) => !gift.isBlockchain && Boolean(gift.baseName) && gift.number > 0);
+            const prices = {};
+            const now = Date.now();
+            const activeOrders = ctx.service.allNftSellOrders();
+            for (let start = 0; start < eligible.length; start += NFT_PRICE_CONCURRENCY) {
+                const batch = eligible.slice(start, start + NFT_PRICE_CONCURRENCY);
+                await Promise.all(batch.map(async (gift) => {
+                    // Если у пользователя уже есть активная заявка, показываем именно её цену:
+                    // она совпадёт с тем, что он увидит при открытии продажи.
+                    const active = activeOrders.find((order) => order.userId === user.id &&
+                        order.giftName === gift.name &&
+                        (order.status === "awaiting_transfer" ||
+                            (order.status === "quoted" &&
+                                (order.expiresAt === null || order.expiresAt > now))));
+                    if (active) {
+                        prices[gift.name] = {
+                            stars: active.payoutStars,
+                            ton: active.payoutStars / active.starsPerTon,
+                        };
+                        return;
+                    }
+                    const cacheKey = `${gift.baseName.toLowerCase()}:${gift.number}:${ctx.starsPerTon ?? 200}`;
+                    const cached = nftPriceCache.get(cacheKey);
+                    if (cached && now - cached.at < NFT_PRICE_CACHE_MS) {
+                        prices[gift.name] = { stars: cached.stars, ton: cached.ton };
+                        return;
+                    }
+                    try {
+                        const market = await fetchGiftMarketQuote({
+                            apiKey: ctx.giftsniperKey,
+                            baseName: gift.baseName,
+                            number: gift.number,
+                            starsPerTon: ctx.starsPerTon,
+                            buybackBps: GameService.GIFT_SELL_RATE_BPS,
+                        });
+                        const price = {
+                            stars: market.payoutStars,
+                            ton: market.payoutStars / market.starsPerTon,
+                        };
+                        nftPriceCache.set(cacheKey, { at: Date.now(), ...price });
+                        prices[gift.name] = price;
+                    }
+                    catch (error) {
+                        console.error("GiftSniper preview:", gift.baseName, gift.number, error instanceof Error ? error.message : error);
+                    }
+                }));
+            }
+            json(res, 200, { prices });
             return true;
         }
         if (req.method === "POST" && url.pathname === "/api/nft-sell/quote") {

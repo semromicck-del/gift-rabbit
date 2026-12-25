@@ -28,6 +28,10 @@ const empty = () => ({
     nftGiftsError: null,
     nftGiftsLoadedAt: null,
     nftGiftsIncomplete: false,
+    nftGiftPrices: {},
+    nftGiftPricesStatus: "idle",
+    nftGiftPricesError: null,
+    nftGiftPricesLoadedAt: null,
     commitment: "",
     nonce: 0,
     cases: [],
@@ -175,6 +179,44 @@ class GameStore {
                 nftGiftsStatus: "error",
                 nftGiftsError: error instanceof Error ? error.message : String(error),
                 nftGiftsLoadedAt: null,
+            });
+        }
+    }
+    async loadNftGiftPrices(force = false) {
+        const snapshot = this.snapshot;
+        if (snapshot.nftGiftPricesStatus === "loading")
+            return;
+        if (snapshot.nftGiftsStatus !== "ready")
+            return;
+        if (!force &&
+            snapshot.nftGiftPricesStatus === "ready" &&
+            snapshot.nftGiftPricesLoadedAt &&
+            Date.now() - snapshot.nftGiftPricesLoadedAt < 120_000) {
+            return;
+        }
+        if (!snapshot.nftGifts.some((gift) => !gift.isBlockchain)) {
+            this.patch({
+                nftGiftPrices: {},
+                nftGiftPricesStatus: "ready",
+                nftGiftPricesError: null,
+                nftGiftPricesLoadedAt: Date.now(),
+            });
+            return;
+        }
+        this.patch({ nftGiftPricesStatus: "loading", nftGiftPricesError: null });
+        try {
+            const data = await this.request("/api/nft-gifts/prices");
+            this.patch({
+                nftGiftPrices: data.prices && typeof data.prices === "object" ? data.prices : {},
+                nftGiftPricesStatus: "ready",
+                nftGiftPricesError: null,
+                nftGiftPricesLoadedAt: Date.now(),
+            });
+        }
+        catch (error) {
+            this.patch({
+                nftGiftPricesStatus: "error",
+                nftGiftPricesError: error instanceof Error ? error.message : String(error),
             });
         }
     }
