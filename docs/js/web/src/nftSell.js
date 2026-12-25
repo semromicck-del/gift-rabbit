@@ -128,9 +128,11 @@ export function openNftSellSheet(options) {
     function sourceRows(current) {
         const isTon = current.sourceCurrency === "TON";
         const floor = isFloorPrice(current);
-        const sale = isTon
-            ? `${formatNumber(current.sourceAmount)} TON`
-            : `${formatNumber(current.sourceAmount)} ⭐`;
+        const sale = floor
+            ? `${formatNumber(current.sourceAmount)} GRAM`
+            : isTon
+                ? `${formatNumber(current.sourceAmount)} TON`
+                : `${formatNumber(current.sourceAmount)} ⭐`;
         const date = formatDate(current.sourceAt);
         return el("div", { class: "nft-sell__rows" }, el("div", { class: "nft-sell__row" }, el("span", {}, floor ? "Минимальная цена (флор)" : "Последняя продажа"), el("strong", {}, sale)), el("div", { class: "nft-sell__row" }, el("span", {}, floor ? "Оценка по флору" : "Оценка"), el("strong", {}, `${formatNumber(current.marketStars)} ⭐`)), el("div", { class: "nft-sell__row nft-sell__row--muted" }, el("span", {}, floor ? "Источник" : "Маркет"), el("span", {}, [marketLabel(current.sourceMarket), date].filter(Boolean).join(" · "))));
     }

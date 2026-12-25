@@ -252,7 +252,7 @@ const NFT_RARITY_LABELS = {
     epic: "Эпическая",
     legendary: "Легендарная",
 };
-function formatNftTon(value) {
+function formatNftGram(value) {
     if (!Number.isFinite(value) || value <= 0)
         return "0";
     return value.toLocaleString("ru-RU", {
@@ -293,7 +293,7 @@ function nftGiftCard(gift, actions, price) {
         ? el("div", {
             class: "nft-gift__price",
             title: "Цена выкупа: −25% от минимальной цены (флора)",
-        }, el("span", { class: "nft-gift__price-label" }, "Выкуп"), el("strong", { class: "nft-gift__price-stars" }, `${price.stars.toLocaleString("ru-RU")} ⭐`), el("span", { class: "nft-gift__price-ton" }, `≈ ${formatNftTon(price.ton)} TON`))
+        }, el("span", { class: "nft-gift__price-label" }, "Выкуп"), el("strong", { class: "nft-gift__price-stars" }, `${price.stars.toLocaleString("ru-RU")} ⭐`), el("span", { class: "nft-gift__price-gram" }, `≈ ${formatNftGram(price.ton)} GRAM`))
         : null, el("div", { class: "nft-gift__actions" }, el("a", {
         class: "nft-gift__open",
         href: gift.url,

@@ -145,7 +145,7 @@ export function openDepositSheet(options) {
                 close();
                 onGift();
             },
-        }, "Выбрать подарок"), el("p", { class: "gift-trade__note" }, "Работает для подарков не из TON: такие можно передать в Telegram. Оценка — последняя продажа на маркете −25%."))), ...(notice ? [el("div", { class: "deposit__notice" }, notice)] : []), ...(error
+        }, "Выбрать подарок"), el("p", { class: "gift-trade__note" }, "Работает для подарков не из TON: такие можно передать в Telegram. Оценка — флор коллекции −25%."))), ...(notice ? [el("div", { class: "deposit__notice" }, notice)] : []), ...(error
             ? [el("div", { class: "gift-trade__error", role: "alert", "aria-live": "assertive" }, error)]
             : []));
     }
