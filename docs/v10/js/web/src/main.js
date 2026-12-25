@@ -10,6 +10,7 @@ import { openDepositSheet } from "./deposit.js";
 import { attachLiveWins, startLiveWins } from "./liveWins.js";
 import { startSnowIdleGrowth } from "./snowIdle.js";
 const GRAM = 1000000000n;
+const COIN_CACHE_KEY = new URL(import.meta.url).searchParams.get("b") ?? "";
 const ui = {
     tab: "home",
     diceChance: 0.5,
@@ -417,7 +418,8 @@ function stopCoinAnimation() {
     }
 }
 function coinPath(side) {
-    return side === "tails" ? "./coin-crown.json" : "./coin-rabbit.json";
+    const file = side === "tails" ? "coin-crown.json" : "coin-rabbit.json";
+    return COIN_CACHE_KEY ? `./${file}?b=${encodeURIComponent(COIN_CACHE_KEY)}` : `./${file}`;
 }
 /** Статичный кадр монетки после броска (или в начале). */
 function mountCoinStill() {
