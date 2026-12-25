@@ -26,6 +26,7 @@ export class GameService {
     businessConnections = new Map();
     nftSellOrders = new Map();
     starsDeposits = new Map();
+    tonDeposits = new Map();
     static POT_TICKET = 10n * 1000000000n;
     static POT_RAKE = 0.07;
     static POT_ROUND_MS = 40_000;
@@ -49,6 +50,7 @@ export class GameService {
             businessConnections: [...this.businessConnections.values()],
             nftSellOrders: [...this.nftSellOrders.values()],
             starsDeposits: [...this.starsDeposits.values()],
+            tonDeposits: [...this.tonDeposits.values()],
         };
     }
     static fromSnapshot(snapshot) {
@@ -63,6 +65,7 @@ export class GameService {
         service.businessConnections = new Map((snapshot.businessConnections ?? []).map((connection) => [connection.id, connection]));
         service.nftSellOrders = new Map((snapshot.nftSellOrders ?? []).map((order) => [order.id, order]));
         service.starsDeposits = new Map((snapshot.starsDeposits ?? []).map((deposit) => [deposit.id, deposit]));
+        service.tonDeposits = new Map((snapshot.tonDeposits ?? []).map((deposit) => [deposit.id, deposit]));
         return service;
     }
     /** Стартовый сток дома — в проде наполняется депозитами и рейком. */
@@ -657,6 +660,8 @@ export class GameService {
     }
     // ---------- Telegram Stars депозит ----------
     static MAX_STARS_DEPOSIT = 10_000;
+    static MAX_TON_DEPOSIT_STARS = 10_000;
+    static TON_DEPOSIT_TTL_MS = 60 * 60 * 1000;
     createStarsDeposit(user, stars, now = Date.now()) {
         if (!Number.isInteger(stars) || stars < 1 || stars > GameService.MAX_STARS_DEPOSIT) {
             throw new Error(`Сумма должна быть от 1 до ${GameService.MAX_STARS_DEPOSIT} ⭐`);
@@ -716,6 +721,85 @@ export class GameService {
         invoice.paidAt = now;
         invoice.chargeId = chargeId;
         return invoice;
+    }
+    // ---------- TON-депозит ----------
+    createTonDeposit(user, stars, starsPerTon, now = Date.now()) {
+        if (!Number.isInteger(stars) || stars < 1 || stars > GameService.MAX_TON_DEPOSIT_STARS) {
+            throw new Error(`Сумма должна быть от 1 до ${GameService.MAX_TON_DEPOSIT_STARS} ⭐`);
+        }
+        if (!Number.isInteger(starsPerTon) || starsPerTon <= 0) {
+            throw new Error("Не задан курс TON");
+        }
+        const id = this.nextTxId("ton-deposit");
+        const amountNano = (BigInt(stars) * NANO + BigInt(starsPerTon) - 1n) / BigInt(starsPerTon);
+        const deposit = {
+            id,
+            userId: user.id,
+            telegramId: user.telegramId,
+            stars,
+            amountNano: amountNano.toString(),
+            comment: `RG:${id}`,
+            status: "pending",
+            createdAt: now,
+            expiresAt: now + GameService.TON_DEPOSIT_TTL_MS,
+        };
+        this.tonDeposits.set(deposit.id, deposit);
+        return deposit;
+    }
+    failTonDeposit(id, now = Date.now()) {
+        const deposit = this.tonDeposits.get(id);
+        if (!deposit)
+            return null;
+        if (deposit.status === "pending") {
+            deposit.status = "failed";
+            deposit.paidAt = now;
+        }
+        return deposit;
+    }
+    tonDepositById(id) {
+        return this.tonDeposits.get(id) ?? null;
+    }
+    tonDepositForUser(user, id) {
+        const deposit = this.tonDeposits.get(id);
+        return deposit && deposit.telegramId === user.telegramId ? deposit : null;
+    }
+    tonDepositByComment(comment) {
+        for (const deposit of this.tonDeposits.values()) {
+            if (deposit.comment === comment)
+                return deposit;
+        }
+        return null;
+    }
+    markTonDepositPaid(id, txHash, now = Date.now(), source) {
+        const deposit = this.tonDeposits.get(id);
+        if (!deposit)
+            throw new Error("Заявка на TON-пополнение не найдена");
+        if (deposit.status === "paid")
+            return deposit;
+        if (deposit.status === "failed")
+            throw new Error("Заявка на TON-пополнение отменена");
+        const amountNano = BigInt(deposit.stars) * NANO;
+        this.ledger.post({
+            id: `ton-deposit:${deposit.id}`,
+            entries: [
+                { account: ACCOUNT.externalDeposit, delta: -amountNano },
+                { account: ACCOUNT.userAvailable(deposit.userId), delta: amountNano },
+            ],
+            meta: {
+                type: "ton_deposit",
+                invoiceId: deposit.id,
+                userId: deposit.userId,
+                stars: deposit.stars,
+                txHash,
+                expectedAmountNano: deposit.amountNano,
+                source: source ?? "",
+            },
+        });
+        deposit.status = "paid";
+        deposit.paidAt = now;
+        deposit.txHash = txHash;
+        deposit.source = source;
+        return deposit;
     }
     // ---------- Telegram Business и выкуп реальных NFT ----------
     upsertBusinessConnection(connection) {

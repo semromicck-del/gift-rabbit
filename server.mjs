@@ -13,6 +13,7 @@ import { GameService } from "./dist/telegram/service.js";
 import { FileStore } from "./dist/persist/store.js";
 import { handleApi, invalidateNftGiftsCache } from "./dist/api/routes.js";
 import { syncPendingNftSales } from "./dist/telegram/nftSellSync.js";
+import { syncPendingTonDeposits } from "./dist/telegram/tonDeposits.js";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const ROOT = join(HERE, "docs");
@@ -22,6 +23,29 @@ const DATA_FILE = resolve(process.env.DATA_FILE ?? join(DATA_DIR, "state.json"))
 const STARS_PER_TON_RAW = Number(process.env.STARS_PER_TON ?? 200);
 const STARS_PER_TON =
   Number.isFinite(STARS_PER_TON_RAW) && STARS_PER_TON_RAW > 0 ? STARS_PER_TON_RAW : 200;
+const TON_NETWORK = process.env.TON_NETWORK === "testnet" ? "testnet" : "mainnet";
+const TON_DEPOSIT_ADDRESS = (process.env.TON_DEPOSIT_ADDRESS ?? "").trim();
+const TONCENTER_API_URL =
+  process.env.TONCENTER_API_URL ||
+  (TON_NETWORK === "testnet"
+    ? "https://testnet.toncenter.com/api/v2"
+    : "https://toncenter.com/api/v2");
+const TONCENTER_API_KEY = (
+  process.env.TONCENTER_API_KEY ?? process.env.TON_API_KEY ?? ""
+).trim();
+const TON_DEPOSIT_MIN_STARS_RAW = Number(process.env.TON_DEPOSIT_MIN_STARS ?? 100);
+const TON_DEPOSIT_MIN_STARS =
+  Number.isInteger(TON_DEPOSIT_MIN_STARS_RAW) && TON_DEPOSIT_MIN_STARS_RAW > 0
+    ? TON_DEPOSIT_MIN_STARS_RAW
+    : 100;
+const TON_DEPOSIT_MAX_STARS_RAW = Number(process.env.TON_DEPOSIT_MAX_STARS ?? 10000);
+const TON_DEPOSIT_MAX_STARS =
+  Number.isInteger(TON_DEPOSIT_MAX_STARS_RAW) && TON_DEPOSIT_MAX_STARS_RAW > 0
+    ? TON_DEPOSIT_MAX_STARS_RAW
+    : 10000;
+const TWA_RETURN_URL = (
+  process.env.TWA_RETURN_URL ?? "https://t.me/rabbitgift_bot?startapp="
+).trim();
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -86,6 +110,11 @@ const server = createServer(async (req, res) => {
     persist,
     giftsniperKey: (process.env.GIFTSNIPER_API_KEY ?? "").trim(),
     starsPerTon: STARS_PER_TON,
+    tonDepositAddress: TON_DEPOSIT_ADDRESS,
+    tonDepositMinStars: TON_DEPOSIT_MIN_STARS,
+    tonDepositMaxStars: TON_DEPOSIT_MAX_STARS,
+    tonNetwork: TON_NETWORK,
+    twaReturnUrl: TWA_RETURN_URL,
   });
   if (handled) return;
 
@@ -205,4 +234,44 @@ if (process.env.BOT_TOKEN) {
   }, 10_000);
 } else {
   console.log("BOT_TOKEN не задан — работает только статика и API");
+}
+
+// --- TON-пополнения ---------------------------------------------------------
+
+if (TON_DEPOSIT_ADDRESS) {
+  let tonSyncBusy = false;
+  console.log(
+    `TON-пополнения: ${TON_NETWORK}, казначейство ${TON_DEPOSIT_ADDRESS}, ` +
+      `${TONCENTER_API_KEY ? "API-ключ задан" : "API-ключ не задан"}`,
+  );
+
+  const runTonSync = async () => {
+    if (tonSyncBusy) return;
+    tonSyncBusy = true;
+    try {
+      const result = await syncPendingTonDeposits({
+        service,
+        depositAddress: TON_DEPOSIT_ADDRESS,
+        apiUrl: TONCENTER_API_URL,
+        apiKey: TONCENTER_API_KEY,
+      });
+      if (result.completed.length > 0) {
+        persist();
+        for (const item of result.completed) {
+          console.log(
+            `TON-депозит: ${item.deposit.stars} ⭐ → ${item.deposit.telegramId}, ${item.txHash}`,
+          );
+        }
+      }
+    } catch (error) {
+      console.error("TON sync:", error instanceof Error ? error.message : error);
+    } finally {
+      tonSyncBusy = false;
+    }
+  };
+
+  void runTonSync();
+  setInterval(() => void runTonSync(), 10_000);
+} else {
+  console.log("TON_DEPOSIT_ADDRESS не задан — TON-пополнения выключены");
 }

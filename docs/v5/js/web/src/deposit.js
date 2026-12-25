@@ -15,7 +15,7 @@ function formatStars(value) {
 }
 export function openDepositSheet(options) {
     closeCurrent?.();
-    const { balance, onCreateStars, onStarsStatus, onGift, onCompleted } = options;
+    const { balance, onCreateStars, onStarsStatus, onGift, onTon, onCompleted } = options;
     let selectedStars = 100;
     let mode = "form";
     let busy = false;
@@ -120,7 +120,21 @@ export function openDepositSheet(options) {
             syncStars();
         });
         syncStars();
-        dialog.append(header("Пополнение баланса"), el("div", { class: "deposit__balance" }, el("span", {}, "Текущий баланс"), el("strong", {}, `${fmt(balance)} ⭐`)), el("div", { class: "deposit__methods" }, el("div", { class: "deposit__method" }, el("div", { class: "deposit__method-head" }, el("span", { class: "deposit__method-icon", "aria-hidden": "true" }, "⭐"), el("div", {}, el("strong", { class: "deposit__method-title" }, "Telegram Stars"), el("span", { class: "deposit__method-desc" }, "1 Telegram Star = 1 ⭐"))), el("div", { class: "deposit__chips" }, ...chips), el("label", { class: "deposit__custom" }, el("span", {}, "Своя сумма"), amountInput), payButton, el("p", { class: "gift-trade__note" }, "Оплата проходит в Telegram. После подтверждения ⭐ придут на баланс автоматически.")), el("div", { class: "deposit__method deposit__method--gift" }, el("div", { class: "deposit__method-head" }, el("img", { class: "deposit__gift-art", src: "./gift-400.webp", alt: "" }), el("div", {}, el("strong", { class: "deposit__method-title" }, "Telegram-подарок"), el("span", { class: "deposit__method-desc" }, "Сдать unique-подарок из профиля за внутренние ⭐"))), el("button", {
+        dialog.append(header("Пополнение баланса"), el("div", { class: "deposit__balance" }, el("span", {}, "Текущий баланс"), el("strong", {}, `${fmt(balance)} ⭐`)), el("div", { class: "deposit__methods" }, el("div", { class: "deposit__method" }, el("div", { class: "deposit__method-head" }, el("span", { class: "deposit__method-icon", "aria-hidden": "true" }, "⭐"), el("div", {}, el("strong", { class: "deposit__method-title" }, "Telegram Stars"), el("span", { class: "deposit__method-desc" }, "1 Telegram Star = 1 ⭐"))), el("div", { class: "deposit__chips" }, ...chips), el("label", { class: "deposit__custom" }, el("span", {}, "Своя сумма"), amountInput), payButton, el("p", { class: "gift-trade__note" }, "Оплата проходит в Telegram. После подтверждения ⭐ придут на баланс автоматически.")), el("div", { class: "deposit__method deposit__method--ton" }, el("div", { class: "deposit__method-head" }, el("span", {
+            class: "deposit__method-icon deposit__method-icon--ton",
+            "aria-hidden": "true",
+        }, "TON"), el("div", {}, el("strong", { class: "deposit__method-title" }, "TON Connect"), el("span", { class: "deposit__method-desc" }, "Пополнение в TON через кошелёк"))), el("button", {
+            class: "btn btn--ghost",
+            type: "button",
+            disabled: busy || undefined,
+            onClick: () => {
+                if (busy)
+                    return;
+                haptic("light");
+                close();
+                onTon();
+            },
+        }, "Пополнить в TON"), el("p", { class: "gift-trade__note" }, "Минимум 100 ⭐. TON отправляется через TON Connect; внутренние ⭐ придут после подтверждения транзакции в сети.")), el("div", { class: "deposit__method deposit__method--gift" }, el("div", { class: "deposit__method-head" }, el("img", { class: "deposit__gift-art", src: "./gift-400.webp", alt: "" }), el("div", {}, el("strong", { class: "deposit__method-title" }, "Telegram-подарок"), el("span", { class: "deposit__method-desc" }, "Сдать unique-подарок из профиля за внутренние ⭐"))), el("button", {
             class: "btn btn--ghost",
             type: "button",
             disabled: busy || undefined,

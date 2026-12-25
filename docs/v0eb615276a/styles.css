@@ -7115,6 +7115,48 @@ body::after {
   vertical-align: 0;
 }
 
+.deposit__method-icon--ton {
+  background: #102A56;
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #9CC4FF;
+}
+
+.ton-deposit__wallet {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ton-deposit__wallet strong {
+  color: var(--text);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+  letter-spacing: -0.02em;
+}
+
+.ton-deposit__quote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.ton-deposit__quote strong {
+  color: var(--gold);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+}
+
 .deposit__result-mark .star-inline {
   width: 36px;
   height: 36px;

@@ -192,6 +192,23 @@ class GameStore {
     async createStarsDeposit(stars) {
         return this.request("/api/deposit/stars/invoice", { stars });
     }
+    async tonDepositConfig() {
+        return this.request("/api/deposit/ton/config");
+    }
+    async createTonDeposit(stars) {
+        return this.request("/api/deposit/ton/intent", { stars });
+    }
+    async tonDepositStatus(invoiceId) {
+        const data = await this.request(`/api/deposit/ton/status?invoiceId=${encodeURIComponent(invoiceId)}`);
+        if (data.state)
+            this.applyState(data.state);
+        return {
+            invoiceId: data.invoiceId,
+            stars: data.stars,
+            amountNano: data.amountNano,
+            status: data.status,
+        };
+    }
     async starsDepositStatus(invoiceId) {
         const data = await this.request(`/api/deposit/stars/status?invoiceId=${encodeURIComponent(invoiceId)}`);
         if (data.state)

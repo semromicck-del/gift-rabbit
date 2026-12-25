@@ -7,6 +7,7 @@ import { animateDiceRoll } from "./diceScale.js";
 import { openGiftTradeSheet } from "./giftTrade.js";
 import { openNftSellSheet } from "./nftSell.js";
 import { openDepositSheet } from "./deposit.js";
+import { openTonDepositSheet } from "./tonDeposit.js";
 import { attachLiveWins, startLiveWins } from "./liveWins.js";
 import { startSnowIdleGrowth } from "./snowIdle.js";
 const GRAM = 1000000000n;
@@ -173,6 +174,19 @@ const actions = {
             onGift: () => {
                 actions.navigate("profile");
                 showToast("Выбери NFT-подарок и нажми «Продать»", "even");
+            },
+            onTon: () => {
+                const current = store.getSnapshot();
+                openTonDepositSheet({
+                    balance: current.balance,
+                    loadConfig: () => store.tonDepositConfig(),
+                    createDeposit: (stars) => store.createTonDeposit(stars),
+                    getStatus: (invoiceId) => store.tonDepositStatus(invoiceId),
+                    onCompleted: (stars) => {
+                        haptic("success");
+                        showToast(`+${stars.toLocaleString("ru-RU")} ⭐ · баланс пополнен`, "win");
+                    },
+                });
             },
             onCompleted: (stars) => {
                 haptic("success");

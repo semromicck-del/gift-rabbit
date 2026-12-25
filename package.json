@@ -9,6 +9,7 @@
     "start": "node server.mjs"
   },
   "dependencies": {
+    "@ton/core": "^0.63.1",
     "grammy": "^1.48.0"
   },
   "engines": {

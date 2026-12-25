@@ -8,6 +8,7 @@ import { fetchUserNftGifts } from "../telegram/nftGifts.js";
 import { fetchBusinessGiftNames } from "../telegram/businessGifts.js";
 import { fetchGiftMarketQuote } from "../telegram/giftPrice.js";
 import { createStarsInvoiceLink } from "../telegram/payments.js";
+import { buildTonCommentPayload } from "../telegram/tonDeposits.js";
 const NFT_GIFTS_CACHE_MS = 60_000;
 const NFT_SELL_QUOTE_TTL_MS = 15 * 60_000;
 const nftGiftsCache = new Map();
@@ -455,6 +456,85 @@ export async function handleApi(req, res, ctx) {
                 stars: invoice.stars,
                 status: invoice.status,
                 ...(invoice.status === "paid" ? { state: statePayload(ctx.service, user) } : {}),
+            });
+            return true;
+        }
+        if (req.method === "GET" && url.pathname === "/api/deposit/ton/config") {
+            const address = (ctx.tonDepositAddress ?? "").trim();
+            json(res, 200, {
+                enabled: Boolean(address),
+                address: address || null,
+                starsPerTon: ctx.starsPerTon ?? 200,
+                minStars: ctx.tonDepositMinStars ?? 100,
+                maxStars: ctx.tonDepositMaxStars ?? GameService.MAX_TON_DEPOSIT_STARS,
+                network: ctx.tonNetwork ?? "mainnet",
+                twaReturnUrl: ctx.twaReturnUrl || null,
+            });
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/deposit/ton/intent") {
+            const address = (ctx.tonDepositAddress ?? "").trim();
+            if (!address) {
+                json(res, 503, { error: "TON-пополнение пока не настроено" });
+                return true;
+            }
+            if (!ctx.botToken) {
+                json(res, 503, { error: "Сервер не настроен для TON-пополнений" });
+                return true;
+            }
+            const body = await readBody(req);
+            const stars = Number(body.stars ?? 0);
+            const minStars = ctx.tonDepositMinStars ?? 100;
+            const maxStars = ctx.tonDepositMaxStars ?? GameService.MAX_TON_DEPOSIT_STARS;
+            if (!Number.isInteger(stars) || stars < minStars || stars > maxStars) {
+                json(res, 400, { error: `Сумма должна быть от ${minStars} до ${maxStars} ⭐` });
+                return true;
+            }
+            let deposit;
+            try {
+                deposit = ctx.service.createTonDeposit(user, stars, ctx.starsPerTon ?? 200);
+            }
+            catch (error) {
+                json(res, 400, { error: error instanceof Error ? error.message : String(error) });
+                return true;
+            }
+            let payload;
+            try {
+                payload = buildTonCommentPayload(deposit.comment);
+            }
+            catch {
+                ctx.service.failTonDeposit(deposit.id);
+                ctx.persist();
+                json(res, 500, { error: "Не удалось подготовить TON-перевод" });
+                return true;
+            }
+            ctx.persist();
+            json(res, 200, {
+                invoiceId: deposit.id,
+                stars: deposit.stars,
+                amountNano: deposit.amountNano,
+                address,
+                comment: deposit.comment,
+                payload,
+                expiresAt: deposit.expiresAt,
+                network: ctx.tonNetwork ?? "mainnet",
+                starsPerTon: ctx.starsPerTon ?? 200,
+            });
+            return true;
+        }
+        if (req.method === "GET" && url.pathname === "/api/deposit/ton/status") {
+            const invoiceId = url.searchParams.get("invoiceId") ?? "";
+            const deposit = ctx.service.tonDepositForUser(user, invoiceId);
+            if (!deposit) {
+                json(res, 404, { error: "Заявка на TON-пополнение не найдена" });
+                return true;
+            }
+            json(res, 200, {
+                invoiceId: deposit.id,
+                stars: deposit.stars,
+                amountNano: deposit.amountNano,
+                status: deposit.status,
+                ...(deposit.status === "paid" ? { state: statePayload(ctx.service, user) } : {}),
             });
             return true;
         }

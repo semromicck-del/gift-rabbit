@@ -58,6 +58,7 @@
     <!-- Эти два файла меняются редко, поэтому лежат по постоянным адресам -->
     <script src="./telegram-web-app.js"></script>
     <script src="./vendor/lottie.min.js"></script>
+    <script src="./vendor/tonconnect-ui.min.js"></script>
 
     <!--
       Оболочка спрашивает актуальный номер сборки. Если это не удалось —
@@ -66,7 +67,7 @@
     -->
     <script>
       (async function boot() {
-        var FALLBACK_BUILD = "b371dca92d";
+        var FALLBACK_BUILD = "0eb615276a";
         var root = document.getElementById("root");
 
         function fail(reason) {
