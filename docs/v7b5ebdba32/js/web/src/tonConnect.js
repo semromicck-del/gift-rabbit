@@ -19,6 +19,7 @@ export function getTonConnect(options) {
             ctorOptions.actionsConfiguration = { twaReturnUrl: options.twaReturnUrl };
         }
         instance = new lib.TonConnectUI(ctorOptions);
+        instance.uiOptions = { language: "ru" };
     }
     return instance;
 }
