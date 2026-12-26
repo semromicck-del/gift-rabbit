@@ -256,46 +256,29 @@ const actions = {
                             container: host,
                             renderer: "svg",
                             loop: false,
-                            autoplay: false,
+                            autoplay: true,
                             path: coinPath(result.side),
                         });
                         coinAnimation = animation;
-                        // кадры идут с замедлением к финалу — монетка «затухает»
+                        animation.setSpeed(1.5);
                         await new Promise((resolve) => {
-                            let started = false;
-                            const run = () => {
-                                if (started)
+                            let done = false;
+                            const finish = () => {
+                                if (done)
                                     return;
-                                started = true;
-                                const totalFrames = animation.totalFrames && animation.totalFrames > 0 ? animation.totalFrames : 210;
-                                const duration = 3800;
-                                const startTime = performance.now();
-                                const frame = (now) => {
-                                    const t = Math.min(1, (now - startTime) / duration);
-                                    const eased = 1 - Math.pow(1 - t, 2.4);
-                                    const index = Math.min(totalFrames, Math.round(eased * (totalFrames - 1)));
-                                    animation.goToAndStop?.(index, true);
-                                    if (t < 1) {
-                                        requestAnimationFrame(frame);
-                                    }
-                                    else {
-                                        animation.goToAndStop?.(totalFrames - 1, true);
-                                        resolve();
-                                    }
-                                };
-                                requestAnimationFrame(frame);
+                                done = true;
+                                resolve();
                             };
-                            animation.addEventListener?.("DOMLoaded", run);
-                            window.setTimeout(run, 1200);
+                            animation.addEventListener?.("complete", finish);
+                            window.setTimeout(finish, 2600);
                         });
                     }
                     else {
                         const coin = document.getElementById("coin");
                         if (coin) {
                             const deg = 4 * 360 + (result.side === "tails" ? 180 : 0);
-                            coin.style.transition = "transform 2s cubic-bezier(0.16, 0.72, 0.2, 1)";
                             coin.style.transform = `rotateY(${deg}deg)`;
-                            await sleep(2100);
+                            await sleep(1150);
                         }
                     }
                     if (result.win) {
@@ -707,8 +690,8 @@ void store.init();
 const tg = telegram();
 tg.ready();
 tg.expand();
-tg.setHeaderColor?.("#1B1546");
-tg.setBackgroundColor?.("#1B1546");
+tg.setHeaderColor?.("#05060a");
+tg.setBackgroundColor?.("#05060a");
 if (!isRealTelegram()) {
     console.info("[demo] Telegram WebApp не найден — работаем в браузере");
 }
