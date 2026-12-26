@@ -9,7 +9,6 @@ import { openNftSellSheet } from "./nftSell.js";
 import { openDepositSheet } from "./deposit.js";
 import { openTonDepositSheet } from "./tonDeposit.js";
 import { attachLiveWins, startLiveWins } from "./liveWins.js";
-import { startSnowIdleGrowth } from "./snowIdle.js";
 const GRAM = 1000000000n;
 const COIN_CACHE_KEY = new URL(import.meta.url).searchParams.get("b") ?? "";
 const ui = {
@@ -685,7 +684,6 @@ function syncPotPolling() {
 store.subscribe(render);
 render();
 startLiveWins(() => store.fetchLiveWins());
-startSnowIdleGrowth();
 void store.init();
 const tg = telegram();
 tg.ready();
