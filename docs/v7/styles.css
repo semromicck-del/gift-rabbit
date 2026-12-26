@@ -7543,3 +7543,112 @@ body::after {
   color: var(--ink);
   border-color: var(--ink);
 }
+
+/* ==========================================================================
+   v69 — ячейки рулетки: ушастые билеты Rabbit Gifts
+   ========================================================================== */
+
+.case-reel__window {
+  padding: 64px 0 30px;
+}
+
+.case-reel__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px 4px;
+  border: 3px solid var(--ink);
+  border-radius: 22px 22px 28px 28px;
+  box-shadow: 0 5px 0 var(--ink);
+  overflow: visible;
+}
+
+.case-reel__cell::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px dashed currentColor;
+  border-radius: 16px;
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.case-reel__cell > * {
+  position: relative;
+  z-index: 1;
+}
+
+.case-reel__cell .case-reel__ear {
+  position: absolute;
+  top: -32px;
+  width: 24px;
+  height: 32px;
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 18px 18px 8px 8px;
+  background: var(--ear-bg, var(--card-2));
+  z-index: 0;
+}
+
+.case-reel__ear::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  bottom: 7px;
+  left: 6px;
+  border-radius: 12px 12px 6px 6px;
+  background: #ff9ab5;
+}
+
+.case-reel__ear--left {
+  left: 18px;
+  transform: rotate(-7deg);
+}
+
+.case-reel__ear--right {
+  right: 18px;
+  transform: rotate(7deg);
+}
+
+.case-reel__cell.is-lose {
+  --ear-bg: #2d2474;
+  background: linear-gradient(180deg, #2d2474 0%, #1e184c 100%);
+  color: #fff6e5;
+}
+
+.case-reel__cell.is-even {
+  --ear-bg: #4b8bff;
+  background: linear-gradient(180deg, #4b8bff 0%, #2f6fe0 100%);
+  color: #fff;
+}
+
+.case-reel__cell.is-win {
+  --ear-bg: #ffe7a3;
+  background: linear-gradient(180deg, #fff9ec 0%, #ffe7a3 100%);
+  color: var(--ink);
+}
+
+.case-reel__cell .case-reel__star {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.18));
+}
+
+.case-reel__value {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.case-reel__value.is-long {
+  font-size: 22px;
+}

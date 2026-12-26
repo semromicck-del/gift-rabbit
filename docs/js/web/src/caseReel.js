@@ -42,11 +42,11 @@ function iconFor(amountNano) {
 }
 function cell(amountNano, priceNano) {
     const win = amountNano > priceNano;
-    const icon = iconFor(amountNano);
-    if (icon) {
-        return el("div", { class: "case-reel__cell case-reel__cell--icon" }, el("img", { class: "case-reel__icon", src: icon, alt: "" }));
-    }
-    return el("div", { class: `case-reel__cell${win ? " is-win" : " is-lose"} has-icon` }, el("div", { class: "case-reel__star", html: STAR }), el("div", { class: "case-reel__value" }, fmt(amountNano)));
+    const even = amountNano === priceNano;
+    const state = win ? "is-win" : even ? "is-even" : "is-lose";
+    const value = fmt(amountNano);
+    const star = amountNano < priceNano ? "./star-blue.svg" : "./star.webp";
+    return el("div", { class: `case-reel__cell ${state}`, "aria-label": `${value} звёзд` }, el("span", { class: "case-reel__ear case-reel__ear--left", "aria-hidden": "true" }), el("span", { class: "case-reel__ear case-reel__ear--right", "aria-hidden": "true" }), el("img", { class: "case-reel__star", src: star, alt: "", "aria-hidden": "true" }), el("div", { class: `case-reel__value${value.length >= 4 ? " is-long" : ""}` }, value));
 }
 const CHEVRON = (dir) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${dir === "down" ? "M5 9l7 7 7-7" : "M5 15l7-7 7 7"}"/></svg>`;
 function prizeView(result, onClose) {
