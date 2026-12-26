@@ -7717,3 +7717,9 @@ body::after {
 .case-reel__cell--result .case-reel__value.is-long {
   font-size: 36px;
 }
+
+.case-reel__result-stage {
+  display: flex;
+  justify-content: center;
+  padding: 58px 0 0;
+}

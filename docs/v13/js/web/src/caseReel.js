@@ -35,7 +35,7 @@ function prizeView(result, onClose) {
     const win = result.prizeNano > result.priceNano;
     return [
         el("div", { class: "reel__title" }, win ? "Выигрыш!" : "Приз"),
-        el("div", { class: `case-reel__result${win ? " is-win" : " is-lose"} case-reel__result--ticket` }, cell(result.prizeNano, result.priceNano, "case-reel__cell--result")),
+        el("div", { class: "case-reel__result-stage" }, cell(result.prizeNano, result.priceNano, "case-reel__cell--result")),
         el("button", { class: "btn btn--primary", onClick: onClose }, "Забрать"),
     ];
 }
