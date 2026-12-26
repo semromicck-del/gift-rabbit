@@ -78,7 +78,7 @@ export function homeScreen(snapshot, actions) {
             actions.navigate("games");
         },
     }, "Играть"), el("p", { class: "hero__sub" }, "Возврат 76–98,5%"))), el("div", { class: "tiles tiles--arcade" }, tile({
-        title: "Подарок",
+        title: "Бесплатный подарок",
         subtitle: "раз в 24 часа",
         iconName: "star",
         image: "./tiles/gift.webp",
@@ -123,7 +123,7 @@ export function gamesScreen(snapshot, actions) {
         { title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", image: "./tiles/plinko.webp", tab: "plinko" },
         { title: "Монетка", subtitle: "заяц или решка", iconName: "dice", image: "./tiles/coin.webp", tab: "coin" },
         { title: "Котёл", subtitle: "общий банк", iconName: "swords", image: "./tiles/pot.webp", tab: "pot" },
-        { title: "Подарок", subtitle: "раз в 24 часа", iconName: "star", image: "./tiles/gift.webp", tab: "gift", className: "tile--wide" },
+        { title: "Бесплатный подарок", subtitle: "раз в 24 часа", iconName: "star", image: "./tiles/gift.webp", tab: "gift", className: "tile--wide" },
     ];
     return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Игры"), el("span", { class: "screen__hint" }, "Возврат 76–98,5%")), balanceCard(snapshot, actions), el("div", { class: "tiles tiles--arcade" }, ...items.map((item) => tile({
         title: item.title,
