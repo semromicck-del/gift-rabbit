@@ -8016,3 +8016,516 @@ body::after {
   width: 100%;
   min-height: 52px;
 }
+
+/* ==========================================================================
+   v71 — «Звёздный реестр»: полностью новая система кейсов
+   ========================================================================== */
+
+.case-screen {
+  --case-paper: #f4e5c7;
+  --case-ink: #17112a;
+  --case-orange: #e9512e;
+  --case-teal: #1f7a72;
+}
+
+.case-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 2px 0;
+}
+
+.case-top__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.case-top__title {
+  margin: 0;
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: clamp(27px, 8vw, 34px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.8px;
+  color: var(--text);
+}
+
+.case-top__hint {
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 246, 229, 0.62);
+}
+
+.case-top__balance {
+  display: inline-flex;
+  align-items: baseline;
+  flex: none;
+  gap: 4px;
+  padding: 4px 0 3px;
+  border: 0;
+  border-bottom: 1px dashed rgba(255, 246, 229, 0.32);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.case-top__balance-label {
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.55;
+}
+
+.case-top__balance-value {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.case-top__balance-star {
+  color: var(--case-orange);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.case-top__balance-plus {
+  color: var(--case-orange);
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.case-catalog {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  margin: 2px 0 4px;
+}
+
+.case-catalog__item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 8px 0 7px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 246, 229, 0.16);
+  background: transparent;
+  color: rgba(255, 246, 229, 0.62);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.case-catalog__mark {
+  flex: none;
+  color: rgba(255, 246, 229, 0.28);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.case-catalog__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.case-catalog__price {
+  flex: none;
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.case-catalog__item.is-active {
+  color: var(--text);
+}
+
+.case-catalog__item.is-active .case-catalog__mark {
+  color: var(--case-orange);
+}
+
+.case-sheet {
+  position: relative;
+  padding: 18px;
+  border: 2px solid var(--case-ink);
+  border-radius: 8px;
+  background: var(--case-paper);
+  color: var(--case-ink);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+}
+
+.case-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(23, 17, 42, 0.25);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.case-sheet > * {
+  position: relative;
+  z-index: 1;
+}
+
+.case-sheet__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.case-sheet__seal {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: clamp(78px, 22vw, 86px);
+  aspect-ratio: 1;
+  border: 2px solid var(--case-ink);
+  border-radius: 50%;
+  background: var(--case-orange);
+  color: var(--case-paper);
+  transform: rotate(-5deg);
+}
+
+.case-sheet__seal::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed rgba(245, 231, 204, 0.68);
+  border-radius: 50%;
+}
+
+.case-sheet__seal-star {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.case-sheet__seal-letter {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: clamp(29px, 8vw, 34px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.case-sheet__intro {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.case-sheet__name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: clamp(25px, 7.2vw, 32px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.6px;
+  color: var(--case-ink);
+}
+
+.case-sheet__max {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px;
+  margin-top: 8px;
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: rgba(23, 17, 42, 0.62);
+}
+
+.case-sheet__max strong {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: clamp(19px, 5.4vw, 24px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--case-orange);
+}
+
+.case-sheet__max-star {
+  color: var(--case-orange);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.case-sheet__hint {
+  margin-top: 3px;
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(23, 17, 42, 0.6);
+}
+
+.case-ledger {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px 4px;
+  margin: 16px 0 12px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(23, 17, 42, 0.16);
+  border-bottom: 1px solid rgba(23, 17, 42, 0.16);
+}
+
+.case-ledger__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.case-ledger__star {
+  flex: none;
+  font-size: 9px;
+  line-height: 1;
+}
+
+.case-ledger__value {
+  line-height: 1;
+}
+
+.case-ledger__item.is-lose {
+  color: rgba(23, 17, 42, 0.42);
+}
+
+.case-ledger__item.is-even {
+  color: var(--case-teal);
+}
+
+.case-ledger__item.is-win {
+  color: var(--case-orange);
+}
+
+.case-sheet__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 14px;
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(23, 17, 42, 0.62);
+}
+
+.case-sheet__cta {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 16px;
+  border: 2px solid var(--case-ink);
+  border-radius: 4px;
+  background: var(--case-ink);
+  color: var(--case-paper);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.1px;
+  cursor: pointer;
+}
+
+.case-sheet__cta:active {
+  transform: translateY(2px);
+}
+
+.case-sheet__cta:disabled {
+  opacity: 0.6;
+}
+
+.case-note {
+  padding: 0 2px;
+  color: rgba(255, 246, 229, 0.54);
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+/* ==========================================================================
+   v72 — открытие кейса в системе «Звёздный реестр»
+   ========================================================================== */
+
+.reel-overlay {
+  background: rgba(8, 5, 24, 0.82);
+}
+
+.reel {
+  border: 2px solid #17112a;
+  border-radius: 8px;
+  background: #f4e5c7;
+  color: #17112a;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+}
+
+.reel__body {
+  gap: 12px;
+}
+
+.reel__title {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #17112a;
+}
+
+.reel__hint {
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(23, 17, 42, 0.62);
+}
+
+.case-reel__window {
+  padding: 28px 0;
+  border: 2px solid #17112a;
+  border-radius: 4px;
+  background: #17112a;
+}
+
+.case-reel__strip {
+  gap: 10px;
+}
+
+.case-reel__cell {
+  width: 84px;
+  height: 84px;
+  flex: 0 0 84px;
+  gap: 1px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #17112a;
+  border-radius: 50%;
+  background: #f4e5c7;
+  color: #17112a;
+  box-shadow: none;
+}
+
+.case-reel__cell::before {
+  content: none;
+}
+
+.case-reel__cell .case-reel__star {
+  width: auto;
+  height: auto;
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 20px;
+  line-height: 1;
+  color: inherit;
+  object-fit: initial;
+  filter: none;
+}
+
+.case-reel__value {
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  color: inherit;
+}
+
+.case-reel__value.is-long {
+  font-size: 16px;
+}
+
+.case-reel__cell.is-lose {
+  color: rgba(23, 17, 42, 0.45);
+}
+
+.case-reel__cell.is-lose .case-reel__star {
+  color: rgba(23, 17, 42, 0.45);
+  filter: none;
+}
+
+.case-reel__cell.is-even {
+  border-color: #1f7a72;
+  color: #1f7a72;
+}
+
+.case-reel__cell.is-even .case-reel__star {
+  color: #1f7a72;
+  filter: none;
+}
+
+.case-reel__cell.is-win {
+  border-color: #17112a;
+  background: #e9512e;
+  color: #f4e5c7;
+}
+
+.case-reel__cell.is-win .case-reel__star {
+  color: #f4e5c7;
+  filter: none;
+}
+
+.case-reel__arrow {
+  color: #f4e5c7;
+}
+
+.case-reel__result-stage {
+  padding: 0;
+}
+
+.case-reel__cell--result {
+  width: 160px;
+  height: 160px;
+  flex: none;
+  gap: 2px;
+  padding: 0;
+  border-width: 3px;
+  border-radius: 50%;
+}
+
+.case-reel__cell--result .case-reel__star {
+  width: auto;
+  height: auto;
+  font-size: 40px;
+}
+
+.case-reel__cell--result .case-reel__value {
+  font-size: 42px;
+}
+
+.case-reel__cell--result .case-reel__value.is-long {
+  font-size: 32px;
+}
+
+.reel .btn--primary {
+  border-color: #17112a;
+  border-radius: 4px;
+  background: #17112a;
+  color: #f4e5c7;
+  box-shadow: none;
+  font-family: "Unbounded", "Nunito", sans-serif;
+}
+
+.reel .btn--primary:active {
+  transform: translateY(2px);
+}

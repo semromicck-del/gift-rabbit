@@ -24,11 +24,10 @@ function cell(amountNano, priceNano, extraClass = "") {
     const even = amountNano === priceNano;
     const state = win ? "is-win" : even ? "is-even" : "is-lose";
     const value = fmt(amountNano);
-    const star = amountNano < priceNano ? "./star-blue.svg" : "./star.webp";
     return el("div", {
         class: `case-reel__cell ${state}${extraClass ? " " + extraClass : ""}`,
         "aria-label": `${value} звёзд`,
-    }, el("span", { class: "case-reel__ear case-reel__ear--left", "aria-hidden": "true" }), el("span", { class: "case-reel__ear case-reel__ear--right", "aria-hidden": "true" }), el("img", { class: "case-reel__star", src: star, alt: "", "aria-hidden": "true" }), el("div", { class: `case-reel__value${value.length >= 4 ? " is-long" : ""}` }, value));
+    }, el("span", { class: "case-reel__star", "aria-hidden": "true" }, amountNano < priceNano ? "☆" : "★"), el("div", { class: `case-reel__value${value.length >= 4 ? " is-long" : ""}` }, value));
 }
 const CHEVRON = (dir) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${dir === "down" ? "M5 9l7 7 7-7" : "M5 15l7-7 7 7"}"/></svg>`;
 function prizeView(result, onClose) {
@@ -42,7 +41,7 @@ function prizeView(result, onClose) {
 // ---------- основной вариант: Lottie ----------
 function openLottieCaseReel(def, player) {
     const host = el("div", { class: "case-lottie", id: "case-lottie" });
-    const body = el("div", { class: "reel__body" }, el("div", { class: "reel__title" }, def.name), host, el("div", { class: "reel__hint" }, `Цена ${fmt(def.priceNano)} ⭐`));
+    const body = el("div", { class: "reel__body" }, el("div", { class: "reel__title" }, def.name), host, el("div", { class: "reel__hint" }, `Цена ${fmt(def.priceNano)} ★`));
     const overlay = el("div", { class: "reel-overlay" }, el("div", { class: "reel reel--wide" }, body));
     document.body.append(overlay);
     let animation = null;
@@ -90,7 +89,7 @@ function openCssCaseReel(def, onClose) {
         strip.append(cell(prize.amountNano, def.priceNano));
     }
     const windowEl = el("div", { class: "case-reel__window" }, strip, el("div", { class: "case-reel__arrow case-reel__arrow--top", html: CHEVRON("down") }), el("div", { class: "case-reel__arrow case-reel__arrow--bottom", html: CHEVRON("up") }));
-    const body = el("div", { class: "reel__body" }, el("div", { class: "reel__title" }, def.name), windowEl, el("div", { class: "reel__hint" }, `Цена ${fmt(def.priceNano)} ⭐`));
+    const body = el("div", { class: "reel__body" }, el("div", { class: "reel__title" }, def.name), windowEl, el("div", { class: "reel__hint" }, `Цена ${fmt(def.priceNano)} ★`));
     const overlay = el("div", { class: "reel-overlay" }, el("div", { class: "reel" }, body));
     document.body.append(overlay);
     // центрируем по фактической ширине окна, а не по ширине экрана
