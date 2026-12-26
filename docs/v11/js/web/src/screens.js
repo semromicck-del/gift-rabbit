@@ -78,12 +78,12 @@ export function homeScreen(snapshot, actions) {
             actions.navigate("games");
         },
     }, "Играть"), el("p", { class: "hero__sub" }, "Возврат 76–98,5%"))), el("div", { class: "tiles tiles--arcade" }, tile({
-        title: "Кейсы",
-        subtitle: "Звёздные ящики · от 50 ⭐",
+        title: "Подарок",
+        subtitle: "раз в 24 часа",
         iconName: "star",
-        image: "./tiles/cases.webp",
+        image: "./tiles/gift.webp",
         className: "tile--wide",
-        onClick: () => actions.navigate("cases"),
+        onClick: () => actions.navigate("gift"),
     }), tile({
         title: "Плинко",
         subtitle: "8–12 рядов",
@@ -109,12 +109,12 @@ export function homeScreen(snapshot, actions) {
         image: "./tiles/pot.webp",
         onClick: () => actions.navigate("pot"),
     }), tile({
-        title: "Подарок",
-        subtitle: "раз в 24 часа",
+        title: "Кейсы",
+        subtitle: "Звёздные ящики · от 50 ⭐",
         iconName: "star",
-        image: "./tiles/gift.webp",
+        image: "./tiles/cases.webp",
         className: "tile--wide",
-        onClick: () => actions.navigate("gift"),
+        onClick: () => actions.navigate("cases"),
     })));
 }
 export function gamesScreen(snapshot, actions) {
