@@ -359,7 +359,8 @@ export function profileScreen(snapshot, actions) {
     else {
         collectionContent = el("div", { class: "profile-empty" }, el("img", { class: "profile-empty__art", src: "./gift-400.webp", alt: "" }), el("div", { class: "profile-empty__text" }, "Загружаем NFT-подарки из Telegram…"));
     }
-    const floorSource = nftGifts.some((gift) => !gift.isBlockchain)
+    const floorSource = nftGifts.some((gift) => !gift.isBlockchain) &&
+        Object.keys(snapshot.nftGiftPrices).length > 0
         ? el("div", { class: "profile-data-source" }, "Флор выкупа: ", el("a", {
             href: "https://tggifts.com",
             target: "_blank",

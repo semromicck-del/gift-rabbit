@@ -9,18 +9,85 @@
  *
  * Берём самую низкую актуальную цену коллекции (buy-now флор, а если его
  * нет — timed sale) и вычитаем из неё процент выкупа.
+ *
+ * При недоступности источника (например, Cloudflare отвечает 429) используем
+ * последний удачный кэш или локальный снимок флора, чтобы цена не исчезала.
  */
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 export const TG_GIFTS_SOURCE = "tg-gifts";
 export const TG_GIFTS_ATTRIBUTION = "Data: TG Gifts (tggifts.com)";
 const DEFAULT_FLOORS_URL = "https://tggifts.com/data/floors-daily.json";
 const FLOOR_CACHE_MS = 6 * 60 * 60 * 1000;
+const FLOOR_RETRY_MS = 30 * 60 * 1000;
 const DEFAULT_STARS_PER_TON = 200;
 const DEFAULT_BUYBACK_BPS = 7500;
 const floorsCache = new Map();
 const floorsInflight = new Map();
+const floorsRetryAt = new Map();
+let floorCacheFile = null;
+let floorFallbackFile = null;
+/**
+ * Файлы задаёт сервер при старте: база для персистентного кэша и снимок
+ * на случай, если источник недоступен даже после перезапуска.
+ */
+export function configureGiftFloorFiles(files) {
+    floorCacheFile = files.cacheFile ?? null;
+    floorFallbackFile = files.fallbackFile ?? null;
+}
 export function clearGiftFloorCache() {
     floorsCache.clear();
     floorsInflight.clear();
+    floorsRetryAt.clear();
+}
+function asFloorData(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value))
+        return null;
+    const data = value;
+    if (!data.collections || typeof data.collections !== "object" || Array.isArray(data.collections)) {
+        return null;
+    }
+    return data;
+}
+async function readFloorCache(url) {
+    if (!floorCacheFile)
+        return null;
+    try {
+        const payload = JSON.parse(await readFile(floorCacheFile, "utf8"));
+        if (payload.url !== url)
+            return null;
+        const data = asFloorData(payload.data);
+        if (!data)
+            return null;
+        return {
+            at: typeof payload.savedAt === "number" ? payload.savedAt : 0,
+            data,
+        };
+    }
+    catch {
+        return null;
+    }
+}
+async function writeFloorCache(url, data) {
+    if (!floorCacheFile)
+        return;
+    try {
+        await mkdir(dirname(floorCacheFile), { recursive: true });
+        await writeFile(floorCacheFile, JSON.stringify({ url, savedAt: Date.now(), data }), "utf8");
+    }
+    catch (error) {
+        console.warn("Не удалось сохранить кэш флора:", error instanceof Error ? error.message : error);
+    }
+}
+async function readFloorFallback() {
+    if (!floorFallbackFile)
+        return null;
+    try {
+        return asFloorData(JSON.parse(await readFile(floorFallbackFile, "utf8")));
+    }
+    catch {
+        return null;
+    }
 }
 function normalise(value) {
     return value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
@@ -85,8 +152,19 @@ function findCollection(data, baseName) {
     return null;
 }
 async function loadFloorData(url, fetchImpl, forceRefresh) {
-    const cached = floorsCache.get(url);
-    if (!forceRefresh && cached && Date.now() - cached.at < FLOOR_CACHE_MS) {
+    let cached = floorsCache.get(url);
+    if (!cached) {
+        const stored = await readFloorCache(url);
+        if (stored) {
+            cached = stored;
+            floorsCache.set(url, stored);
+        }
+    }
+    const now = Date.now();
+    if (!forceRefresh && cached && now - cached.at < FLOOR_CACHE_MS) {
+        return cached.data;
+    }
+    if (!forceRefresh && cached && (floorsRetryAt.get(url) ?? 0) > now) {
         return cached.data;
     }
     const pending = floorsInflight.get(url);
@@ -94,22 +172,43 @@ async function loadFloorData(url, fetchImpl, forceRefresh) {
         return pending;
     const fetcher = fetchImpl ?? globalThis.fetch;
     const promise = (async () => {
-        const response = await fetcher(url, {
-            method: "GET",
-            headers: {
-                "user-agent": "RabbitGifts/1.0",
-                accept: "application/json",
-            },
-        });
-        const data = (await response.json().catch(() => null));
-        if (!response.ok) {
-            throw new Error(`TG Gifts недоступен (HTTP ${response.status})`);
+        try {
+            const response = await fetcher(url, {
+                method: "GET",
+                headers: {
+                    "user-agent": "RabbitGifts/1.0",
+                    accept: "application/json",
+                },
+            });
+            if (!response.ok) {
+                throw new Error(`TG Gifts недоступен (HTTP ${response.status})`);
+            }
+            const data = asFloorData(await response.json().catch(() => null));
+            if (!data) {
+                throw new Error("TG Gifts вернул некорректные данные");
+            }
+            floorsCache.set(url, { at: Date.now(), data });
+            floorsRetryAt.delete(url);
+            await writeFloorCache(url, data);
+            return data;
         }
-        if (!data || typeof data !== "object" || !data.collections || typeof data.collections !== "object") {
-            throw new Error("TG Gifts вернул некорректные данные");
+        catch (error) {
+            // Источник может временно отдавать 429. Не оставляем пользователя без
+            // цены: используем последний удачный кэш даже просроченным.
+            if (cached) {
+                floorsRetryAt.set(url, Date.now() + FLOOR_RETRY_MS);
+                console.warn("TG Gifts недоступен, использую сохранённый флор:", error instanceof Error ? error.message : error);
+                return cached.data;
+            }
+            const fallback = await readFloorFallback();
+            if (fallback) {
+                floorsCache.set(url, { at: 0, data: fallback });
+                floorsRetryAt.set(url, Date.now() + FLOOR_RETRY_MS);
+                console.warn("TG Gifts недоступен, использую локальный снимок флора:", error instanceof Error ? error.message : error);
+                return fallback;
+            }
+            throw error;
         }
-        floorsCache.set(url, { at: Date.now(), data });
-        return data;
     })();
     floorsInflight.set(url, promise);
     try {

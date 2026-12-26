@@ -14,6 +14,7 @@ import { FileStore } from "./dist/persist/store.js";
 import { handleApi, invalidateNftGiftsCache } from "./dist/api/routes.js";
 import { syncPendingNftSales } from "./dist/telegram/nftSellSync.js";
 import { syncPendingTonDeposits } from "./dist/telegram/tonDeposits.js";
+import { configureGiftFloorFiles } from "./dist/telegram/giftPrice.js";
 import { Address } from "@ton/core";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
@@ -21,6 +22,13 @@ const ROOT = join(HERE, "docs");
 const PORT = Number(process.env.PORT ?? 3123);
 const DATA_DIR = process.env.DATA_DIR ?? join(HERE, "data");
 const DATA_FILE = resolve(process.env.DATA_FILE ?? join(DATA_DIR, "state.json"));
+
+// Флор TG Gifts: последний удачный кэш на диске и встроенный снимок на случай
+// недоступности источника (например, временного 429 от Cloudflare).
+configureGiftFloorFiles({
+  cacheFile: join(DATA_DIR, "tg-gifts-floors-cache.json"),
+  fallbackFile: join(HERE, "fallback", "tg-gifts-floors-fallback.json"),
+});
 const STARS_PER_TON_RAW = Number(process.env.STARS_PER_TON ?? 200);
 const STARS_PER_TON =
   Number.isFinite(STARS_PER_TON_RAW) && STARS_PER_TON_RAW > 0 ? STARS_PER_TON_RAW : 200;
