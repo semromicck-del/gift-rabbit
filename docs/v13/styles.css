@@ -8025,7 +8025,9 @@ body::after {
   --case-paper: #f4e5c7;
   --case-ink: #17112a;
   --case-orange: #e9512e;
-  --case-teal: #1f7a72;
+  --case-orange-ink: #b83b1e;
+  --case-orange-deep: #c8411f;
+  --case-teal: #1e6b63;
 }
 
 .case-top {
@@ -8057,7 +8059,7 @@ body::after {
   font-family: "Inter", "Nunito", sans-serif;
   font-size: 12px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.62);
+  color: rgba(255, 246, 229, 0.68);
 }
 
 .case-top__balance {
@@ -8079,7 +8081,7 @@ body::after {
   font-family: "Inter", "Nunito", sans-serif;
   font-size: 10px;
   font-weight: 600;
-  opacity: 0.55;
+  opacity: 0.68;
 }
 
 .case-top__balance-value {
@@ -8200,7 +8202,7 @@ body::after {
   aspect-ratio: 1;
   border: 2px solid var(--case-ink);
   border-radius: 50%;
-  background: var(--case-orange);
+  background: var(--case-orange-deep);
   color: var(--case-paper);
   transform: rotate(-5deg);
 }
@@ -8252,7 +8254,7 @@ body::after {
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
-  color: rgba(23, 17, 42, 0.62);
+  color: rgba(23, 17, 42, 0.68);
 }
 
 .case-sheet__max strong {
@@ -8260,11 +8262,11 @@ body::after {
   font-size: clamp(19px, 5.4vw, 24px);
   font-weight: 700;
   line-height: 1;
-  color: var(--case-orange);
+  color: var(--case-orange-ink);
 }
 
 .case-sheet__max-star {
-  color: var(--case-orange);
+  color: var(--case-orange-ink);
   font-size: 15px;
   line-height: 1;
 }
@@ -8274,7 +8276,7 @@ body::after {
   font-family: "Inter", "Nunito", sans-serif;
   font-size: 12px;
   font-weight: 500;
-  color: rgba(23, 17, 42, 0.6);
+  color: rgba(23, 17, 42, 0.68);
 }
 
 .case-ledger {
@@ -8310,7 +8312,7 @@ body::after {
 }
 
 .case-ledger__item.is-lose {
-  color: rgba(23, 17, 42, 0.42);
+  color: rgba(23, 17, 42, 0.65);
 }
 
 .case-ledger__item.is-even {
@@ -8318,7 +8320,7 @@ body::after {
 }
 
 .case-ledger__item.is-win {
-  color: var(--case-orange);
+  color: var(--case-orange-ink);
 }
 
 .case-sheet__meta {
@@ -8329,7 +8331,7 @@ body::after {
   font-family: "Inter", "Nunito", sans-serif;
   font-size: 12px;
   font-weight: 500;
-  color: rgba(23, 17, 42, 0.62);
+  color: rgba(23, 17, 42, 0.68);
 }
 
 .case-sheet__cta {
@@ -8359,7 +8361,7 @@ body::after {
 
 .case-note {
   padding: 0 2px;
-  color: rgba(255, 246, 229, 0.54);
+  color: rgba(255, 246, 229, 0.64);
   font-family: "Inter", "Nunito", sans-serif;
   font-size: 11.5px;
   font-weight: 500;
