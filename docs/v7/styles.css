@@ -4148,7 +4148,7 @@ body::after {
 }
 
 html, body {
-  background-color: #05060a;
+  background-color: #1B1546;
 }
 
 body {
@@ -4156,8 +4156,8 @@ body {
   font-weight: 700;
   letter-spacing: 0;
   color: var(--text);
-  background-color: #05060a;
-  background-image: none;
+  background-color: #1B1546;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132'%3E%3Cg fill='%23FFD35C' fill-opacity='.13'%3E%3Cpath d='M20 10l3.2 8 8 3.2-8 3.2L20 32.4l-3.2-8-8-3.2 8-3.2z'/%3E%3Ccircle cx='92' cy='42' r='2.6'/%3E%3Ccircle cx='56' cy='102' r='2.2'/%3E%3Cpath d='M108 92l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3C/g%3E%3C/svg%3E");
   background-attachment: fixed;
 }
 
@@ -7534,19 +7534,3 @@ body::after {
   }
 }
 
-/* ==========================================================================
-   Фон приложения из версии 18.12.2026 00:15
-   Тёмная основа + синее/красное свечение, без звёздного паттерна и снегопада.
-   ========================================================================== */
-
-.app::before {
-  display: block;
-  background:
-    radial-gradient(620px 420px at 50% -12%, rgba(0, 152, 234, 0.3), transparent 70%),
-    radial-gradient(460px 340px at 104% 106%, rgba(255, 59, 92, 0.12), transparent 72%),
-    radial-gradient(300px 240px at -10% 40%, rgba(69, 193, 255, 0.08), transparent 70%);
-}
-
-.snowfall {
-  display: none;
-}

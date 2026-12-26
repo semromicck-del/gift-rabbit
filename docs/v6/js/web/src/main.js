@@ -690,8 +690,8 @@ void store.init();
 const tg = telegram();
 tg.ready();
 tg.expand();
-tg.setHeaderColor?.("#05060a");
-tg.setBackgroundColor?.("#05060a");
+tg.setHeaderColor?.("#1B1546");
+tg.setBackgroundColor?.("#1B1546");
 if (!isRealTelegram()) {
     console.info("[demo] Telegram WebApp не найден — работаем в браузере");
 }
