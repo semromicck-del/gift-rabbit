@@ -7422,24 +7422,24 @@ body::after {
 
 .snowfall__layer--far {
   background-image: url("./vendor/snowflakes.svg");
-  background-size: 250px 328px;
-  opacity: 0.34;
+  background-size: 190px 249px;
+  opacity: 0.3;
   animation: snowfallFar 38s linear infinite;
   animation-delay: -12s;
 }
 
 .snowfall__layer--mid {
   background-image: url("./vendor/snowflakes.svg");
-  background-size: 370px 486px;
-  opacity: 0.52;
+  background-size: 280px 367px;
+  opacity: 0.44;
   animation: snowfallMid 28s linear infinite;
   animation-delay: -16s;
 }
 
 .snowfall__layer--near {
   background-image: url("./vendor/snowflakes.svg");
-  background-size: 520px 683px;
-  opacity: 0.78;
+  background-size: 360px 473px;
+  opacity: 0.65;
   animation: snowfallNear 21s linear infinite;
   animation-delay: -7s;
 }
@@ -7449,7 +7449,7 @@ body::after {
     background-position: 0 0;
   }
   to {
-    background-position: 250px 328px;
+    background-position: 190px 249px;
   }
 }
 
@@ -7458,7 +7458,7 @@ body::after {
     background-position: 0 0;
   }
   to {
-    background-position: -370px 486px;
+    background-position: -280px 367px;
   }
 }
 
@@ -7467,7 +7467,7 @@ body::after {
     background-position: 0 0;
   }
   to {
-    background-position: 520px 683px;
+    background-position: 360px 473px;
   }
 }
 
