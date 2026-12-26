@@ -7652,3 +7652,68 @@ body::after {
 .case-reel__value.is-long {
   font-size: 22px;
 }
+
+.case-reel__value {
+  color: inherit;
+}
+
+/* крупный ушастый билет на экране результата */
+.case-reel__result--ticket {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 58px 0 0;
+}
+
+.case-reel__cell--result {
+  flex: none;
+  width: 160px;
+  height: 176px;
+  gap: 4px;
+  padding: 10px 8px 8px;
+  border-width: 4px;
+  border-radius: 34px 34px 42px 42px;
+  box-shadow: 0 8px 0 var(--ink);
+}
+
+.case-reel__cell--result::before {
+  inset: 10px;
+  border-radius: 26px;
+}
+
+.case-reel__cell--result .case-reel__ear {
+  top: -50px;
+  width: 38px;
+  height: 50px;
+  border-width: 4px;
+  border-radius: 26px 26px 10px 10px;
+}
+
+.case-reel__cell--result .case-reel__ear--left {
+  left: 30px;
+}
+
+.case-reel__cell--result .case-reel__ear--right {
+  right: 30px;
+}
+
+.case-reel__cell--result .case-reel__ear::after {
+  top: 12px;
+  right: 9px;
+  bottom: 10px;
+  left: 9px;
+  border-radius: 18px 18px 8px 8px;
+}
+
+.case-reel__cell--result .case-reel__star {
+  width: 54px;
+  height: 54px;
+}
+
+.case-reel__cell--result .case-reel__value {
+  font-size: 48px;
+}
+
+.case-reel__cell--result .case-reel__value.is-long {
+  font-size: 36px;
+}

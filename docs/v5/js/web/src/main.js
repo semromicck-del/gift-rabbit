@@ -1,6 +1,6 @@
 import { append, el, mount, qs } from "./dom.js";
 import { game, fmt } from "./store.js";
-import { openCaseReel, preloadCaseIcons } from "./caseReel.js";
+import { openCaseReel } from "./caseReel.js";
 import { renderScreen, tabBar } from "./screens.js";
 import { isRealTelegram, haptic, telegram } from "./telegram.js";
 import { animateDiceRoll } from "./diceScale.js";
@@ -342,7 +342,6 @@ let plinkoRunning = false;
 let coinFlipping = false;
 let caseOpening = false;
 let caseOverlayOpen = false;
-let caseIconsPreloaded = false;
 let coinAnimation = null;
 let giftAnimation = null;
 function stopGiftAnimation() {
@@ -611,10 +610,6 @@ function render() {
     mount(root, ...children);
     rollingMounted = ui.rolling;
     mountedTab = ui.tab;
-    if (ui.tab === "cases" && !caseIconsPreloaded) {
-        caseIconsPreloaded = true;
-        preloadCaseIcons();
-    }
     if (ui.tab === "coin") {
         if (!coinFlipping)
             mountCoinStill();

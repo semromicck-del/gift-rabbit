@@ -19,44 +19,23 @@ const STEP = CELL + GAP;
 const WINNER_INDEX = 18;
 const TAIL_CELLS = 9;
 const SPIN_MS = 3200;
-const STAR = '<svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 2.2l3 6.2 6.8.9-5 4.8 1.2 6.8L12 17.6 6 20.9 7.2 14 2.2 9.3 9 8.4z" fill="currentColor"/></svg>';
-// Готовые иконки для выигрышных призов
-const CASE_ICONS = {
-    "15": "./case-icons/15.webp",
-    "20": "./case-icons/20.webp",
-    "25": "./case-icons/25.webp",
-    "30": "./case-icons/30.webp",
-    "35": "./case-icons/35.webp",
-    "40": "./case-icons/40.webp",
-    "45": "./case-icons/45.webp",
-    "50": "./case-icons/50.webp",
-    "100": "./case-icons/100.webp",
-    "200": "./case-icons/200.webp",
-    "300": "./case-icons/300.webp",
-    "400": "./case-icons/400.webp",
-};
-function iconFor(amountNano) {
-    if (amountNano % 1000000000n !== 0n)
-        return null;
-    return CASE_ICONS[(amountNano / 1000000000n).toString()] ?? null;
-}
-function cell(amountNano, priceNano) {
+function cell(amountNano, priceNano, extraClass = "") {
     const win = amountNano > priceNano;
     const even = amountNano === priceNano;
     const state = win ? "is-win" : even ? "is-even" : "is-lose";
     const value = fmt(amountNano);
     const star = amountNano < priceNano ? "./star-blue.svg" : "./star.webp";
-    return el("div", { class: `case-reel__cell ${state}`, "aria-label": `${value} звёзд` }, el("span", { class: "case-reel__ear case-reel__ear--left", "aria-hidden": "true" }), el("span", { class: "case-reel__ear case-reel__ear--right", "aria-hidden": "true" }), el("img", { class: "case-reel__star", src: star, alt: "", "aria-hidden": "true" }), el("div", { class: `case-reel__value${value.length >= 4 ? " is-long" : ""}` }, value));
+    return el("div", {
+        class: `case-reel__cell ${state}${extraClass ? " " + extraClass : ""}`,
+        "aria-label": `${value} звёзд`,
+    }, el("span", { class: "case-reel__ear case-reel__ear--left", "aria-hidden": "true" }), el("span", { class: "case-reel__ear case-reel__ear--right", "aria-hidden": "true" }), el("img", { class: "case-reel__star", src: star, alt: "", "aria-hidden": "true" }), el("div", { class: `case-reel__value${value.length >= 4 ? " is-long" : ""}` }, value));
 }
 const CHEVRON = (dir) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${dir === "down" ? "M5 9l7 7 7-7" : "M5 15l7-7 7 7"}"/></svg>`;
 function prizeView(result, onClose) {
     const win = result.prizeNano > result.priceNano;
-    const icon = iconFor(result.prizeNano);
     return [
         el("div", { class: "reel__title" }, win ? "Выигрыш!" : "Приз"),
-        el("div", { class: `case-reel__result${win ? " is-win" : " is-lose"}` }, icon
-            ? el("img", { class: "case-reel__result-icon", src: icon, alt: "" })
-            : el("div", { class: "case-reel__star case-reel__star--big", html: STAR }), el("div", { class: "case-reel__result-value" }, `${fmt(result.prizeNano)} ⭐`)),
+        el("div", { class: `case-reel__result${win ? " is-win" : " is-lose"} case-reel__result--ticket` }, cell(result.prizeNano, result.priceNano, "case-reel__cell--result")),
         el("button", { class: "btn btn--primary", onClick: onClose }, "Забрать"),
     ];
 }
@@ -166,13 +145,6 @@ function openCssCaseReel(def, onClose) {
         },
     };
     return api;
-}
-/** Заранее греем картинки иконок (декодирование до анимации). */
-export function preloadCaseIcons() {
-    for (const src of Object.values(CASE_ICONS)) {
-        const img = new Image();
-        img.src = src;
-    }
 }
 export function openCaseReel(def, onClose) {
     return openCssCaseReel(def, onClose);
