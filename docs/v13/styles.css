@@ -4157,12 +4157,7 @@ body {
   letter-spacing: 0;
   color: var(--text);
   background-color: #1B1546;
-  background-image:
-    url("./vendor/rabbit-pattern.webp"),
-    radial-gradient(115% 65% at 50% -12%, rgba(255, 201, 60, 0.07), transparent 62%),
-    linear-gradient(180deg, #211957 0%, #1B1546 46%, #120D31 100%);
-  background-repeat: repeat, no-repeat, no-repeat;
-  background-size: 440px 440px, auto, auto;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132'%3E%3Cg fill='%23FFD35C' fill-opacity='.13'%3E%3Cpath d='M20 10l3.2 8 8 3.2-8 3.2L20 32.4l-3.2-8-8-3.2 8-3.2z'/%3E%3Ccircle cx='92' cy='42' r='2.6'/%3E%3Ccircle cx='56' cy='102' r='2.2'/%3E%3Cpath d='M108 92l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3C/g%3E%3C/svg%3E");
   background-attachment: fixed;
 }
 
