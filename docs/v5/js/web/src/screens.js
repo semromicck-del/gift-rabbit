@@ -403,7 +403,7 @@ export function casesScreen(snapshot, actions) {
         : el("div", { class: "case-list" }, ...snapshot.cases.map((item) => el("section", { class: "box case" }, el("div", { class: "box__top" }, el("div", { class: "box__head" }, el("div", {}, el("div", { class: "box__name" }, item.name), el("div", { class: "box__hint" }, item.hint))), el("div", { class: "box__price" }, `${fmt(item.priceNano)} ⭐`)), el("div", { class: "case__prizes" }, ...item.prizes.map((prize) => el("span", {
             class: `case__prize${prize.amountNano < item.priceNano ? " is-lose" : prize.amountNano === item.priceNano ? " is-even" : " is-win"}`,
             "aria-label": `${fmt(prize.amountNano)} звёзд`,
-        }, el("span", { class: "case__prize-star", "aria-hidden": "true" }, "⭐"), el("span", { class: "case__prize-value" }, fmt(prize.amountNano))))), el("div", { class: "box__chances" }, el("span", { class: "box__chance" }, `возврат ${(item.rtp * 100).toFixed(0)}%`), el("span", { class: "box__chance" }, `в среднем ${fmt(item.evNano)} ⭐`)), el("button", {
+        }, el("span", { class: "case__prize-value" }, fmt(prize.amountNano)), el("img", { class: "case__prize-star", src: "./star-blue.svg", alt: "", "aria-hidden": "true" })))), el("div", { class: "box__chances" }, el("span", { class: "box__chance" }, `возврат ${(item.rtp * 100).toFixed(0)}%`), el("span", { class: "box__chance" }, `в среднем ${fmt(item.evNano)} ⭐`)), el("button", {
             class: "btn btn--primary",
             disabled: snapshot.busy || undefined,
             onClick: () => {
