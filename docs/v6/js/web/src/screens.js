@@ -92,7 +92,7 @@ export function homeScreen(snapshot, actions) {
         onClick: () => actions.navigate("plinko"),
     }), tile({
         title: "Монетка",
-        subtitle: "орёл или решка",
+        subtitle: "заяц или решка",
         iconName: "dice",
         image: "./tiles/coin.webp",
         onClick: () => actions.navigate("coin"),
@@ -121,7 +121,7 @@ export function gamesScreen(snapshot, actions) {
     const items = [
         { title: "Dice", subtitle: "честный бросок", iconName: "dice", image: "./tiles/dice.webp", tab: "dice" },
         { title: "Плинко", subtitle: "шарик и лунки", iconName: "dice", image: "./tiles/plinko.webp", tab: "plinko" },
-        { title: "Монетка", subtitle: "орёл или решка", iconName: "dice", image: "./tiles/coin.webp", tab: "coin" },
+        { title: "Монетка", subtitle: "заяц или решка", iconName: "dice", image: "./tiles/coin.webp", tab: "coin" },
         { title: "Котёл", subtitle: "общий банк", iconName: "swords", image: "./tiles/pot.webp", tab: "pot" },
         { title: "Подарок", subtitle: "раз в 24 часа", iconName: "star", image: "./tiles/gift.webp", tab: "gift", className: "tile--wide" },
     ];
@@ -594,7 +594,7 @@ export function plinkoScreen(snapshot, ui, actions) {
 }
 export function coinScreen(snapshot, ui, actions) {
     const last = snapshot.lastCoin;
-    const sideName = (side) => (side === "heads" ? "Орёл" : "Решка");
+    const sideName = (side) => (side === "heads" ? "Заяц" : "Решка");
     const hasLottie = Boolean(window.lottie);
     const coin = hasLottie
         ? el("div", { class: "coin-lottie", id: "coin-anim" })
@@ -603,7 +603,7 @@ export function coinScreen(snapshot, ui, actions) {
             id: "coin",
         }, el("div", { class: "coin__face coin__face--heads" }, "О"), el("div", { class: "coin__face coin__face--tails" }, "Р"));
     const sides = [
-        { id: "heads", label: "Орёл" },
+        { id: "heads", label: "Заяц" },
         { id: "tails", label: "Решка" },
     ];
     const hint = last
