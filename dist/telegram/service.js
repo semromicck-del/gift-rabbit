@@ -283,6 +283,7 @@ export class GameService {
     // ---------- Подарок за приглашённых друзей ----------
     static FRIEND_GIFT_STARS = 150;
     static FRIEND_GIFT_FRIENDS = 2;
+    static FRIEND_JOIN_REWARD_STARS = 50;
     invitedFriends(telegramId) {
         return [...this.users.values()]
             .filter((candidate) => candidate.invitedBy === telegramId)
@@ -362,6 +363,18 @@ export class GameService {
         const inviter = this.users.get(inviterId) ?? this.ensureUser(inviterId, "Игрок");
         friend.invitedBy = inviterId;
         friend.friendJoinedAt = now;
+        if (!friend.friendJoinRewardGiven) {
+            const amountNano = BigInt(GameService.FRIEND_JOIN_REWARD_STARS) * 1000000000n;
+            this.ledger.post({
+                id: this.nextTxId("friend-join"),
+                entries: [
+                    { account: ACCOUNT.externalDeposit, delta: -amountNano },
+                    { account: ACCOUNT.userAvailable(friend.id), delta: amountNano },
+                ],
+                meta: { type: "friend_join", userId: friend.id, inviterId, stars: GameService.FRIEND_JOIN_REWARD_STARS },
+            });
+            friend.friendJoinRewardGiven = true;
+        }
         return friend;
     }
     // ---------- Плинко ----------
