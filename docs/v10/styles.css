@@ -10864,3 +10864,45 @@ body::after {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   v90 — звезда на плашке баланса заметнее
+   ========================================================================== */
+
+.topbar__balance .star-inline,
+.topbar__balance .topbar__unit {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  vertical-align: middle;
+  font-size: 0;
+  line-height: 1;
+}
+
+.topbar__balance .star-inline img {
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.4));
+  transform: rotate(-8deg);
+}
+
+.topbar__balance {
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 12px;
+}
+
+.topbar__balance .topbar__unit {
+  color: transparent;
+  position: relative;
+}
+
+.topbar__balance .topbar__unit::before {
+  content: "★";
+  color: var(--ink);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 20px;
+  line-height: 1;
+}
