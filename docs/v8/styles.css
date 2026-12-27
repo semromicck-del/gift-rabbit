@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --bg: #05060a;
   --card: rgba(255, 255, 255, 0.045);
   --stroke: rgba(255, 255, 255, 0.09);
@@ -11265,4 +11265,117 @@ body::after {
 
 .case-tile__cover {
   object-fit: cover;
+}
+
+/* ==========================================================================
+   v95 — тише шапка кейсов: баланс одной строкой и без тяжёлой рамки
+   ========================================================================== */
+
+.cases-head {
+  align-items: center;
+}
+
+.cases-head > .cases-balance {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  padding: 5px 5px 5px 9px;
+  border: 1px solid rgba(255, 246, 229, 0.14);
+  border-radius: 999px;
+  background: rgba(14, 10, 36, 0.36);
+  box-shadow: none;
+  color: var(--text);
+}
+
+.cases-head > .cases-balance .cases-balance__star {
+  width: 24px;
+  height: 24px;
+  filter: none;
+  transform: none;
+}
+
+.cases-head > .cases-balance .cases-balance__amount {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.4px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cases-head > .cases-balance .cases-balance__topup {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  margin: 0 0 0 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: none;
+  cursor: pointer;
+}
+
+/* Зона нажатия шире самого кружка. */
+.cases-head > .cases-balance .cases-balance__topup::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+.cases-head > .cases-balance .cases-balance__topup:hover {
+  background: #ffd65a;
+}
+
+.cases-head > .cases-balance .cases-balance__topup:active {
+  transform: scale(0.94);
+}
+
+.cases-head > .cases-balance .cases-balance__plus {
+  color: var(--ink);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.case-grid {
+  gap: 12px;
+}
+
+.case-tile {
+  box-shadow: 0 6px 16px rgba(14, 10, 36, 0.28);
+}
+
+/* ==========================================================================
+   v95 — live-лента без коробки: тонкая строка, не спорит с контентом
+   ========================================================================== */
+
+.live-wins {
+  min-height: 26px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.live-wins__label {
+  padding: 0 10px 0 2px;
+  border-right: 1px solid rgba(255, 246, 229, 0.14);
+  background: transparent;
+  color: var(--gold);
+}
+
+.live-wins__empty {
+  padding: 0 10px;
+  font-weight: 600;
 }
