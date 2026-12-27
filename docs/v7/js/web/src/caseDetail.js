@@ -12,6 +12,7 @@ export function openCaseDetail(def, balance, actions) {
     const featured = sorted.slice(0, 4);
     const affordable = balance >= def.priceNano;
     const shortfall = def.priceNano - balance;
+    const averageStars = (Number(def.evNano) / 1_000_000_000).toFixed(2);
     let closed = false;
     const close = () => {
         if (closed)
@@ -49,7 +50,7 @@ export function openCaseDetail(def, balance, actions) {
         role: "dialog",
         "aria-modal": "true",
         "aria-labelledby": "case-detail-title",
-    }, el("header", { class: "case-detail__head" }, el("h2", { class: "case-detail__title", id: "case-detail-title" }, def.name), closeButton), el("div", { class: "case-detail__featured" }, ...featured.map((prize) => prizeCard(prize.amountNano, def.priceNano, "case-detail__feature"))), el("div", { class: "case-detail__purchase" }, priceRow, el("div", { class: "case-detail__meta" }, `возврат ${(def.rtp * 100).toFixed(0)}%`, el("span", { class: "case-detail__meta-dot", "aria-hidden": "true" }, "·"), `средний ★ ${fmt(def.evNano)}`), cta), el("div", { class: "case-detail__prizes-head" }, el("h3", { class: "case-detail__prizes-title" }, "Возможные призы"), el("span", { class: "case-detail__count" }, String(def.prizes.length))), el("div", { class: "case-detail__prizes" }, ...sorted.map((prize) => prizeCard(prize.amountNano, def.priceNano, "case-detail__prize"))));
+    }, el("header", { class: "case-detail__head" }, el("h2", { class: "case-detail__title", id: "case-detail-title" }, def.name), closeButton), el("div", { class: "case-detail__featured" }, ...featured.map((prize) => prizeCard(prize.amountNano, def.priceNano, "case-detail__feature"))), el("div", { class: "case-detail__purchase" }, priceRow, el("div", { class: "case-detail__meta" }, `возврат ${(def.rtp * 100).toFixed(0)}%`, el("span", { class: "case-detail__meta-dot", "aria-hidden": "true" }, "·"), `средний ★ ${averageStars}`), cta), el("div", { class: "case-detail__prizes-head" }, el("h3", { class: "case-detail__prizes-title" }, "Возможные призы"), el("span", { class: "case-detail__count" }, String(def.prizes.length))), el("div", { class: "case-detail__prizes" }, ...sorted.map((prize) => prizeCard(prize.amountNano, def.priceNano, "case-detail__prize"))));
     const overlay = el("div", {
         class: "case-detail-overlay",
         onClick: (event) => {
