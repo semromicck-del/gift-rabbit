@@ -10226,20 +10226,20 @@ body::after {
 }
 
 /* ==========================================================================
-   v84 — снег на блоках: разные шапки сугробов
+   v85 — снег лежит по верхней границе и мультяшно стекает вниз
    ========================================================================== */
 
 .snow-cap {
   position: absolute;
-  top: -2px;
+  top: 0;
   right: 0;
   left: 0;
   z-index: 4;
   display: block;
-  height: 15px;
+  height: 18px;
   color: #fff;
   pointer-events: none;
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35));
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.55));
 }
 
 .snow-cap svg {
@@ -10248,28 +10248,11 @@ body::after {
   height: 100%;
 }
 
-.snow-cap--0 { height: 14px; opacity: 0.96; }
-.snow-cap--1 { height: 18px; opacity: 0.95; }
-.snow-cap--2 { height: 16px; opacity: 0.96; }
-.snow-cap--3 { height: 20px; opacity: 0.94; }
-.snow-cap--4 { height: 15px; opacity: 0.97; }
-
-.snow-cap--1 svg { transform: scaleX(-1); }
-.snow-cap--3 svg { transform: scaleX(-1) scaleY(1.08); }
-
-.snow-cap--2::after,
-.snow-cap--4::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  width: 5px;
-  height: 7px;
-  border-radius: 0 0 5px 5px;
-  background: #fff;
-}
-
-.snow-cap--2::after { left: 24%; }
-.snow-cap--4::after { right: 27%; width: 4px; height: 5px; }
+.snow-cap--0 { height: 18px; }
+.snow-cap--1 { height: 23px; }
+.snow-cap--2 { height: 26px; }
+.snow-cap--3 { height: 20px; }
+.snow-cap--4 { height: 22px; }
 
 .hero,
 .balance,
@@ -10278,7 +10261,8 @@ body::after {
 .case-tile,
 .case-detail,
 .reel,
-.case-reel__window {
+.case-reel__window,
+.reel__body {
   position: relative;
 }
 
@@ -10287,131 +10271,39 @@ body::after {
 .tile > .snow-cap,
 .gift-card > .snow-cap,
 .case-tile > .snow-cap {
-  z-index: 3;
-}
-
-.case-tile > .snow-cap {
-  height: 16px;
-  z-index: 4;
-}
-
-.case-tile--1 > .snow-cap,
-.case-tile--5 > .snow-cap {
-  height: 20px;
-}
-
-.case-tile--2 > .snow-cap,
-.case-tile--6 > .snow-cap {
-  height: 14px;
-}
-
-.tile--snow-0 > .snow-cap { height: 13px; }
-.tile--snow-1 > .snow-cap { height: 17px; }
-.tile--snow-2 > .snow-cap { height: 20px; }
-.tile--snow-3 > .snow-cap { height: 15px; }
-.tile--snow-4 > .snow-cap { height: 18px; }
-
-.tile--wide > .snow-cap { height: 19px; }
-
-.hero > .snow-cap { height: 17px; }
-.balance > .snow-cap { height: 16px; }
-.gift-card > .snow-cap { height: 20px; }
-
-.case-detail > .snow-cap {
-  z-index: 6;
-  height: 18px;
-  border-radius: 24px 24px 0 0;
-}
-
-.reel > .snow-cap {
-  z-index: 3;
-  height: 17px;
-}
-
-.case-reel__window > .snow-cap {
-  z-index: 3;
-  height: 18px;
-  border-radius: 16px 16px 0 0;
-}
-
-.reel__body > .snow-cap {
-  z-index: 3;
-  top: -2px;
-  height: 17px;
-}
-
-.case-tile--cover > .snow-cap {
-  z-index: 4;
-}
-
-.case-tile--cover::after {
-  content: "";
-  position: absolute;
   top: 0;
-  right: 0;
-  left: 0;
-  z-index: 3;
-  height: 28px;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent);
+  z-index: 4;
 }
 
-/* Снег должен читаться как настоящая шапка с острыми выступами. */
-.snow-cap--0 { height: 22px; }
-.snow-cap--1 { height: 26px; }
-.snow-cap--2 { height: 29px; }
-.snow-cap--3 { height: 23px; }
-.snow-cap--4 { height: 25px; }
+.hero > .snow-cap { height: 22px; }
+.balance > .snow-cap { height: 19px; }
+.gift-card > .snow-cap { height: 24px; }
 
-.case-tile > .snow-cap { height: 22px; }
+.tile--snow-0 > .snow-cap { height: 18px; }
+.tile--snow-1 > .snow-cap { height: 22px; }
+.tile--snow-2 > .snow-cap { height: 25px; }
+.tile--snow-3 > .snow-cap { height: 19px; }
+.tile--snow-4 > .snow-cap { height: 23px; }
+.tile--wide > .snow-cap { height: 24px; }
+
+.case-tile > .snow-cap { height: 20px; }
 .case-tile--1 > .snow-cap,
-.case-tile--5 > .snow-cap { height: 27px; }
+.case-tile--5 > .snow-cap { height: 25px; }
 .case-tile--2 > .snow-cap,
-.case-tile--6 > .snow-cap { height: 21px; }
+.case-tile--6 > .snow-cap { height: 18px; }
 
-.tile--snow-0 > .snow-cap { height: 20px; }
-.tile--snow-1 > .snow-cap { height: 24px; }
-.tile--snow-2 > .snow-cap { height: 27px; }
-.tile--snow-3 > .snow-cap { height: 21px; }
-.tile--snow-4 > .snow-cap { height: 25px; }
-.tile--wide > .snow-cap { height: 26px; }
-
-.hero > .snow-cap { height: 24px; }
-.balance > .snow-cap { height: 22px; }
-.gift-card > .snow-cap { height: 27px; }
-.reel > .snow-cap { height: 24px; }
-.reel__body > .snow-cap { height: 24px; }
-.case-reel__window > .snow-cap { height: 25px; }
+.reel > .snow-cap { height: 20px; }
+.reel__body > .snow-cap { height: 20px; }
+.case-reel__window > .snow-cap { height: 21px; }
 
 .case-tile > .case-tile__price {
   top: 44px;
 }
 
-.case-tile > .snow-cap {
-  pointer-events: none;
+.tile > .snow-cap + .tile__art {
+  margin-top: -2px;
 }
 
-.case-tile__cover {
-  z-index: 0;
-}
-
-.case-tile__price {
-  z-index: 5;
-}
-
-.case-tile__name {
-  z-index: 5;
-}
-
-/* Одинаково заметный снег на канонических поверхностях приложения. */
-.balance > .snow-cap,
-.hero > .snow-cap,
-.tile > .snow-cap,
-.gift-card > .snow-cap,
-.case-tile > .snow-cap,
-.reel > .snow-cap,
-.case-reel__window > .snow-cap {
-  display: block;
-  color: #fff;
-  background: transparent;
+.case-tile--cover::after {
+  height: 30px;
 }
