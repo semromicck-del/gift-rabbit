@@ -9370,3 +9370,122 @@ body::after {
     linear-gradient(180deg, transparent 48%, rgba(14, 10, 36, 0.82) 100%),
     linear-gradient(90deg, rgba(14, 10, 36, 0.35) 0%, transparent 48%);
 }
+
+/* ==========================================================================
+   v78 — минималистичные карточки призов
+   ========================================================================== */
+
+.case-prize-card {
+  display: block;
+  padding: 0;
+  border: 1px solid rgba(255, 246, 229, 0.1);
+  border-radius: 16px;
+  background: var(--card-3);
+  box-shadow: none;
+  color: var(--text);
+}
+
+.case-prize-card[class*="is-tier-"],
+.case-reel__cell.case-prize-card[class*="is-tier-"] {
+  background: var(--card-3);
+}
+
+.case-prize-card.is-tier-top,
+.case-reel__cell.case-prize-card.is-tier-top {
+  border-color: rgba(255, 201, 60, 0.42);
+}
+
+.case-prize-card__mark {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 1;
+  color: var(--faint);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.case-prize-card.is-tier-top .case-prize-card__mark,
+.case-prize-card.is-tier-win .case-prize-card__mark {
+  color: var(--gold);
+}
+
+.case-prize-card.is-tier-even .case-prize-card__mark {
+  color: var(--ton-light);
+}
+
+.case-prize-card.is-tier-loss .case-prize-card__mark {
+  color: var(--faint);
+}
+
+.case-prize-card__value {
+  position: absolute;
+  z-index: 1;
+  top: auto;
+  right: 8px;
+  bottom: 8px;
+  left: 9px;
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: clamp(14px, 4.7vw, 21px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.case-prize-card.is-tier-loss .case-prize-card__value {
+  color: var(--muted);
+}
+
+.case-detail__featured .case-prize-card__mark {
+  top: 7px;
+  left: 7px;
+  font-size: 10px;
+}
+
+.case-detail__featured .case-prize-card__value {
+  right: 6px;
+  bottom: 6px;
+  left: 7px;
+  font-size: clamp(11px, 3.6vw, 15px);
+  letter-spacing: -0.2px;
+}
+
+.case-reel__cell .case-prize-card__mark {
+  top: 7px;
+  left: 7px;
+  font-size: 11px;
+}
+
+.case-reel__cell .case-prize-card__value {
+  right: 6px;
+  bottom: 6px;
+  left: 7px;
+  font-size: 17px;
+  letter-spacing: -0.6px;
+}
+
+.case-reel__cell--result .case-prize-card__mark {
+  top: 15px;
+  left: 16px;
+  font-size: 22px;
+}
+
+.case-reel__cell--result .case-prize-card__value {
+  right: 14px;
+  bottom: 14px;
+  left: 16px;
+  font-size: clamp(28px, 10vw, 38px);
+  letter-spacing: -1.2px;
+}

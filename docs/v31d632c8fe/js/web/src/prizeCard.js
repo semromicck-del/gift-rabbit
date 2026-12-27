@@ -20,5 +20,5 @@ export function prizeCard(amountNano, priceNano, extraClass = "") {
     return el("div", {
         class: `case-prize-card ${state} ${tier}${extraClass ? " " + extraClass : ""}`,
         "aria-label": `${fmt(amountNano)} звёзд`,
-    }, el("span", { class: "case-prize-card__value", "aria-hidden": "true" }, el("span", { class: "case-prize-card__value-star" }, "★"), fmt(amountNano)), el("span", { class: "case-prize-card__star", "aria-hidden": "true" }, isLoss ? "☆" : "★"));
+    }, el("span", { class: "case-prize-card__mark", "aria-hidden": "true" }, isLoss ? "☆" : "★"), el("span", { class: "case-prize-card__value" }, fmt(amountNano)));
 }
