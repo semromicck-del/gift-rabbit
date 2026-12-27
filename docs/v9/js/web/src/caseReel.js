@@ -11,12 +11,12 @@ import { fmt } from "./store.js";
 import { prizeCard } from "./prizeCard.js";
 const LOTTIE_PATH = "./prize-roulette.json";
 const LOTTIE_TIMEOUT_MS = 3400;
-const CELL = 92;
+const CELL = 84;
 const GAP = 10;
-const STEP = CELL + GAP;
 // Лента не должна превышать лимит размера слоя на мобильных (~4096 px):
-// 34 ячейки * 98 px ≈ 3332 px — весь путь помещается.
-// Меньше путь и больше времени — меньше пикселей на кадр, плавнее движение.
+// 28 ячеек * 94 px ≈ 2632 px — весь путь помещается.
+// Ширина и зазор дополнительно измеряются по DOM, чтобы остановка не
+// разъезжалась после смены CSS-размера карточек.
 const WINNER_INDEX = 18;
 const TAIL_CELLS = 9;
 const SPIN_MS = 3200;
@@ -86,16 +86,27 @@ function openCssCaseReel(def, onClose) {
     const body = el("div", { class: "reel__body" }, el("div", { class: "reel__title" }, def.name), windowEl, el("div", { class: "reel__hint" }, `Цена ${fmt(def.priceNano)} ★`));
     const overlay = el("div", { class: "reel-overlay" }, el("div", { class: "reel" }, body));
     document.body.append(overlay);
-    // центрируем по фактической ширине окна, а не по ширине экрана
+    // Остановка должна попадать ровно в центр окна. Берём фактические
+    // размеры из DOM: CSS-размер карточки уже менялся, и константы
+    // больше нельзя использовать для расчёта шага.
+    const firstCell = strip.children[0];
+    const measuredCell = firstCell?.getBoundingClientRect().width ?? 0;
+    const cellWidth = measuredCell > 0 ? measuredCell : CELL;
+    const stripStyle = getComputedStyle(strip);
+    const rawGap = stripStyle.columnGap && stripStyle.columnGap !== "normal"
+        ? stripStyle.columnGap
+        : stripStyle.gap;
+    const gap = Number.parseFloat(rawGap) || GAP;
+    const step = cellWidth + gap;
     const windowWidth = windowEl.clientWidth || Math.min(window.innerWidth, 480);
-    strip.style.paddingLeft = `${Math.max(0, (windowWidth - CELL) / 2)}px`;
+    strip.style.paddingLeft = `${Math.max(0, (windowWidth - cellWidth) / 2)}px`;
     let closed = false;
     const api = {
         play(prizeNano) {
             const winnerCell = strip.children[WINNER_INDEX];
             const fresh = cell(prizeNano, def.priceNano);
             winnerCell.replaceWith(fresh);
-            const offset = WINNER_INDEX * STEP;
+            const offset = WINNER_INDEX * step;
             strip.style.transition = "none";
             strip.style.transform = "translate3d(0,0,0)";
             // Двухфазный ход: быстрый разгон, затем длинное мягкое торможение.
