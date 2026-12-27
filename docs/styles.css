@@ -10475,3 +10475,130 @@ body::after {
   text-indent: 0;
   letter-spacing: 0;
 }
+
+/* ==========================================================================
+   v87 — карточка приза: единая колоночная сетка, звезда и число по центру
+   ========================================================================== */
+
+.case-prize-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 8px 8px;
+  text-align: center;
+}
+
+.case-prize-card > .case-prize-card__icon {
+  position: static;
+  display: block;
+  order: 0;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto;
+  flex: 0 0 auto;
+}
+
+.case-prize-card > .case-prize-card__value {
+  position: static;
+  inset: auto;
+  order: 1;
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  transform: none;
+  text-align: center;
+  text-indent: 0;
+  letter-spacing: 0;
+  font-size: clamp(17px, 5.2vw, 24px);
+  line-height: 1;
+}
+
+.case-detail__featured > .case-prize-card > .case-prize-card__icon {
+  position: static;
+  order: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0 auto;
+}
+
+.case-detail__featured > .case-prize-card {
+  gap: 5px;
+  padding: 7px 5px 6px;
+}
+
+.case-detail__featured > .case-prize-card > .case-prize-card__value {
+  position: static;
+  inset: auto;
+  order: 1;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  padding: 0;
+  transform: none;
+  text-align: center;
+  letter-spacing: 0;
+  font-size: clamp(11px, 3.6vw, 15px);
+  line-height: 1;
+}
+
+.case-reel__cell.case-prize-card {
+  gap: 4px;
+  padding: 7px 5px 6px;
+}
+
+.case-reel__cell.case-prize-card > .case-prize-card__icon {
+  position: static;
+  order: 0;
+  width: 24px;
+  height: 24px;
+  margin: 0 auto;
+}
+
+.case-reel__cell.case-prize-card > .case-prize-card__value {
+  position: static;
+  inset: auto;
+  order: 1;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  padding: 0;
+  transform: none;
+  text-align: center;
+  letter-spacing: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.case-reel__cell--result.case-prize-card {
+  gap: 12px;
+  padding: 20px 14px 16px;
+}
+
+.case-reel__cell--result.case-prize-card > .case-prize-card__icon {
+  position: static;
+  order: 0;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto;
+}
+
+.case-reel__cell--result.case-prize-card > .case-prize-card__value {
+  position: static;
+  inset: auto;
+  order: 1;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  padding: 0;
+  transform: none;
+  text-align: center;
+  letter-spacing: 0;
+  font-size: clamp(30px, 10vw, 40px);
+  line-height: 1;
+}
