@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --bg: #05060a;
   --card: rgba(255, 255, 255, 0.045);
   --stroke: rgba(255, 255, 255, 0.09);
@@ -10908,7 +10908,7 @@ body::after {
   content: "";
   position: absolute;
   inset: 1px;
-  background: url("./star.webp") center / contain no-repeat;
+  background: url("../star.webp") center / contain no-repeat;
   transform: rotate(-10deg);
   filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.38));
 }
@@ -10916,3 +10916,4 @@ body::after {
 .topbar__unit .star-inline {
   display: none;
 }
+
