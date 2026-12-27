@@ -10382,3 +10382,23 @@ body::after {
 .reel > .snow-cap { height: 24px; }
 .reel__body > .snow-cap { height: 24px; }
 .case-reel__window > .snow-cap { height: 25px; }
+
+.case-tile > .case-tile__price {
+  top: 44px;
+}
+
+.case-tile > .snow-cap {
+  pointer-events: none;
+}
+
+.case-tile__cover {
+  z-index: 0;
+}
+
+.case-tile__price {
+  z-index: 5;
+}
+
+.case-tile__name {
+  z-index: 5;
+}
