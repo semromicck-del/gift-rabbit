@@ -11070,3 +11070,11 @@ body::after {
 .balance > .snow-cap {
   height: 20px;
 }
+
+.balance__fair {
+  color: var(--muted);
+}
+
+.balance__label {
+  color: var(--text);
+}
