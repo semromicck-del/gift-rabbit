@@ -9768,3 +9768,13 @@ body::after {
   font-size: clamp(30px, 10vw, 40px);
   letter-spacing: -1.2px;
 }
+
+.case-prize-card.is-tier-top .case-prize-card__value,
+.case-prize-card.is-tier-win .case-prize-card__value,
+.case-prize-card.is-tier-even .case-prize-card__value {
+  color: var(--text);
+}
+
+.case-prize-card.is-tier-top .case-prize-card__star {
+  color: var(--gold);
+}
