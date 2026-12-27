@@ -8687,7 +8687,7 @@ body::after {
   pointer-events: none;
   background:
     radial-gradient(circle at 78% 14%, rgba(255, 255, 255, 0.18), transparent 28%),
-    linear-gradient(180deg, transparent 42%, rgba(14, 10, 36, 0.78) 100%);
+    linear-gradient(180deg, transparent 40%, rgba(14, 10, 36, 0.84) 100%);
 }
 
 .case-tile__art {
@@ -9276,7 +9276,7 @@ body::after {
 }
 
 .case-detail__meta {
-  color: var(--faint);
+  color: var(--muted);
 }
 
 .case-detail__cta {
