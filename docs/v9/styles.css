@@ -10452,3 +10452,13 @@ body::after {
   letter-spacing: -1.2px;
   text-shadow: 0 2px 0 var(--ink);
 }
+
+.case-prize-card.is-tier-top .case-prize-card__value,
+.case-prize-card.is-tier-win .case-prize-card__value,
+.case-prize-card.is-tier-even .case-prize-card__value {
+  color: var(--text);
+}
+
+.case-prize-card.is-tier-top .case-prize-card__icon {
+  filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.45));
+}
