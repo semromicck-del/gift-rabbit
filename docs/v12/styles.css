@@ -10462,3 +10462,16 @@ body::after {
 .case-prize-card.is-tier-top .case-prize-card__icon {
   filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.45));
 }
+
+.case-prize-card__value,
+.case-detail__featured .case-prize-card__value,
+.case-reel__cell .case-prize-card__value,
+.case-reel__cell--result .case-prize-card__value {
+  display: block;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  text-align: center;
+  text-indent: 0;
+  letter-spacing: 0;
+}
