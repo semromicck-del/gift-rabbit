@@ -10602,3 +10602,18 @@ body::after {
   font-size: clamp(30px, 10vw, 40px);
   line-height: 1;
 }
+
+/* Последняя тонкая проверка: сбрасываем остаточные отступы и ширины. */
+.case-prize-card > .case-prize-card__value,
+.case-detail__featured > .case-prize-card > .case-prize-card__value,
+.case-reel__cell > .case-prize-card > .case-prize-card__value,
+.case-reel__cell--result > .case-prize-card > .case-prize-card__value {
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  margin-left: auto;
+  margin-right: auto;
+  justify-self: center;
+  align-self: center;
+}
