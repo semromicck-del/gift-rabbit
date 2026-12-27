@@ -2,7 +2,7 @@
  * Экраны мини-аппа. Чистые функции: состояние -> DOM.
  * Никаких фреймворков — только el() и данные из стора.
  */
-import { el } from "./dom.js";
+import { el, snowCap } from "./dom.js";
 import { fmt, } from "./store.js";
 import { haptic, telegramUser } from "./telegram.js";
 import { openCaseDetail } from "./caseDetail.js";
@@ -34,7 +34,7 @@ export function tabBar(active, actions) {
     }, icon(item.icon), el("span", {}, item.label))));
 }
 function balanceCard(snapshot, actions) {
-    return el("section", { class: "balance" }, el("div", { class: "balance__top" }, el("span", { class: "balance__label" }, "Баланс"), el("span", { class: "balance__badge" }, "⭐")), el("div", { class: "balance__value" }, fmt(snapshot.balance)), el("div", { class: "balance__actions" }, el("button", {
+    return el("section", { class: "balance" }, snowCap(3), el("div", { class: "balance__top" }, el("span", { class: "balance__label" }, "Баланс"), el("span", { class: "balance__badge" }, "⭐")), el("div", { class: "balance__value" }, fmt(snapshot.balance)), el("div", { class: "balance__actions" }, el("button", {
         class: "deposit-cta balance__topup",
         type: "button",
         onClick: () => {
@@ -45,9 +45,9 @@ function balanceCard(snapshot, actions) {
 }
 function tile(opts) {
     return el("button", {
-        class: `tile${opts.soon ? " is-soon" : ""}${opts.image ? " tile--art" : ""}${opts.className ? " " + opts.className : ""}`,
+        class: `tile${opts.soon ? " is-soon" : ""}${opts.image ? " tile--art" : ""}${opts.snow !== undefined ? ` tile--snow-${opts.snow}` : ""}${opts.className ? " " + opts.className : ""}`,
         onClick: opts.soon ? () => haptic("error") : opts.onClick,
-    }, opts.image ? el("img", { class: "tile__art", src: opts.image, alt: "" }) : el("div", { class: "tile__icon" }, icon(opts.iconName)), el("div", { class: "tile__body" }, el("div", { class: "tile__title" }, opts.title), el("div", { class: "tile__sub" }, opts.soon ? "скоро" : opts.subtitle)));
+    }, opts.snow !== undefined ? snowCap(opts.snow) : "", opts.image ? el("img", { class: "tile__art", src: opts.image, alt: "" }) : el("div", { class: "tile__icon" }, icon(opts.iconName)), el("div", { class: "tile__body" }, el("div", { class: "tile__title" }, opts.title), el("div", { class: "tile__sub" }, opts.soon ? "скоро" : opts.subtitle)));
 }
 export function homeScreen(snapshot, actions) {
     const tgUser = telegramUser();
@@ -56,7 +56,7 @@ export function homeScreen(snapshot, actions) {
     let heroTapTimer = null;
     return el("div", { class: "screen" }, el("header", { class: "topbar" }, el("div", { class: "topbar__brand" }, tgUser.photo_url
         ? el("span", { class: "topbar__avatar" }, el("img", { src: tgUser.photo_url, alt: "" }))
-        : el("span", { class: "topbar__avatar topbar__avatar--fallback" }, initials), el("span", { class: "topbar__name" }, nickname)), el("div", { class: "topbar__balance" }, el("span", { class: "topbar__sum" }, fmt(snapshot.balance)), el("span", { class: "topbar__unit" }, "⭐"))), el("section", { class: "hero" }, el("div", {
+        : el("span", { class: "topbar__avatar topbar__avatar--fallback" }, initials), el("span", { class: "topbar__name" }, nickname)), el("div", { class: "topbar__balance" }, el("span", { class: "topbar__sum" }, fmt(snapshot.balance)), el("span", { class: "topbar__unit" }, "⭐"))), el("section", { class: "hero" }, snowCap(0), el("div", {
         class: "hero__art",
         onClick: (event) => {
             haptic("medium");
@@ -84,30 +84,35 @@ export function homeScreen(snapshot, actions) {
         iconName: "star",
         image: "./tiles/gift.webp",
         className: "tile--wide",
+        snow: 1,
         onClick: () => actions.navigate("gift"),
     }), tile({
         title: "Плинко",
         subtitle: "8–12 рядов",
         iconName: "dice",
         image: "./tiles/plinko.webp",
+        snow: 2,
         onClick: () => actions.navigate("plinko"),
     }), tile({
         title: "Монетка",
         subtitle: "заяц или решка",
         iconName: "dice",
         image: "./tiles/coin.webp",
+        snow: 3,
         onClick: () => actions.navigate("coin"),
     }), tile({
         title: "Dice",
         subtitle: "честный бросок",
         iconName: "dice",
         image: "./tiles/dice.webp",
+        snow: 4,
         onClick: () => actions.navigate("dice"),
     }), tile({
         title: "Котёл",
         subtitle: "общий банк",
         iconName: "swords",
         image: "./tiles/pot.webp",
+        snow: 0,
         onClick: () => actions.navigate("pot"),
     }), tile({
         title: "Кейсы",
@@ -115,6 +120,7 @@ export function homeScreen(snapshot, actions) {
         iconName: "star",
         image: "./tiles/cases.webp",
         className: "tile--wide",
+        snow: 1,
         onClick: () => actions.navigate("cases"),
     })));
 }
@@ -226,7 +232,7 @@ export function giftScreen(snapshot, actions) {
     const nextAt = gift?.nextAt ?? null;
     const remaining = nextAt ? nextAt - Date.now() : 0;
     const available = remaining <= 0;
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Бесплатный подарок"), el("span", { class: "screen__hint" }, "24 часа")), el("section", { class: "gift-card" }, el("div", { class: "gift-card__glow" }), el("div", { class: "gift-card__media", id: "gift-anim" }, el("img", { class: "gift-card__img", src: "./tiles/gift.webp", alt: "" })), el("div", { class: "gift-card__title" }, available ? "Подарок ждёт" : "Подарок получен"), el("div", { class: "gift-card__text" }, available
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Бесплатный подарок"), el("span", { class: "screen__hint" }, "24 часа")), el("section", { class: "gift-card" }, snowCap(2), el("div", { class: "gift-card__glow" }), el("div", { class: "gift-card__media", id: "gift-anim" }, el("img", { class: "gift-card__img", src: "./tiles/gift.webp", alt: "" })), el("div", { class: "gift-card__title" }, available ? "Подарок ждёт" : "Подарок получен"), el("div", { class: "gift-card__text" }, available
         ? `Заберите подарок от ${min} до ${max} ⭐. Следующий — через 24 часа.`
         : "Следующий подарок будет доступен через"), available
         ? null
@@ -446,7 +452,7 @@ export function casesScreen(snapshot, actions) {
                     haptic("medium");
                     openCaseDetail(item, snapshot.balance, actions);
                 },
-            }, ...media, el("span", { class: "case-tile__price" }, el("span", { class: "case-tile__price-star", "aria-hidden": "true" }, "★"), fmt(item.priceNano)), el("span", { class: "case-tile__name" }, item.name.toUpperCase()));
+            }, snowCap(index), ...media, el("span", { class: "case-tile__price" }, el("span", { class: "case-tile__price-star", "aria-hidden": "true" }, "★"), fmt(item.priceNano)), el("span", { class: "case-tile__name" }, item.name.toUpperCase()));
         }));
     return el("div", { class: "screen cases-screen" }, header, grid);
 }

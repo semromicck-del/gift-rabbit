@@ -10224,3 +10224,134 @@ body::after {
   width: 10px;
   height: 10px;
 }
+
+/* ==========================================================================
+   v84 — снег на блоках: разные шапки сугробов
+   ========================================================================== */
+
+.snow-cap {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  left: 0;
+  z-index: 4;
+  display: block;
+  height: 15px;
+  color: #fff;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35));
+}
+
+.snow-cap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.snow-cap--0 { height: 14px; opacity: 0.96; }
+.snow-cap--1 { height: 18px; opacity: 0.95; }
+.snow-cap--2 { height: 16px; opacity: 0.96; }
+.snow-cap--3 { height: 20px; opacity: 0.94; }
+.snow-cap--4 { height: 15px; opacity: 0.97; }
+
+.snow-cap--1 svg { transform: scaleX(-1); }
+.snow-cap--3 svg { transform: scaleX(-1) scaleY(1.08); }
+
+.snow-cap--2::after,
+.snow-cap--4::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: 5px;
+  height: 7px;
+  border-radius: 0 0 5px 5px;
+  background: #fff;
+}
+
+.snow-cap--2::after { left: 24%; }
+.snow-cap--4::after { right: 27%; width: 4px; height: 5px; }
+
+.hero,
+.balance,
+.tile,
+.gift-card,
+.case-tile,
+.case-detail,
+.reel,
+.case-reel__window {
+  position: relative;
+}
+
+.hero > .snow-cap,
+.balance > .snow-cap,
+.tile > .snow-cap,
+.gift-card > .snow-cap,
+.case-tile > .snow-cap {
+  z-index: 3;
+}
+
+.case-tile > .snow-cap {
+  height: 16px;
+  z-index: 4;
+}
+
+.case-tile--1 > .snow-cap,
+.case-tile--5 > .snow-cap {
+  height: 20px;
+}
+
+.case-tile--2 > .snow-cap,
+.case-tile--6 > .snow-cap {
+  height: 14px;
+}
+
+.tile--snow-0 > .snow-cap { height: 13px; }
+.tile--snow-1 > .snow-cap { height: 17px; }
+.tile--snow-2 > .snow-cap { height: 20px; }
+.tile--snow-3 > .snow-cap { height: 15px; }
+.tile--snow-4 > .snow-cap { height: 18px; }
+
+.tile--wide > .snow-cap { height: 19px; }
+
+.hero > .snow-cap { height: 17px; }
+.balance > .snow-cap { height: 16px; }
+.gift-card > .snow-cap { height: 20px; }
+
+.case-detail > .snow-cap {
+  z-index: 6;
+  height: 18px;
+  border-radius: 24px 24px 0 0;
+}
+
+.reel > .snow-cap {
+  z-index: 3;
+  height: 17px;
+}
+
+.case-reel__window > .snow-cap {
+  z-index: 3;
+  height: 18px;
+  border-radius: 16px 16px 0 0;
+}
+
+.reel__body > .snow-cap {
+  z-index: 3;
+  top: -2px;
+  height: 17px;
+}
+
+.case-tile--cover > .snow-cap {
+  z-index: 4;
+}
+
+.case-tile--cover::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  height: 28px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent);
+}
