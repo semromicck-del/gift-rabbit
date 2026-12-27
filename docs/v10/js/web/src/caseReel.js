@@ -9,6 +9,7 @@
 import { el, clear } from "./dom.js";
 import { fmt } from "./store.js";
 import { prizeCard } from "./prizeCard.js";
+import { haptic } from "./telegram.js";
 const LOTTIE_PATH = "./prize-roulette.json";
 const LOTTIE_TIMEOUT_MS = 3400;
 const CELL = 84;
@@ -19,7 +20,9 @@ const GAP = 10;
 // разъезжалась после смены CSS-размера карточек.
 const WINNER_INDEX = 18;
 const TAIL_CELLS = 9;
-const SPIN_MS = 3200;
+const SPIN_EASING = "cubic-bezier(0.16, 0.55, 0.14, 1)";
+const FINISH_EASING = "cubic-bezier(0.22, 0.5, 0.22, 1)";
+const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 function cell(amountNano, priceNano, extraClass = "") {
     return prizeCard(amountNano, priceNano, `case-reel__cell${extraClass ? " " + extraClass : ""}`);
 }
@@ -106,33 +109,67 @@ function openCssCaseReel(def, onClose) {
             const winnerCell = strip.children[WINNER_INDEX];
             const fresh = cell(prizeNano, def.priceNano);
             winnerCell.replaceWith(fresh);
-            const offset = WINNER_INDEX * step;
-            strip.style.transition = "none";
-            strip.style.transform = "translate3d(0,0,0)";
-            // Двухфазный ход: быстрый разгон, затем длинное мягкое торможение.
-            if (typeof strip.animate === "function") {
-                // Одна плавная кривая на весь полёт: быстрый старт и длинное
-                // торможение. Без промежуточных keyframes, чтобы лента не
-                // «подкручивалась» в середине.
+            const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+            // Последние 1–2 карточки лента проходит отдельной, очень медленной
+            // фазой. Перед этим — короткая пауза, чтобы казалось, будто рулетка
+            // почти остановилась. Финальная точка в карточке тоже случайная:
+            // выигрыш не всегда приземляется ровно по центру.
+            const preDistance = reduceMotion ? 0 : Math.random() < 0.45 ? 2 : 1;
+            const stopShift = reduceMotion
+                ? 0
+                : (Math.random() * 2 - 1) * cellWidth * 0.28;
+            const preOffset = (WINNER_INDEX - preDistance) * step;
+            const finalOffset = WINNER_INDEX * step + stopShift;
+            const spinMs = reduceMotion ? 160 : 2300 + Math.random() * 600;
+            const pauseMs = reduceMotion ? 0 : 240 + Math.random() * 220;
+            const finishMs = reduceMotion ? 140 : 700 + Math.random() * 300;
+            const animateStrip = (from, to, duration, easing) => {
+                strip.style.transform = `translate3d(${-from}px,0,0)`;
                 const animation = strip.animate([
-                    { transform: "translate3d(0,0,0)" },
-                    { transform: `translate3d(${-offset}px,0,0)` },
-                ], { duration: SPIN_MS, easing: "cubic-bezier(0.22, 0.55, 0.2, 1)", fill: "forwards" });
+                    { transform: `translate3d(${-from}px,0,0)` },
+                    { transform: `translate3d(${-to}px,0,0)` },
+                ], { duration, easing, fill: "forwards" });
                 return animation.finished
-                    .then(() => {
-                    strip.style.transform = `translate3d(${-offset}px,0,0)`;
+                    .finally(() => {
+                    strip.style.transform = `translate3d(${-to}px,0,0)`;
                     animation.cancel();
                 })
-                    .catch(() => undefined);
-            }
-            // старые WebView: обычный CSS-переход
-            return new Promise((resolve) => {
-                requestAnimationFrame(() => {
-                    strip.style.transition = `transform ${SPIN_MS}ms cubic-bezier(0.08, 0.62, 0.05, 1)`;
-                    strip.style.transform = `translate3d(${-offset}px,0,0)`;
+                    .then(() => undefined);
+            };
+            const transitionStrip = (from, to, duration, easing) => {
+                strip.style.transition = "none";
+                strip.style.transform = `translate3d(${-from}px,0,0)`;
+                void strip.offsetWidth;
+                return new Promise((resolve) => {
+                    requestAnimationFrame(() => {
+                        strip.style.transition = `transform ${duration}ms ${easing}`;
+                        strip.style.transform = `translate3d(${-to}px,0,0)`;
+                    });
+                    window.setTimeout(resolve, duration + 80);
                 });
-                setTimeout(resolve, SPIN_MS + 120);
-            });
+            };
+            const move = typeof strip.animate === "function" ? animateStrip : transitionStrip;
+            return (async () => {
+                try {
+                    strip.style.transition = "none";
+                    strip.style.transform = "translate3d(0,0,0)";
+                    await move(0, preOffset, spinMs, SPIN_EASING);
+                    if (!reduceMotion) {
+                        windowEl.classList.add("is-suspense");
+                        haptic("light");
+                        await wait(pauseMs);
+                    }
+                    await move(preOffset, finalOffset, finishMs, FINISH_EASING);
+                }
+                catch {
+                    // Если анимацию прервали закрытием оверлея, просто не даём
+                    // промису зависнуть.
+                }
+                finally {
+                    windowEl.classList.remove("is-suspense");
+                    strip.style.transition = "";
+                }
+            })();
         },
         showPrize(result) {
             clear(body);

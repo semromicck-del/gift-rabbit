@@ -9349,3 +9349,23 @@ body::after {
 .case-detail__cta-star {
   color: var(--gold);
 }
+
+@keyframes case-reel-suspense {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.case-reel__window.is-suspense {
+  border-color: rgba(255, 201, 60, 0.55);
+}
+
+.case-reel__window.is-suspense .case-reel__arrow {
+  color: var(--gold);
+  animation: case-reel-suspense 300ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-reel__window.is-suspense .case-reel__arrow {
+    animation: none;
+  }
+}
