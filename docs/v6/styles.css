@@ -9490,3 +9490,96 @@ body::after {
   font-size: clamp(28px, 10vw, 38px);
   letter-spacing: -1.2px;
 }
+
+/* ==========================================================================
+   v79 — мультяшные карточки призов
+   ========================================================================== */
+
+.case-prize-card {
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--card-3);
+  box-shadow: 0 4px 0 var(--ink);
+  --case-prize-eye: var(--card-3);
+}
+
+.case-prize-card.is-tier-top,
+.case-reel__cell.case-prize-card.is-tier-top {
+  border-color: var(--ink);
+  background: var(--gold);
+  --case-prize-eye: var(--gold);
+}
+
+.case-prize-card.is-tier-win,
+.case-reel__cell.case-prize-card.is-tier-win {
+  border-color: var(--ink);
+  background: var(--text);
+  --case-prize-eye: var(--text);
+}
+
+.case-prize-card.is-tier-even,
+.case-reel__cell.case-prize-card.is-tier-even {
+  border-color: var(--ink);
+  background: var(--ton-light);
+  --case-prize-eye: var(--ton-light);
+}
+
+.case-prize-card.is-tier-loss,
+.case-reel__cell.case-prize-card.is-tier-loss {
+  border-color: var(--ink);
+  background: var(--card-3);
+  --case-prize-eye: var(--card-3);
+}
+
+.case-prize-card__mark {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.case-prize-card__mark svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+.case-prize-card.is-tier-top .case-prize-card__mark,
+.case-prize-card.is-tier-win .case-prize-card__mark,
+.case-prize-card.is-tier-even .case-prize-card__mark {
+  color: var(--ink);
+}
+
+.case-prize-card.is-tier-loss .case-prize-card__mark {
+  color: var(--faint);
+}
+
+.case-prize-card.is-tier-top .case-prize-card__value,
+.case-prize-card.is-tier-win .case-prize-card__value,
+.case-prize-card.is-tier-even .case-prize-card__value {
+  color: var(--ink);
+}
+
+.case-prize-card.is-tier-loss .case-prize-card__value {
+  color: var(--muted);
+}
+
+.case-detail__featured .case-prize-card__mark {
+  font-size: 11px;
+}
+
+.case-reel__cell .case-prize-card__mark {
+  font-size: 12px;
+}
+
+.case-reel__cell--result .case-prize-card__mark {
+  font-size: 24px;
+}
+
+.case-reel__cell.case-prize-card {
+  border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.case-reel__cell.case-prize-card.case-reel__cell--result {
+  border-radius: 22px;
+  box-shadow: 0 6px 0 var(--ink);
+}
