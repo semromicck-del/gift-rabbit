@@ -41,6 +41,11 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
         const view = mainView(user);
         await ctx.reply(view.text, { parse_mode: "HTML", reply_markup: view.keyboard });
     });
+    bot.command("invite", async (ctx) => {
+        const inviter = userOf(ctx);
+        await ctx.reply(`Пригласи друзей: https://t.me/gift_rabbit_bot?start=${inviter.telegramId}\n` +
+            "Когда два друга войдут в бота, в приложении откроется второй бесплатный подарок.");
+    });
     bot.command("id", async (ctx) => {
         await ctx.reply(`Ваш Telegram ID: <code>${ctx.from?.id}</code>`, { parse_mode: "HTML" });
     });

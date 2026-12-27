@@ -292,27 +292,40 @@ export class GameService {
     friendGiftInfo(user, now = Date.now()) {
         const bonus = this.statusInfo(user).dailyBonusStars;
         const friends = this.invitedFriends(user.telegramId);
-        const next = friends.find((friend) => friend.friendJoinedAt !== undefined &&
+        const used = new Set(user.friendGiftClaims ?? []);
+        const availableFriends = friends.filter((friend) => friend.friendJoinedAt !== undefined &&
+            !used.has(friend.telegramId) &&
             now - friend.friendJoinedAt >= GameService.FRIEND_GIFT_FRIENDS * 60 * 60 * 1000);
-        const unused = friends.filter((friend) => friend.telegramId !== user.lastFriendGiftFor);
-        const available = unused.length;
+        const available = availableFriends.length;
+        const stillToClaim = Math.max(0, GameService.FRIEND_GIFT_FRIENDS - available);
         return {
-            remaining: Math.max(0, GameService.FRIEND_GIFT_FRIENDS - available),
+            remaining: friends.length < GameService.FRIEND_GIFT_FRIENDS ? GameService.FRIEND_GIFT_FRIENDS - friends.length : stillToClaim,
             required: GameService.FRIEND_GIFT_FRIENDS,
-            canClaim: Boolean(next),
+            canClaim: available >= GameService.FRIEND_GIFT_FRIENDS,
             min: GameService.FRIEND_GIFT_MIN + bonus,
             max: GameService.FRIEND_GIFT_MAX + bonus,
             bonus,
-            nextFriend: next ? { telegramId: next.telegramId, name: next.name } : null,
+            nextFriend: availableFriends[0] ? { telegramId: availableFriends[0].telegramId, name: availableFriends[0].name } : null,
         };
     }
     claimFriendGift(user, now = Date.now(), amountStars) {
         const friends = this.invitedFriends(user.telegramId);
-        const friend = friends.find((candidate) => candidate.telegramId !== user.lastFriendGiftFor);
-        if (!friend || friend.friendJoinedAt === undefined) {
-            throw new Error("Сначала пригласи двух друзей в бота");
+        const used = new Set();
+        if (user.friendGiftClaims) {
+            for (const value of user.friendGiftClaims)
+                used.add(value);
         }
-        if (now - friend.friendJoinedAt < GameService.FRIEND_GIFT_FRIENDS * 60 * 60 * 1000) {
+        const candidates = friends.filter((candidate) => !used.has(candidate.telegramId) &&
+            candidate.friendJoinedAt !== undefined &&
+            now - candidate.friendJoinedAt >= GameService.FRIEND_GIFT_FRIENDS * 60 * 60 * 1000);
+        if (candidates.length < GameService.FRIEND_GIFT_FRIENDS) {
+            throw new Error("Нужны два друга, которые уже вошли в бота");
+        }
+        if (used.size >= GameService.FRIEND_GIFT_FRIENDS) {
+            throw new Error("Подарки за двух друзей уже получены");
+        }
+        const friend = candidates[0];
+        if ((friend.friendJoinedAt ?? now) > now - GameService.FRIEND_GIFT_FRIENDS * 60 * 60 * 1000) {
             throw new Error("Друг ещё не провёл в боте один час. Возвращайся позже");
         }
         const bonus = this.statusInfo(user).dailyBonusStars;
@@ -336,6 +349,10 @@ export class GameService {
                 bonusStars: bonus,
             },
         });
+        const claimedFriends = new Set(user.friendGiftClaims ?? []);
+        for (const candidate of candidates)
+            claimedFriends.add(candidate.telegramId);
+        user.friendGiftClaims = [...claimedFriends];
         user.lastFriendGiftFor = friend.telegramId;
         return { amountNano, friendId: friend.telegramId };
     }
