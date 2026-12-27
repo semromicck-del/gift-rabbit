@@ -442,11 +442,12 @@ function casesBalance(snapshot, actions) {
     return el("div", { class: "cases-balance" }, el("div", { class: "cases-balance__top" }, el("span", { class: "cases-balance__label" }, "Баланс")), el("div", { class: "cases-balance__value" }, el("span", { class: "cases-balance__star", "aria-hidden": "true" }), el("span", { class: "cases-balance__amount" }, fmt(snapshot.balance))), el("button", {
         class: "cases-balance__topup",
         type: "button",
+        "aria-label": "Пополнить баланс",
         onClick: () => {
             haptic("light");
             actions.openDeposit();
         },
-    }, "＋ Пополнить"));
+    }, el("span", { class: "cases-balance__plus", "aria-hidden": "true" }, "+")));
 }
 const CASE_COVERS = {
     "spark-25": "./cases/spark-25.webp",

@@ -11207,3 +11207,49 @@ body::after {
 .cases-head > .cases-balance .cases-balance__topup {
   display: none;
 }
+
+/* Правый верхний угол кейсов: рядом с суммой — жёлтый кружок с плюсом. */
+.cases-head > .cases-balance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "top top"
+    "value plus";
+  column-gap: 8px;
+  align-items: center;
+}
+
+.cases-head > .cases-balance .cases-balance__top {
+  grid-area: top;
+}
+
+.cases-head > .cases-balance .cases-balance__value {
+  grid-area: value;
+}
+
+.cases-head > .cases-balance .cases-balance__topup {
+  grid-area: plus;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 3px 0 var(--ink);
+  color: var(--ink);
+}
+
+.cases-head > .cases-balance .cases-balance__topup:hover {
+  background: #ffd75e;
+}
+
+.cases-head > .cases-balance .cases-balance__plus {
+  display: block;
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+}
