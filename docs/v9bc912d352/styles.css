@@ -11078,3 +11078,93 @@ body::after {
 .balance__label {
   color: var(--text);
 }
+
+/* ==========================================================================
+   v94 — карточка баланса в кейсах в стиле новой карточки в играх
+   ========================================================================== */
+
+.cases-head {
+  align-items: flex-start;
+}
+
+.cases-balance {
+  display: block;
+  width: 100%;
+  padding: 14px 16px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 6px 0 var(--ink);
+}
+
+.cases-balance__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.cases-balance__label {
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  color: var(--text);
+  opacity: 1;
+}
+
+.cases-balance__value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 0;
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: clamp(30px, 8.5vw, 38px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cases-balance__star {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  background: url("../star.webp") center / contain no-repeat;
+  filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.35));
+  transform: rotate(-8deg);
+}
+
+.cases-balance__amount {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cases-balance__topup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 246, 229, 0.14);
+  background: rgba(255, 246, 229, 0.07);
+  color: var(--text);
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.cases-balance__topup:hover {
+  background: rgba(255, 246, 229, 0.11);
+}

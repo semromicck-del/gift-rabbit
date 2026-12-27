@@ -439,15 +439,14 @@ export function profileScreen(snapshot, actions) {
     }, "Сбросить историю"));
 }
 function casesBalance(snapshot, actions) {
-    return el("button", {
-        class: "cases-balance",
+    return el("div", { class: "cases-balance" }, el("div", { class: "cases-balance__top" }, el("span", { class: "cases-balance__label" }, "Баланс")), el("div", { class: "cases-balance__value" }, el("span", { class: "cases-balance__star", "aria-hidden": "true" }), el("span", { class: "cases-balance__amount" }, fmt(snapshot.balance))), el("button", {
+        class: "cases-balance__topup",
         type: "button",
-        "aria-label": `Пополнить баланс, ${fmt(snapshot.balance)} звёзд`,
         onClick: () => {
             haptic("light");
             actions.openDeposit();
         },
-    }, el("span", { class: "cases-balance__label" }, "Баланс"), el("strong", { class: "cases-balance__value" }, fmt(snapshot.balance)), el("span", { class: "cases-balance__star", "aria-hidden": "true" }, "★"), el("span", { class: "cases-balance__plus", "aria-hidden": "true" }, "+"));
+    }, "＋ Пополнить"));
 }
 const CASE_COVERS = {
     "spark-25": "./cases/spark-25.webp",
@@ -459,7 +458,7 @@ const CASE_COVERS = {
     "legend-1000": "./cases/legend-1000.webp",
 };
 export function casesScreen(snapshot, actions) {
-    const header = el("header", { class: "cases-head" }, el("div", { class: "cases-head__titles" }, el("h2", { class: "cases-head__title" }, "Кейсы"), el("span", { class: "cases-head__hint" }, "звёздные ящики")), casesBalance(snapshot, actions));
+    const header = el("header", { class: "cases-head" }, el("div", { class: "cases-head__titles" }, el("h2", { class: "cases-head__title" }, "Кейсы"), el("span", { class: "cases-head__hint" }, "звёздные ящики")));
     const grid = snapshot.cases.length === 0
         ? el("div", { class: "empty" }, "Кейсов пока нет.")
         : el("div", { class: "case-grid" }, ...snapshot.cases.map((item, index) => {
@@ -493,7 +492,7 @@ export function casesScreen(snapshot, actions) {
                 },
             }, snowCap(index), ...media, el("span", { class: "case-tile__price" }, el("span", { class: "case-tile__price-star", "aria-hidden": "true" }, "★"), fmt(item.priceNano)), el("span", { class: "case-tile__name" }, item.name.toUpperCase()));
         }));
-    return el("div", { class: "screen cases-screen" }, header, grid);
+    return el("div", { class: "screen cases-screen" }, header, casesBalance(snapshot, actions), grid);
 }
 export function potScreen(snapshot, actions) {
     const pot = snapshot.pot;
