@@ -11273,6 +11273,7 @@ body::after {
 
 .cases-head {
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .cases-head > .cases-balance {
@@ -11281,6 +11282,7 @@ body::after {
   align-items: center;
   gap: 6px;
   width: auto;
+  margin-left: auto;
   padding: 5px 5px 5px 9px;
   border: 1px solid rgba(255, 246, 229, 0.14);
   border-radius: 999px;
