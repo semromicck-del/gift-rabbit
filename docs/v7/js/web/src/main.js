@@ -246,7 +246,7 @@ const actions = {
         void (async () => {
             const result = await store.claimRabbitTapBonus();
             if (result) {
-                showToast(`+${fmt(result.amountNano)} ⭐ · бонус за 100 тапов`, "win");
+                playRabbitReward(result.amountNano);
                 haptic("success");
             }
         })();
@@ -467,6 +467,58 @@ function mountCoinStill() {
     });
 }
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Награда за 100 тапов: заяц подпрыгивает, по экрану летят звёзды, сумма всплывает. */
+function playRabbitReward(amountNano) {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const reward = document.createElement("div");
+    reward.className = "rabbit-reward";
+    reward.setAttribute("role", "status");
+    reward.setAttribute("aria-live", "polite");
+    const burst = document.createElement("div");
+    burst.className = "rabbit-reward__burst";
+    const starColors = ["#ffc93c", "#fff6e5", "#9cc4ff", "#ff6b4a"];
+    if (!reduce) {
+        for (let index = 0; index < 18; index += 1) {
+            const star = document.createElement("span");
+            star.className = "rabbit-reward__star";
+            const angle = (Math.PI * 2 * index) / 18 + (index % 3) * 0.22;
+            const distance = 90 + (index % 5) * 28;
+            star.style.setProperty("--rx", `${Math.cos(angle) * distance}px`);
+            star.style.setProperty("--ry", `${Math.sin(angle) * distance}px`);
+            star.style.setProperty("--r", `${(index % 2 ? 1 : -1) * (120 + index * 8)}deg`);
+            star.style.setProperty("--delay", `${(index % 6) * 24}ms`);
+            star.style.setProperty("--star-color", starColors[index % starColors.length]);
+            star.textContent = index % 3 === 0 ? "★" : "✦";
+            burst.append(star);
+        }
+    }
+    const card = document.createElement("div");
+    card.className = "rabbit-reward__card";
+    const badge = document.createElement("span");
+    badge.className = "rabbit-reward__badge";
+    badge.textContent = "★";
+    const title = document.createElement("strong");
+    title.className = "rabbit-reward__title";
+    title.textContent = "100 тапов!";
+    const sum = document.createElement("span");
+    sum.className = "rabbit-reward__sum";
+    append(sum, [`+${fmt(amountNano)} ⭐`]);
+    card.append(badge, title, sum);
+    const rabbit = document.querySelector(".hero__art");
+    if (rabbit && !reduce) {
+        rabbit.classList.remove("is-reward");
+        void rabbit.offsetWidth;
+        rabbit.classList.add("is-reward");
+        window.setTimeout(() => rabbit.classList.remove("is-reward"), 1300);
+    }
+    reward.append(burst, card);
+    document.body.append(reward);
+    requestAnimationFrame(() => reward.classList.add("is-visible"));
+    window.setTimeout(() => {
+        reward.classList.remove("is-visible");
+        window.setTimeout(() => reward.remove(), 380);
+    }, 1900);
+}
 /** Плашка сверху: чтобы результат был виден без прокрутки к кнопке. */
 function showToast(text, kind) {
     for (const old of document.querySelectorAll(".toast-top"))

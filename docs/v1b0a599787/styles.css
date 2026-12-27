@@ -10689,3 +10689,178 @@ body::after {
 .gift-card--friends .gift-card__friends-hint {
   color: var(--gold);
 }
+
+/* ==========================================================================
+   v89 — награда за 100 тапов: прыжок зайца, разлёт звёзд, карточка суммы
+   ========================================================================== */
+
+.rabbit-reward {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 280ms ease, visibility 280ms ease;
+}
+
+.rabbit-reward.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.rabbit-reward::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 46%, rgba(255, 201, 60, 0.16), transparent 56%);
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+.rabbit-reward.is-visible::before {
+  opacity: 1;
+}
+
+.rabbit-reward__burst {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+.rabbit-reward__star {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--star-color, var(--gold));
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 18px;
+  line-height: 1;
+  text-shadow: 0 2px 0 var(--ink);
+  opacity: 0;
+  transform: translate(0, 0) rotate(0deg) scale(0.4);
+}
+
+.rabbit-reward.is-visible .rabbit-reward__star {
+  animation: rabbit-star-burst 900ms cubic-bezier(0.18, 0.7, 0.25, 1) var(--delay, 0ms) forwards;
+}
+
+@keyframes rabbit-star-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scale(0.35);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(calc(var(--rx) * 0.42), calc(var(--ry) * 0.42)) rotate(calc(var(--r) * 0.4)) scale(1.16);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--rx), var(--ry)) rotate(var(--r)) scale(0.72);
+  }
+}
+
+.rabbit-reward__card {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 220px;
+  padding: 22px 28px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 26px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 8px 0 var(--ink), 0 0 0 3px rgba(255, 201, 60, 0.55);
+  transform: translateY(18px) scale(0.86) rotate(-1.5deg);
+  transition: transform 460ms cubic-bezier(0.2, 1.15, 0.3, 1);
+}
+
+.rabbit-reward.is-visible .rabbit-reward__card {
+  transform: translateY(0) scale(1) rotate(-1.5deg);
+}
+
+.rabbit-reward__badge {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 24px;
+  line-height: 1;
+  box-shadow: 0 4px 0 var(--ink);
+  transform: translateY(-38px);
+  margin-bottom: -34px;
+}
+
+.rabbit-reward.is-visible .rabbit-reward__badge {
+  animation: rabbit-reward-badge 760ms cubic-bezier(0.2, 1.3, 0.3, 1) 120ms both;
+}
+
+@keyframes rabbit-reward-badge {
+  0% {
+    transform: translateY(-38px) scale(0.2) rotate(-160deg);
+  }
+  60% {
+    transform: translateY(-38px) scale(1.18) rotate(18deg);
+  }
+  100% {
+    transform: translateY(-38px) scale(1) rotate(0deg);
+  }
+}
+
+.rabbit-reward__title {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.rabbit-reward__sum {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+.hero__art.is-reward {
+  animation: rabbit-reward-jump 900ms cubic-bezier(0.2, 1.2, 0.3, 1) both;
+}
+
+@keyframes rabbit-reward-jump {
+  0% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(-22px) scale(1.08) rotate(-4deg); }
+  50% { transform: translateY(0) scale(0.96) rotate(3deg); }
+  72% { transform: translateY(-10px) scale(1.04) rotate(-2deg); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rabbit-reward,
+  .rabbit-reward::before,
+  .rabbit-reward__card {
+    transition: opacity 160ms ease;
+  }
+  .rabbit-reward.is-visible .rabbit-reward__card {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  .hero__art.is-reward {
+    animation: none;
+  }
+}
