@@ -9970,3 +9970,58 @@ body::after {
   letter-spacing: -1.2px;
   text-shadow: 0 2px 0 var(--ink);
 }
+
+.case-prize-card__face {
+  position: absolute;
+  top: 16px;
+  right: 9px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background:
+    radial-gradient(circle at 35% 36%, var(--ink) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 65% 36%, var(--ink) 0 3px, transparent 3.5px),
+    var(--badge-face, var(--gold));
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.case-prize-card.is-tier-loss .case-prize-card__face {
+  --badge-face: var(--faint);
+}
+
+.case-prize-card.is-tier-even .case-prize-card__face {
+  --badge-face: var(--ton-light);
+}
+
+.case-prize-card.is-tier-win .case-prize-card__face {
+  --badge-face: var(--gold);
+}
+
+.case-prize-card.is-tier-top .case-prize-card__face {
+  --badge-face: var(--gold);
+}
+
+.case-detail__featured .case-prize-card__face {
+  top: 10px;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  border-width: 1.5px;
+}
+
+.case-reel__cell .case-prize-card__face {
+  top: 10px;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  border-width: 1.5px;
+}
+
+.case-reel__cell--result .case-prize-card__face {
+  top: 20px;
+  right: 15px;
+  width: 28px;
+  height: 28px;
+  border-width: 2px;
+}
