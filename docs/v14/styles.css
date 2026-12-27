@@ -9778,3 +9778,195 @@ body::after {
 .case-prize-card.is-tier-top .case-prize-card__star {
   color: var(--gold);
 }
+
+/* ==========================================================================
+   v82 — мультяшные, но в палитре приложения карточки призов
+   ========================================================================== */
+
+.case-prize-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 8px 9px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--card-3);
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--text);
+}
+
+.case-prize-card.is-tier-top,
+.case-reel__cell.case-prize-card.is-tier-top {
+  background: var(--card-2);
+  border-color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink), inset 0 0 0 2px var(--gold);
+}
+
+.case-prize-card.is-tier-win,
+.case-reel__cell.case-prize-card.is-tier-win {
+  background: var(--card-2);
+  border-color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink), inset 0 0 0 2px rgba(255, 201, 60, 0.34);
+}
+
+.case-prize-card.is-tier-even,
+.case-reel__cell.case-prize-card.is-tier-even {
+  background: #2C2370;
+  border-color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink), inset 0 0 0 2px rgba(156, 196, 255, 0.5);
+}
+
+.case-prize-card.is-tier-loss,
+.case-reel__cell.case-prize-card.is-tier-loss {
+  background: var(--card-3);
+  border-color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.case-prize-card__star {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 22px;
+  color: var(--faint);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.case-prize-card__star--art {
+  min-height: 30px;
+}
+
+.case-prize-card__star--art svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.35));
+}
+
+.case-prize-card.is-tier-top .case-prize-card__star,
+.case-prize-card.is-tier-win .case-prize-card__star {
+  color: var(--gold);
+}
+
+.case-prize-card.is-tier-even .case-prize-card__star {
+  color: var(--ton-light);
+}
+
+.case-prize-card__value {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: var(--text);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: clamp(17px, 5.5vw, 24px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+.case-prize-card.is-tier-top .case-prize-card__value,
+.case-prize-card.is-tier-win .case-prize-card__value,
+.case-prize-card.is-tier-even .case-prize-card__value {
+  color: var(--text);
+}
+
+.case-prize-card.is-tier-loss .case-prize-card__value {
+  color: var(--muted);
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+.case-detail__featured .case-prize-card {
+  padding: 5px 6px 5px;
+  border-width: 2px;
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.case-detail__featured .case-prize-card__star {
+  min-height: 15px;
+  font-size: 11px;
+}
+
+.case-detail__featured .case-prize-card__star--art {
+  min-height: 20px;
+}
+
+.case-detail__featured .case-prize-card__star--art svg {
+  width: 20px;
+  height: 20px;
+}
+
+.case-detail__featured .case-prize-card__value {
+  font-size: clamp(11px, 3.7vw, 15px);
+  letter-spacing: -0.2px;
+  text-shadow: 0 1px 0 var(--ink);
+}
+
+.case-reel__cell.case-prize-card {
+  width: 84px;
+  height: 84px;
+  flex: 0 0 84px;
+  padding: 5px 6px 5px;
+  border-radius: 16px;
+  border-width: 2px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.case-reel__cell .case-prize-card__star {
+  min-height: 16px;
+  font-size: 12px;
+}
+
+.case-reel__cell .case-prize-card__star--art {
+  min-height: 21px;
+}
+
+.case-reel__cell .case-prize-card__star--art svg {
+  width: 21px;
+  height: 21px;
+}
+
+.case-reel__cell .case-prize-card__value {
+  font-size: 17px;
+  letter-spacing: -0.6px;
+  text-shadow: 0 1px 0 var(--ink);
+}
+
+.case-reel__cell.case-prize-card.case-reel__cell--result {
+  width: 170px;
+  height: 170px;
+  flex: 0 0 170px;
+  padding: 12px 13px 12px;
+  border-radius: 24px;
+  border-width: 3px;
+  box-shadow: 0 6px 0 var(--ink);
+}
+
+.case-reel__cell--result .case-prize-card__star {
+  min-height: 28px;
+  font-size: 24px;
+}
+
+.case-reel__cell--result .case-prize-card__star--art {
+  min-height: 36px;
+}
+
+.case-reel__cell--result .case-prize-card__star--art svg {
+  width: 36px;
+  height: 36px;
+}
+
+.case-reel__cell--result .case-prize-card__value {
+  font-size: clamp(30px, 10vw, 40px);
+  letter-spacing: -1.2px;
+  text-shadow: 0 2px 0 var(--ink);
+}
