@@ -242,6 +242,15 @@ const actions = {
             }
         })();
     },
+    claimRabbitTapBonus() {
+        void (async () => {
+            const result = await store.claimRabbitTapBonus();
+            if (result) {
+                showToast(`+${fmt(result.amountNano)} ⭐ · бонус за 100 тапов`, "win");
+                haptic("success");
+            }
+        })();
+    },
     setCoinAmount(amount) {
         ui.coinAmount = amount;
         render();

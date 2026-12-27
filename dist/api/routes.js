@@ -135,6 +135,7 @@ function statePayload(service, user) {
         commitment: user.commitment,
         nonce: user.nonce,
         gift: service.giftInfo(user),
+        rabbitTapRewardGiven: Boolean(user.rabbitTapRewardGiven),
         friendGift: service.friendGiftInfo(user),
         status: statusPayload(service, user),
         giftMarket: {
@@ -676,6 +677,23 @@ export async function handleApi(req, res, ctx) {
                 ctx.persist();
                 json(res, 200, {
                     result: { amountNano: gift.amountNano.toString(), nextAt: gift.nextAt },
+                    state: statePayload(ctx.service, user),
+                });
+            }
+            catch (error) {
+                json(res, 409, {
+                    error: error instanceof Error ? error.message : String(error),
+                    state: statePayload(ctx.service, user),
+                });
+            }
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/gifts/rabbit-tap") {
+            try {
+                const bonus = ctx.service.claimRabbitTapBonus(user);
+                ctx.persist();
+                json(res, 200, {
+                    result: { amountNano: bonus.amountNano.toString() },
                     state: statePayload(ctx.service, user),
                 });
             }

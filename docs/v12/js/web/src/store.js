@@ -44,6 +44,7 @@ const empty = () => ({
     lastDice: null,
     lastUpgrade: null,
     gift: null,
+    rabbitTapRewardGiven: false,
     friendGift: null,
 });
 class GameStore {
@@ -78,6 +79,7 @@ class GameStore {
             commitment: state.commitment,
             nonce: state.nonce,
             gift: state.gift ? { ...state.gift, bonus: state.gift.bonus ?? 0 } : null,
+            rabbitTapRewardGiven: state.rabbitTapRewardGiven ?? false,
             friendGift: state.friendGift ?? null,
             status: state.status
                 ? {
@@ -319,6 +321,24 @@ class GameStore {
         }
         catch (error) {
             this.patch({ error: error instanceof Error ? error.message : String(error) });
+        }
+        finally {
+            this.patch({ busy: false });
+        }
+    }
+    async claimRabbitTapBonus() {
+        if (this.snapshot.busy)
+            return null;
+        this.patch({ busy: true, error: null });
+        try {
+            const data = await this.request("/api/gifts/rabbit-tap", {});
+            this.applyState(data.state);
+            this.snapshot = { ...this.snapshot, lastUpgrade: null };
+            return { amountNano: BigInt(data.result.amountNano) };
+        }
+        catch (error) {
+            this.patch({ error: error instanceof Error ? error.message : String(error) });
+            return null;
         }
         finally {
             this.patch({ busy: false });

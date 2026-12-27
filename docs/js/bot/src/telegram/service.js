@@ -280,6 +280,25 @@ export class GameService {
         user.lastGiftAt = now;
         return { amountNano, nextAt: now + GameService.FREE_GIFT_COOLDOWN_MS };
     }
+    // ---------- Бонус за 100 тапов по зайцу ----------
+    static RABBIT_TAP_REWARD_STARS = 50;
+    claimRabbitTapBonus(user) {
+        if (user.rabbitTapRewardGiven) {
+            throw new Error("Бонус за 100 тапов уже получен");
+        }
+        const stars = GameService.RABBIT_TAP_REWARD_STARS;
+        const amountNano = BigInt(stars) * 1000000000n;
+        this.ledger.post({
+            id: this.nextTxId("rabbit-tap"),
+            entries: [
+                { account: ACCOUNT.externalDeposit, delta: -amountNano },
+                { account: ACCOUNT.userAvailable(user.id), delta: amountNano },
+            ],
+            meta: { type: "rabbit_tap", userId: user.id, stars },
+        });
+        user.rabbitTapRewardGiven = true;
+        return { amountNano };
+    }
     // ---------- Подарок за приглашённых друзей ----------
     static FRIEND_GIFT_STARS = 150;
     static FRIEND_GIFT_FRIENDS = 2;

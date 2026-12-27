@@ -54,6 +54,7 @@ export function homeScreen(snapshot, actions) {
     const nickname = tgUser.username ? `@${tgUser.username}` : tgUser.first_name || "Игрок";
     const initials = (tgUser.first_name || nickname).trim().slice(0, 2).toUpperCase();
     let heroTapTimer = null;
+    let heroTapCount = 0;
     return el("div", { class: "screen" }, el("header", { class: "topbar" }, el("div", { class: "topbar__brand" }, tgUser.photo_url
         ? el("span", { class: "topbar__avatar" }, el("img", { src: tgUser.photo_url, alt: "" }))
         : el("span", { class: "topbar__avatar topbar__avatar--fallback" }, initials), el("span", { class: "topbar__name" }, nickname)), el("div", { class: "topbar__balance" }, el("span", { class: "topbar__sum" }, fmt(snapshot.balance)), el("span", { class: "topbar__unit" }, "⭐"))), el("section", { class: "hero" }, snowCap(0), el("div", {
@@ -71,6 +72,11 @@ export function homeScreen(snapshot, actions) {
                 node.classList.remove("is-tapped");
                 heroTapTimer = null;
             }, 800);
+            heroTapCount += 1;
+            if (heroTapCount === 100) {
+                actions.claimRabbitTapBonus();
+                heroTapCount = 0;
+            }
         },
     }, el("img", { class: "hero__img hero__img--main", src: "./rabbit-hero.webp", alt: "" }), el("img", { class: "hero__img hero__img--alt", src: "./rabbit-hero-alt.webp", alt: "" })), el("div", { class: "hero__body" }, el("h1", { class: "hero__title" }, "Крути.", el("br"), "Забирай."), el("button", {
         class: "btn btn--primary hero__cta",
