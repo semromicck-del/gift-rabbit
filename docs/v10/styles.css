@@ -11253,3 +11253,16 @@ body::after {
   font-weight: 800;
   line-height: 1;
 }
+
+.cases-head > .cases-balance .cases-balance__topup {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.cases-head > .cases-balance .cases-balance__plus {
+  color: var(--ink);
+}
+
+.case-tile__cover {
+  object-fit: cover;
+}
