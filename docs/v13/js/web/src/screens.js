@@ -404,25 +404,49 @@ function casesBalance(snapshot, actions) {
         },
     }, el("span", { class: "cases-balance__label" }, "Баланс"), el("strong", { class: "cases-balance__value" }, fmt(snapshot.balance)), el("span", { class: "cases-balance__star", "aria-hidden": "true" }, "★"), el("span", { class: "cases-balance__plus", "aria-hidden": "true" }, "+"));
 }
+const CASE_COVERS = {
+    "spark-25": "./cases/spark-25.webp",
+    "star-50": "./cases/star-50.webp",
+    "comet-100": "./cases/comet-100.webp",
+    "nebula-250": "./cases/nebula-250.webp",
+    "galaxy-500": "./cases/galaxy-500.webp",
+    "supernova-750": "./cases/supernova-750.webp",
+    "legend-1000": "./cases/legend-1000.webp",
+};
 export function casesScreen(snapshot, actions) {
     const header = el("header", { class: "cases-head" }, el("div", { class: "cases-head__titles" }, el("h2", { class: "cases-head__title" }, "Кейсы"), el("span", { class: "cases-head__hint" }, "звёздные ящики")), casesBalance(snapshot, actions));
     const grid = snapshot.cases.length === 0
         ? el("div", { class: "empty" }, "Кейсов пока нет.")
         : el("div", { class: "case-grid" }, ...snapshot.cases.map((item, index) => {
-            const art = index % 3 === 0
+            const cover = CASE_COVERS[item.id];
+            const fallbackArt = index % 3 === 0
                 ? "./rabbit-hero.webp"
                 : index % 3 === 1
                     ? "./rabbit-hero-alt.webp"
                     : "./rabbit.png";
+            const media = cover
+                ? [
+                    el("img", {
+                        class: "case-tile__cover",
+                        src: cover,
+                        alt: "",
+                        loading: "lazy",
+                        decoding: "async",
+                    }),
+                ]
+                : [
+                    el("span", { class: "case-tile__bg", "aria-hidden": "true" }),
+                    el("img", { class: "case-tile__art", src: fallbackArt, alt: "" }),
+                ];
             return el("button", {
-                class: `case-tile case-tile--${index % 7}`,
+                class: `case-tile case-tile--${index % 7}${cover ? " case-tile--cover" : ""}`,
                 type: "button",
                 "aria-label": `Кейс ${item.name}, цена ${fmt(item.priceNano)} звёзд`,
                 onClick: () => {
                     haptic("medium");
                     openCaseDetail(item, snapshot.balance, actions);
                 },
-            }, el("span", { class: "case-tile__bg", "aria-hidden": "true" }), el("img", { class: "case-tile__art", src: art, alt: "" }), el("span", { class: "case-tile__price" }, el("span", { class: "case-tile__price-star", "aria-hidden": "true" }, "★"), fmt(item.priceNano)), el("span", { class: "case-tile__name" }, item.name.toUpperCase()));
+            }, ...media, el("span", { class: "case-tile__price" }, el("span", { class: "case-tile__price-star", "aria-hidden": "true" }, "★"), fmt(item.priceNano)), el("span", { class: "case-tile__name" }, item.name.toUpperCase()));
         }));
     return el("div", { class: "screen cases-screen" }, header, grid);
 }
