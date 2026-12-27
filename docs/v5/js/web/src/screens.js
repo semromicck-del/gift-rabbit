@@ -458,7 +458,7 @@ const CASE_COVERS = {
     "legend-1000": "./cases/legend-1000.webp",
 };
 export function casesScreen(snapshot, actions) {
-    const header = el("header", { class: "cases-head" }, el("div", { class: "cases-head__titles" }, el("h2", { class: "cases-head__title" }, "Кейсы"), el("span", { class: "cases-head__hint" }, "звёздные ящики")));
+    const header = el("header", { class: "cases-head" }, el("div", { class: "cases-head__titles" }, el("h2", { class: "cases-head__title" }, "Кейсы"), el("span", { class: "cases-head__hint" }, "звёздные ящики")), casesBalance(snapshot, actions));
     const grid = snapshot.cases.length === 0
         ? el("div", { class: "empty" }, "Кейсов пока нет.")
         : el("div", { class: "case-grid" }, ...snapshot.cases.map((item, index) => {
@@ -492,7 +492,7 @@ export function casesScreen(snapshot, actions) {
                 },
             }, snowCap(index), ...media, el("span", { class: "case-tile__price" }, el("span", { class: "case-tile__price-star", "aria-hidden": "true" }, "★"), fmt(item.priceNano)), el("span", { class: "case-tile__name" }, item.name.toUpperCase()));
         }));
-    return el("div", { class: "screen cases-screen" }, header, casesBalance(snapshot, actions), grid);
+    return el("div", { class: "screen cases-screen" }, header, grid);
 }
 export function potScreen(snapshot, actions) {
     const pot = snapshot.pot;

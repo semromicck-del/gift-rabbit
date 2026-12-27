@@ -11168,3 +11168,42 @@ body::after {
 .cases-balance__topup:hover {
   background: rgba(255, 246, 229, 0.11);
 }
+
+/* Карточка баланса в кейсах — компактная, в правом верхнем углу шапки. */
+.cases-head {
+  align-items: center;
+}
+
+.cases-head > .cases-balance {
+  flex: 0 1 178px;
+  width: auto;
+  padding: 8px 10px 8px 12px;
+  border-radius: 18px;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.cases-balance__top {
+  margin-bottom: 4px;
+}
+
+.cases-balance__label {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.cases-head > .cases-balance .cases-balance__value {
+  gap: 5px;
+  margin-bottom: 0;
+  font-size: 17px;
+  letter-spacing: -0.5px;
+}
+
+.cases-head > .cases-balance .cases-balance__star {
+  width: 23px;
+  height: 23px;
+}
+
+.cases-head > .cases-balance .cases-balance__topup {
+  display: none;
+}
