@@ -280,6 +280,77 @@ export class GameService {
         user.lastGiftAt = now;
         return { amountNano, nextAt: now + GameService.FREE_GIFT_COOLDOWN_MS };
     }
+    // ---------- Подарок за приглашённых друзей ----------
+    static FRIEND_GIFT_MIN = 5;
+    static FRIEND_GIFT_MAX = 15;
+    static FRIEND_GIFT_FRIENDS = 2;
+    invitedFriends(telegramId) {
+        return [...this.users.values()]
+            .filter((candidate) => candidate.invitedBy === telegramId)
+            .sort((a, b) => (a.friendJoinedAt ?? 0) - (b.friendJoinedAt ?? 0));
+    }
+    friendGiftInfo(user, now = Date.now()) {
+        const bonus = this.statusInfo(user).dailyBonusStars;
+        const friends = this.invitedFriends(user.telegramId);
+        const next = friends.find((friend) => friend.friendJoinedAt !== undefined &&
+            now - friend.friendJoinedAt >= GameService.FRIEND_GIFT_FRIENDS * 60 * 60 * 1000);
+        const unused = friends.filter((friend) => friend.telegramId !== user.lastFriendGiftFor);
+        const available = unused.length;
+        return {
+            remaining: Math.max(0, GameService.FRIEND_GIFT_FRIENDS - available),
+            required: GameService.FRIEND_GIFT_FRIENDS,
+            canClaim: Boolean(next),
+            min: GameService.FRIEND_GIFT_MIN + bonus,
+            max: GameService.FRIEND_GIFT_MAX + bonus,
+            bonus,
+            nextFriend: next ? { telegramId: next.telegramId, name: next.name } : null,
+        };
+    }
+    claimFriendGift(user, now = Date.now(), amountStars) {
+        const friends = this.invitedFriends(user.telegramId);
+        const friend = friends.find((candidate) => candidate.telegramId !== user.lastFriendGiftFor);
+        if (!friend || friend.friendJoinedAt === undefined) {
+            throw new Error("Сначала пригласи двух друзей в бота");
+        }
+        if (now - friend.friendJoinedAt < GameService.FRIEND_GIFT_FRIENDS * 60 * 60 * 1000) {
+            throw new Error("Друг ещё не провёл в боте один час. Возвращайся позже");
+        }
+        const bonus = this.statusInfo(user).dailyBonusStars;
+        const baseStars = amountStars ??
+            GameService.FRIEND_GIFT_MIN +
+                Math.floor(Math.random() * (GameService.FRIEND_GIFT_MAX - GameService.FRIEND_GIFT_MIN + 1));
+        const stars = baseStars + bonus;
+        const amountNano = BigInt(stars) * 1000000000n;
+        this.ledger.post({
+            id: this.nextTxId("friend-gift"),
+            entries: [
+                { account: ACCOUNT.externalDeposit, delta: -amountNano },
+                { account: ACCOUNT.userAvailable(user.id), delta: amountNano },
+            ],
+            meta: {
+                type: "friend_gift",
+                userId: user.id,
+                friendId: friend.telegramId,
+                stars,
+                baseStars,
+                bonusStars: bonus,
+            },
+        });
+        user.lastFriendGiftFor = friend.telegramId;
+        return { amountNano, friendId: friend.telegramId };
+    }
+    /** Сообщить сервису, что друг вошёл в бота по реферальной ссылке. */
+    registerFriendJoin(inviterId, friendId, name, now = Date.now()) {
+        const friend = this.ensureUser(friendId, name);
+        if (friendId === inviterId)
+            return friend;
+        if (friend.invitedBy !== undefined)
+            return friend;
+        const inviter = this.users.get(inviterId) ?? this.ensureUser(inviterId, "Игрок");
+        friend.invitedBy = inviterId;
+        friend.friendJoinedAt = now;
+        return friend;
+    }
     // ---------- Плинко ----------
     plinkoTables() {
         const tables = {};

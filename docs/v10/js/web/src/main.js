@@ -233,6 +233,15 @@ const actions = {
         ui.coinSide = side;
         render();
     },
+    claimFriendGift() {
+        void (async () => {
+            const result = await store.claimFriendGift();
+            if (result) {
+                showToast(`+${fmt(result.amountNano)} ⭐ · подарок за друзей`, "win");
+                haptic("success");
+            }
+        })();
+    },
     setCoinAmount(amount) {
         ui.coinAmount = amount;
         render();

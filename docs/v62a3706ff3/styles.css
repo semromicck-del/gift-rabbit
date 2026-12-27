@@ -10617,3 +10617,67 @@ body::after {
   justify-self: center;
   align-self: center;
 }
+
+/* ==========================================================================
+   v88 — два бесплатных подарка
+   ========================================================================== */
+
+.gift-card--friends {
+  gap: 8px;
+  padding-top: 26px;
+}
+
+.gift-card--friends .gift-card__title {
+  margin-top: 2px;
+}
+
+.gift-card__friends-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.gift-card__friends-count {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.gift-card__friends-hint {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.gift-card__progress {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card-3);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.gift-card__progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gold);
+}
+
+.gift-card__actions {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.gift-card__actions .btn {
+  width: 100%;
+  margin-top: 0;
+}

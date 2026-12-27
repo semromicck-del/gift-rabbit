@@ -3,7 +3,7 @@
  * клиент не может подкрутить баланс или исход.
  */
 import { GameService, } from "../telegram/service.js";
-import { validateInitData } from "./auth.js";
+import { parseInitDataParams, validateInitData } from "./auth.js";
 import { fetchUserNftGifts } from "../telegram/nftGifts.js";
 import { fetchBusinessGiftNames } from "../telegram/businessGifts.js";
 import { fetchGiftFloorQuote, TG_GIFTS_SOURCE } from "../telegram/giftPrice.js";
@@ -135,6 +135,7 @@ function statePayload(service, user) {
         commitment: user.commitment,
         nonce: user.nonce,
         gift: service.giftInfo(user),
+        friendGift: service.friendGiftInfo(user),
         status: statusPayload(service, user),
         giftMarket: {
             sellRateBps: giftMarket.sellRateBps,
@@ -187,6 +188,14 @@ export async function handleApi(req, res, ctx) {
         return true;
     }
     const user = ctx.service.ensureUser(telegramUser.id, telegramUser.first_name || "Игрок");
+    const startParam = parseInitDataParams(initData).get("start_param") ?? telegramUser.start_param ?? "";
+    if (startParam.startsWith("friend_")) {
+        const inviterId = Number(startParam.slice("friend_".length));
+        if (Number.isSafeInteger(inviterId) && inviterId > 0) {
+            ctx.service.registerFriendJoin(inviterId, telegramUser.id, telegramUser.first_name || "Игрок");
+            ctx.persist();
+        }
+    }
     try {
         if (req.method === "GET" && url.pathname === "/api/nft-gifts") {
             if (!ctx.botToken) {
@@ -667,6 +676,23 @@ export async function handleApi(req, res, ctx) {
                 ctx.persist();
                 json(res, 200, {
                     result: { amountNano: gift.amountNano.toString(), nextAt: gift.nextAt },
+                    state: statePayload(ctx.service, user),
+                });
+            }
+            catch (error) {
+                json(res, 409, {
+                    error: error instanceof Error ? error.message : String(error),
+                    state: statePayload(ctx.service, user),
+                });
+            }
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/gifts/friend") {
+            try {
+                const gift = ctx.service.claimFriendGift(user);
+                ctx.persist();
+                json(res, 200, {
+                    result: { amountNano: gift.amountNano.toString(), friendId: gift.friendId },
                     state: statePayload(ctx.service, user),
                 });
             }

@@ -30,6 +30,14 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
     const mainView = (user) => views.mainMenu(user, service.balances(user).available, process.env.MINIAPP_URL);
     bot.command("start", async (ctx) => {
         const user = userOf(ctx);
+        const payload = (ctx.match ?? "").trim();
+        if (/^\d+$/.test(payload)) {
+            const inviterId = Number(payload);
+            if (inviterId > 0 && inviterId !== user.telegramId) {
+                service.registerFriendJoin(inviterId, user.telegramId, user.name);
+                hooks.persist?.();
+            }
+        }
         const view = mainView(user);
         await ctx.reply(view.text, { parse_mode: "HTML", reply_markup: view.keyboard });
     });

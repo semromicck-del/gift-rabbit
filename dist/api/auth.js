@@ -7,6 +7,9 @@
  *   data_check_string = отсортированные "key=value", соединённые \n, без hash
  */
 import { hmacSha256Bytes, toHex, utf8 } from "../core/sha256.js";
+export function parseInitDataParams(initData) {
+    return new URLSearchParams(initData);
+}
 export function validateInitData(initData, botToken) {
     if (!initData)
         return null;
@@ -28,7 +31,10 @@ export function validateInitData(initData, botToken) {
         return null;
     try {
         const parsed = JSON.parse(rawUser);
-        return typeof parsed.id === "number" ? parsed : null;
+        if (typeof parsed.id !== "number")
+            return null;
+        parsed.start_param = params.get("start_param") ?? undefined;
+        return parsed;
     }
     catch {
         return null;

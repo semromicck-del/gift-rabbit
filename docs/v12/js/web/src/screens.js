@@ -4,7 +4,7 @@
  */
 import { el, snowCap } from "./dom.js";
 import { fmt, } from "./store.js";
-import { haptic, telegramUser } from "./telegram.js";
+import { haptic, openTelegramLink, telegramUser } from "./telegram.js";
 import { openCaseDetail } from "./caseDetail.js";
 const GRAM = 1000000000n;
 const ICONS = {
@@ -230,9 +230,15 @@ export function giftScreen(snapshot, actions) {
     const max = gift?.max ?? 10;
     const bonus = gift?.bonus ?? 0;
     const nextAt = gift?.nextAt ?? null;
-    const remaining = nextAt ? nextAt - Date.now() : 0;
+    const remaining = nextAt ? Math.max(0, nextAt - Date.now()) : 0;
     const available = remaining <= 0;
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Бесплатный подарок"), el("span", { class: "screen__hint" }, "24 часа")), el("section", { class: "gift-card" }, snowCap(2), el("div", { class: "gift-card__glow" }), el("div", { class: "gift-card__media", id: "gift-anim" }, el("img", { class: "gift-card__img", src: "./tiles/gift.webp", alt: "" })), el("div", { class: "gift-card__title" }, available ? "Подарок ждёт" : "Подарок получен"), el("div", { class: "gift-card__text" }, available
+    const friendGift = snapshot.friendGift;
+    const friendRequired = friendGift?.required ?? 2;
+    const friendRemaining = friendGift?.remaining ?? friendRequired;
+    const friendAvailable = friendGift?.canClaim ?? false;
+    const botUsername = "gift_rabbit_bot";
+    const friendInviteUrl = `https://t.me/share/url?url=${encodeURIComponent(`https://t.me/${botUsername}?start=${telegramUser().id}`)}&text=${encodeURIComponent("Зайди в бота — получим бесплатные подарки!")}`;
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Бесплатные подарки"), el("span", { class: "screen__hint" }, "2 подарка")), el("section", { class: "gift-card" }, snowCap(2), el("div", { class: "gift-card__glow" }), el("div", { class: "gift-card__media", id: "gift-anim" }, el("img", { class: "gift-card__img", src: "./tiles/gift.webp", alt: "" })), el("div", { class: "gift-card__title" }, available ? "Подарок просто так" : "Подарок получен"), el("div", { class: "gift-card__text" }, available
         ? `Заберите подарок от ${min} до ${max} ⭐. Следующий — через 24 часа.`
         : "Следующий подарок будет доступен через"), available
         ? null
@@ -249,9 +255,38 @@ export function giftScreen(snapshot, actions) {
                 actions.claimGift();
             },
         }, snapshot.busy ? "Открываем…" : "Забрать подарок")
-        : null), el("p", { class: "footnote" }, bonus > 0
-        ? `Награда случайная: от ${min} до ${max} ⭐, включая бонус статуса +${bonus} ⭐.`
-        : `Награда случайная: от ${min} до ${max} ⭐, все суммы равновероятны.`));
+        : null), el("section", { class: "gift-card gift-card--friends" }, snowCap(4), el("div", { class: "gift-card__glow" }), el("div", { class: "gift-card__title" }, "За двух друзей"), el("div", { class: "gift-card__text" }, friendAvailable
+        ? `Оба друга вошли в бота. Подарок от ${friendGift?.min ?? 5} до ${friendGift?.max ?? 15} ⭐ уже ждёт.`
+        : `Пригласите ${friendRequired} друзей — после этого подарим от ${friendGift?.min ?? 5} до ${friendGift?.max ?? 15} ⭐.`), el("div", { class: "gift-card__friends-row" }, el("span", { class: "gift-card__friends-count" }, `${Math.max(0, friendRequired - friendRemaining)} / ${friendRequired} друзей`), el("span", { class: "gift-card__friends-hint" }, friendRemaining > 0 ? `осталось ${friendRemaining}` : "готово")), el("div", { class: "gift-card__progress", "aria-hidden": "true" }, el("span", {
+        class: "gift-card__progress-fill",
+        style: { width: `${Math.min(100, Math.max(0, ((friendRequired - friendRemaining) / friendRequired) * 100))}%` },
+    })), friendAvailable
+        ? el("button", {
+            class: "btn btn--primary",
+            disabled: snapshot.busy || undefined,
+            onClick: () => {
+                haptic("medium");
+                actions.claimFriendGift();
+            },
+        }, snapshot.busy ? "Открываем…" : "Забрать подарок")
+        : el("div", { class: "gift-card__actions" }, el("button", {
+            class: "btn btn--primary",
+            type: "button",
+            onClick: () => {
+                haptic("light");
+                openTelegramLink(friendInviteUrl);
+            },
+        }, "Пригласить друзей"), el("button", {
+            class: "btn btn--ghost",
+            type: "button",
+            disabled: snapshot.busy || undefined,
+            onClick: () => {
+                haptic("light");
+                actions.claimFriendGift();
+            },
+        }, "Проверить подарок"))), el("p", { class: "footnote" }, bonus > 0
+        ? `Награда за друзей: от ${friendGift?.min ?? 5} до ${friendGift?.max ?? 15} ⭐, включая бонус статуса +${bonus} ⭐.`
+        : `Награда за друзей: от ${friendGift?.min ?? 5} до ${friendGift?.max ?? 15} ⭐.`));
 }
 const NFT_RARITY_LABELS = {
     uncommon: "Необычная",
