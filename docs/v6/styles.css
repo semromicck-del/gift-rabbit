@@ -8735,11 +8735,11 @@ body::after {
   bottom: 12px;
   left: 11px;
   overflow-wrap: anywhere;
-  font-family: "Unbounded", "Nunito", sans-serif;
-  font-size: clamp(17px, 5vw, 24px);
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.5px;
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: clamp(16px, 4.9vw, 23px);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.6px;
   color: #fff;
   text-shadow: 0 3px 0 rgba(0, 0, 0, 0.38);
 }
