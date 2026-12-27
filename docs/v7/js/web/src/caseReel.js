@@ -6,7 +6,7 @@
  * Основной вариант — Lottie (prize-roulette.json).
  * Если библиотека Lottie не загрузилась — запасная лента на CSS.
  */
-import { el, clear, snowCap } from "./dom.js";
+import { el, clear } from "./dom.js";
 import { fmt } from "./store.js";
 import { prizeCard } from "./prizeCard.js";
 const LOTTIE_PATH = "./prize-roulette.json";
@@ -82,8 +82,8 @@ function openCssCaseReel(def, onClose) {
         const prize = def.prizes[Math.floor(Math.random() * def.prizes.length)];
         strip.append(cell(prize.amountNano, def.priceNano));
     }
-    const windowEl = el("div", { class: "case-reel__window" }, snowCap(3), strip, el("div", { class: "case-reel__arrow case-reel__arrow--top", html: CHEVRON("down") }), el("div", { class: "case-reel__arrow case-reel__arrow--bottom", html: CHEVRON("up") }));
-    const body = el("div", { class: "reel__body" }, snowCap(1), el("div", { class: "reel__title" }, def.name), windowEl, el("div", { class: "reel__hint" }, `Цена ${fmt(def.priceNano)} ★`));
+    const windowEl = el("div", { class: "case-reel__window" }, strip, el("div", { class: "case-reel__arrow case-reel__arrow--top", html: CHEVRON("down") }), el("div", { class: "case-reel__arrow case-reel__arrow--bottom", html: CHEVRON("up") }));
+    const body = el("div", { class: "reel__body" }, el("div", { class: "reel__title" }, def.name), windowEl, el("div", { class: "reel__hint" }, `Цена ${fmt(def.priceNano)} ★`));
     const overlay = el("div", { class: "reel-overlay" }, el("div", { class: "reel" }, body));
     document.body.append(overlay);
     // Остановка должна попадать ровно в центр окна. Берём фактические
