@@ -10917,3 +10917,32 @@ body::after {
   display: none;
 }
 
+
+/* ==========================================================================
+   v92 — во вкладке «Игры» звезда стоит рядом с суммой
+   ========================================================================== */
+
+.balance__value {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.balance__star {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  background: url("../star.webp") center / contain no-repeat;
+  filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.35));
+  transform: rotate(-8deg);
+}
+
+.balance__amount {
+  display: inline-block;
+  min-width: 0;
+  line-height: 1;
+}
+
