@@ -10307,3 +10307,22 @@ body::after {
 .case-tile--cover::after {
   height: 30px;
 }
+
+/* Снег ровно по кромке, с отдельными каплями, остающийся внутри блока. */
+.snow-cap {
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.snow-cap svg {
+  overflow: visible;
+}
+
+.hero > .snow-cap { border-radius: 28px 28px 0 0; }
+.balance > .snow-cap { border-radius: 24px 24px 0 0; }
+.tile > .snow-cap { border-radius: 22px 22px 0 0; }
+.gift-card > .snow-cap { border-radius: 26px 26px 0 0; }
+.case-tile > .snow-cap { border-radius: 16px 16px 0 0; }
+.case-reel__window > .snow-cap { border-radius: 16px 16px 0 0; }
+.reel > .snow-cap { border-radius: 24px 24px 0 0; }
+.reel__body > .snow-cap { border-radius: 24px 24px 0 0; }
