@@ -11341,6 +11341,13 @@ body::after {
 }
 
 .cases-head > .cases-balance .cases-balance__plus {
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   color: var(--ink);
   font-family: "Unbounded", "Nunito", sans-serif;
   font-size: 20px;
