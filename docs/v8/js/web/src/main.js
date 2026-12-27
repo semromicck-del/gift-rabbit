@@ -638,8 +638,25 @@ function renderLoading(snapshot) {
     mount(root, el("div", { class: "screen" }, el("div", { class: "loading" }, el("div", { class: "loading__stage" }, el("img", { class: "loading__fallback", id: "loading-fallback", src: "./rabbit.png", alt: "" }), el("div", { class: "loading__anim", id: "loading-anim" })), el("div", { class: "loading__text", id: "loading-text" }, text), retry)));
     playLoadingAnimation();
 }
+let errorTimer = null;
+function scheduleErrorClear(hasError) {
+    if (!hasError) {
+        if (errorTimer !== null) {
+            window.clearTimeout(errorTimer);
+            errorTimer = null;
+        }
+        return;
+    }
+    if (errorTimer !== null)
+        window.clearTimeout(errorTimer);
+    errorTimer = window.setTimeout(() => {
+        errorTimer = null;
+        store.clearError();
+    }, 2600);
+}
 function render() {
     const snapshot = store.getSnapshot();
+    scheduleErrorClear(Boolean(snapshot.error));
     // Пока кубик крутится, не перерисовываем экран — иначе анимация начнётся заново.
     if (giftShaking)
         return;

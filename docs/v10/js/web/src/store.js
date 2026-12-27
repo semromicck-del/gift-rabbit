@@ -58,6 +58,10 @@ class GameStore {
         const dev = new URLSearchParams(location.search).has("dev");
         return dev ? { "x-dev-user": "1" } : {};
     }
+    clearError() {
+        if (this.snapshot.error)
+            this.patch({ error: null });
+    }
     emit() {
         for (const listener of this.listeners)
             listener();
