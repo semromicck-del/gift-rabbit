@@ -10681,3 +10681,11 @@ body::after {
   width: 100%;
   margin-top: 0;
 }
+
+.gift-card--friends .gift-card__friends-count {
+  color: var(--text);
+}
+
+.gift-card--friends .gift-card__friends-hint {
+  color: var(--gold);
+}
