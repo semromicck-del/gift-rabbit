@@ -10355,3 +10355,30 @@ body::after {
   pointer-events: none;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent);
 }
+
+/* Снег должен читаться как настоящая шапка с острыми выступами. */
+.snow-cap--0 { height: 22px; }
+.snow-cap--1 { height: 26px; }
+.snow-cap--2 { height: 29px; }
+.snow-cap--3 { height: 23px; }
+.snow-cap--4 { height: 25px; }
+
+.case-tile > .snow-cap { height: 22px; }
+.case-tile--1 > .snow-cap,
+.case-tile--5 > .snow-cap { height: 27px; }
+.case-tile--2 > .snow-cap,
+.case-tile--6 > .snow-cap { height: 21px; }
+
+.tile--snow-0 > .snow-cap { height: 20px; }
+.tile--snow-1 > .snow-cap { height: 24px; }
+.tile--snow-2 > .snow-cap { height: 27px; }
+.tile--snow-3 > .snow-cap { height: 21px; }
+.tile--snow-4 > .snow-cap { height: 25px; }
+.tile--wide > .snow-cap { height: 26px; }
+
+.hero > .snow-cap { height: 24px; }
+.balance > .snow-cap { height: 22px; }
+.gift-card > .snow-cap { height: 27px; }
+.reel > .snow-cap { height: 24px; }
+.reel__body > .snow-cap { height: 24px; }
+.case-reel__window > .snow-cap { height: 25px; }
