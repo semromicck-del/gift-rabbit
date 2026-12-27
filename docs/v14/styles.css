@@ -10866,43 +10866,53 @@ body::after {
 }
 
 /* ==========================================================================
-   v90 — звезда на плашке баланса заметнее
+   v91 — переработанная звезда на плашке баланса
    ========================================================================== */
 
-.topbar__balance .star-inline,
-.topbar__balance .topbar__unit {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  vertical-align: middle;
-  font-size: 0;
-  line-height: 1;
-}
-
-.topbar__balance .star-inline img {
-  width: 24px;
-  height: 24px;
-  filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.4));
-  transform: rotate(-8deg);
-}
-
 .topbar__balance {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px 6px 12px;
+  gap: 7px;
+  padding: 5px 10px 5px 14px;
+  min-height: 38px;
+  border-radius: 999px;
+  background: var(--gold);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
 }
 
-.topbar__balance .topbar__unit {
-  color: transparent;
-  position: relative;
-}
-
-.topbar__balance .topbar__unit::before {
-  content: "★";
-  color: var(--ink);
+.topbar__sum {
   font-family: "Unbounded", "Nunito", sans-serif;
-  font-size: 20px;
+  font-size: 15px;
+  font-weight: 700;
   line-height: 1;
+  color: var(--ink);
+}
+
+.topbar__unit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  flex: none;
+}
+
+.topbar__unit::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: url("./star.webp") center / contain no-repeat;
+  transform: rotate(-10deg);
+  filter: drop-shadow(0 2px 0 rgba(14, 10, 36, 0.38));
+}
+
+.topbar__unit .star-inline {
+  display: none;
 }
