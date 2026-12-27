@@ -9583,3 +9583,56 @@ body::after {
   border-radius: 22px;
   box-shadow: 0 6px 0 var(--ink);
 }
+
+/* ==========================================================================
+   v80 — готовые карточки-картинки призов
+   ========================================================================== */
+
+.case-prize-card--art {
+  overflow: hidden;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.case-prize-card__art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.case-prize-card__art-value {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.case-prize-card--art .case-prize-card__mark,
+.case-prize-card--art .case-prize-card__value {
+  display: none;
+}
+
+.case-prize-card--art.case-reel__cell,
+.case-prize-card--art.case-reel__cell--result {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.case-prize-card--art.case-reel__cell {
+  border-radius: 16px;
+}
+
+.case-prize-card--art.case-reel__cell--result {
+  border-radius: 22px;
+}
