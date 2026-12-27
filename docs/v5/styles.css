@@ -9977,8 +9977,8 @@ body::after {
   right: 9px;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
   border: 2px solid var(--ink);
+  border-radius: 50%;
   background:
     radial-gradient(circle at 35% 36%, var(--ink) 0 3px, transparent 3.5px),
     radial-gradient(circle at 65% 36%, var(--ink) 0 3px, transparent 3.5px),
