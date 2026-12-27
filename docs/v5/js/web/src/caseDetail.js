@@ -33,7 +33,7 @@ export function openCaseDetail(def, balance, actions) {
         "aria-label": "Закрыть окно кейса",
         onClick: close,
     }, "×");
-    const priceRow = el("div", { class: "case-detail__price-row" }, el("div", { class: "case-detail__price-cell" }, el("span", { class: "case-detail__price-label" }, "Цена"), el("strong", { class: "case-detail__price-value" }, "★ ", fmt(def.priceNano))), el("div", { class: "case-detail__price-cell" }, el("span", { class: "case-detail__price-label" }, affordable ? "Баланс" : "Не хватает"), el("strong", { class: "case-detail__price-value" }, "★ ", fmt(affordable ? balance : shortfall))));
+    const priceRow = el("div", { class: "case-detail__price-row" }, el("div", { class: "case-detail__price-cell" }, el("span", { class: "case-detail__price-label" }, "Цена"), el("strong", { class: "case-detail__price-value" }, el("span", { class: "case-detail__price-star", "aria-hidden": "true" }, "★"), " ", fmt(def.priceNano))), el("div", { class: "case-detail__price-cell" }, el("span", { class: "case-detail__price-label" }, affordable ? "Баланс" : "Не хватает"), el("strong", { class: "case-detail__price-value" }, el("span", { class: "case-detail__price-star", "aria-hidden": "true" }, "★"), " ", fmt(affordable ? balance : shortfall))));
     const cta = el("button", {
         class: "case-detail__cta",
         type: "button",
@@ -44,7 +44,9 @@ export function openCaseDetail(def, balance, actions) {
             else
                 actions.openDeposit();
         },
-    }, affordable ? `Открыть за ★ ${fmt(def.priceNano)}` : "Пополнить баланс");
+    }, affordable
+        ? el("span", { class: "case-detail__cta-content" }, "Открыть за ", el("span", { class: "case-detail__cta-star", "aria-hidden": "true" }, "★"), ` ${fmt(def.priceNano)}`)
+        : "Пополнить баланс");
     const modal = el("div", {
         class: "case-detail",
         role: "dialog",

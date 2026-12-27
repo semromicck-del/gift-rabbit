@@ -8674,8 +8674,8 @@ body::after {
   inset: 0;
   z-index: 0;
   background:
-    radial-gradient(120% 90% at 90% 0%, var(--cover-3), transparent 50%),
-    linear-gradient(160deg, var(--cover-1), var(--cover-2));
+    radial-gradient(78% 64% at 90% 0%, var(--cover-3), transparent 52%),
+    linear-gradient(155deg, var(--cover-1), var(--cover-2));
 }
 
 .case-tile::before {
@@ -8685,8 +8685,8 @@ body::after {
   z-index: 2;
   pointer-events: none;
   background:
-    radial-gradient(circle at 78% 14%, rgba(255, 255, 255, 0.25), transparent 28%),
-    linear-gradient(180deg, transparent 42%, rgba(0, 0, 0, 0.72) 100%);
+    radial-gradient(circle at 78% 14%, rgba(255, 255, 255, 0.18), transparent 28%),
+    linear-gradient(180deg, transparent 42%, rgba(14, 10, 36, 0.78) 100%);
 }
 
 .case-tile__art {
@@ -9341,4 +9341,9 @@ body::after {
   background: var(--primary);
   color: #fff;
   box-shadow: 0 4px 0 var(--ink);
+}
+
+.case-detail__price-star,
+.case-detail__cta-star {
+  color: var(--gold);
 }
