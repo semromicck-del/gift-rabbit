@@ -112,17 +112,20 @@ function openCssCaseReel(def, onClose) {
             const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
             // Последние 1–2 карточки лента проходит отдельной, очень медленной
             // фазой. Перед этим — короткая пауза, чтобы казалось, будто рулетка
-            // почти остановилась. Финальная точка в карточке тоже случайная:
-            // выигрыш не всегда приземляется ровно по центру.
+            // почти остановилась. Финальная точка случайная: иногда центр
+            // попадает в середину карточки, а иногда — почти на её край.
             const preDistance = reduceMotion ? 0 : Math.random() < 0.45 ? 2 : 1;
             const stopShift = reduceMotion
                 ? 0
-                : (Math.random() * 2 - 1) * cellWidth * 0.28;
+                : Math.random() < 0.4
+                    ? (Math.random() < 0.5 ? -1 : 1) *
+                        (0.36 + Math.random() * 0.08) * cellWidth
+                    : (Math.random() * 2 - 1) * cellWidth * 0.26;
             const preOffset = (WINNER_INDEX - preDistance) * step;
             const finalOffset = WINNER_INDEX * step + stopShift;
-            const spinMs = reduceMotion ? 160 : 2300 + Math.random() * 600;
-            const pauseMs = reduceMotion ? 0 : 240 + Math.random() * 220;
-            const finishMs = reduceMotion ? 140 : 700 + Math.random() * 300;
+            const spinMs = reduceMotion ? 160 : 2700 + Math.random() * 700;
+            const pauseMs = reduceMotion ? 0 : 300 + Math.random() * 220;
+            const finishMs = reduceMotion ? 140 : 850 + Math.random() * 350;
             const animateStrip = (from, to, duration, easing) => {
                 strip.style.transform = `translate3d(${-from}px,0,0)`;
                 const animation = strip.animate([
