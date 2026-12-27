@@ -16,7 +16,7 @@ const G = 1000000000n;
 export const CASES = [
     {
         id: "spark-25",
-        name: "Искра",
+        name: "Бомж",
         hint: "12 призов · от 7 до 200 ⭐",
         priceNano: 25n * G,
         prizes: [
@@ -36,7 +36,7 @@ export const CASES = [
     },
     {
         id: "star-50",
-        name: "Звёздный",
+        name: "Школьник",
         hint: "12 призов · от 15 до 400 ⭐",
         priceNano: 50n * G,
         prizes: [
@@ -56,7 +56,7 @@ export const CASES = [
     },
     {
         id: "comet-100",
-        name: "Комета",
+        name: "Алмаз",
         hint: "12 призов · от 30 до 800 ⭐",
         priceNano: 100n * G,
         prizes: [
@@ -76,7 +76,7 @@ export const CASES = [
     },
     {
         id: "nebula-250",
-        name: "Туманность",
+        name: "Богатый Кролик",
         hint: "12 призов · от 75 до 2000 ⭐",
         priceNano: 250n * G,
         prizes: [
@@ -96,7 +96,7 @@ export const CASES = [
     },
     {
         id: "galaxy-500",
-        name: "Галактика",
+        name: "Батя",
         hint: "12 призов · от 150 до 4000 ⭐",
         priceNano: 500n * G,
         prizes: [
@@ -116,7 +116,7 @@ export const CASES = [
     },
     {
         id: "supernova-750",
-        name: "Сверхновая",
+        name: "Император",
         hint: "12 призов · от 225 до 6000 ⭐",
         priceNano: 750n * G,
         prizes: [
@@ -136,7 +136,7 @@ export const CASES = [
     },
     {
         id: "legend-1000",
-        name: "Легенда",
+        name: "Кроличья Нора",
         hint: "12 призов · от 300 до 8000 ⭐",
         priceNano: 1000n * G,
         prizes: [
