@@ -9165,8 +9165,9 @@ body::after {
 
 .case-tile__bg {
   background:
-    radial-gradient(120% 90% at 90% 0%, var(--cover-3), transparent 50%),
-    linear-gradient(160deg, var(--cover-1), var(--cover-2));
+    radial-gradient(82% 64% at 86% 0%, var(--cover-3), transparent 58%),
+    radial-gradient(78% 68% at 0% 100%, var(--cover-2), transparent 64%),
+    var(--cover-1);
 }
 
 .case-tile__price {
