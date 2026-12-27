@@ -236,7 +236,7 @@ export function giftScreen(snapshot, actions) {
     const friendRequired = friendGift?.required ?? 2;
     const friendRemaining = friendGift?.remaining ?? friendRequired;
     const friendAvailable = friendGift?.canClaim ?? false;
-    const botUsername = "gift_rabbit_bot";
+    const botUsername = "rabbitgift_bot";
     const friendInviteUrl = `https://t.me/share/url?url=${encodeURIComponent(`https://t.me/${botUsername}?start=${telegramUser().id}`)}&text=${encodeURIComponent("Заходи в игру — получи 50 ⭐ бесплатно")}`;
     return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Бесплатные подарки"), el("span", { class: "screen__hint" }, "2 подарка")), el("section", { class: "gift-card" }, snowCap(2), el("div", { class: "gift-card__glow" }), el("div", { class: "gift-card__media", id: "gift-anim" }, el("img", { class: "gift-card__img", src: "./tiles/gift.webp", alt: "" })), el("div", { class: "gift-card__title" }, available ? "Подарок просто так" : "Подарок получен"), el("div", { class: "gift-card__text" }, available
         ? `Заберите подарок от ${min} до ${max} ⭐. Следующий — через 24 часа.`

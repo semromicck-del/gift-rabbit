@@ -43,7 +43,7 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
     });
     bot.command("invite", async (ctx) => {
         const inviter = userOf(ctx);
-        await ctx.reply(`Пригласи друзей: https://t.me/gift_rabbit_bot?start=${inviter.telegramId}\n` +
+        await ctx.reply(`Пригласи друзей: https://t.me/rabbitgift_bot?start=${inviter.telegramId}\n` +
             "Когда два друга войдут в бота, в приложении откроется второй бесплатный подарок.");
     });
     bot.command("id", async (ctx) => {
