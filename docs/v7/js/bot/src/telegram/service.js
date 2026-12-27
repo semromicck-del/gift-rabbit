@@ -242,8 +242,8 @@ export class GameService {
     }
     // ---------- Бесплатный подарок ----------
     static FREE_GIFT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
-    static FREE_GIFT_MIN = 3;
-    static FREE_GIFT_MAX = 10;
+    static FREE_GIFT_MIN = 10;
+    static FREE_GIFT_MAX = 50;
     giftInfo(user, now = Date.now()) {
         const last = user.lastGiftAt ?? 0;
         const nextAt = last > 0 ? last + GameService.FREE_GIFT_COOLDOWN_MS : null;
@@ -281,8 +281,7 @@ export class GameService {
         return { amountNano, nextAt: now + GameService.FREE_GIFT_COOLDOWN_MS };
     }
     // ---------- Подарок за приглашённых друзей ----------
-    static FRIEND_GIFT_MIN = 5;
-    static FRIEND_GIFT_MAX = 15;
+    static FRIEND_GIFT_STARS = 150;
     static FRIEND_GIFT_FRIENDS = 2;
     invitedFriends(telegramId) {
         return [...this.users.values()]
@@ -302,8 +301,8 @@ export class GameService {
             remaining: friends.length < GameService.FRIEND_GIFT_FRIENDS ? GameService.FRIEND_GIFT_FRIENDS - friends.length : stillToClaim,
             required: GameService.FRIEND_GIFT_FRIENDS,
             canClaim: available >= GameService.FRIEND_GIFT_FRIENDS,
-            min: GameService.FRIEND_GIFT_MIN + bonus,
-            max: GameService.FRIEND_GIFT_MAX + bonus,
+            min: GameService.FRIEND_GIFT_STARS,
+            max: GameService.FRIEND_GIFT_STARS,
             bonus,
             nextFriend: availableFriends[0] ? { telegramId: availableFriends[0].telegramId, name: availableFriends[0].name } : null,
         };
@@ -328,11 +327,8 @@ export class GameService {
         if ((friend.friendJoinedAt ?? now) > now - GameService.FRIEND_GIFT_FRIENDS * 60 * 60 * 1000) {
             throw new Error("Друг ещё не провёл в боте один час. Возвращайся позже");
         }
-        const bonus = this.statusInfo(user).dailyBonusStars;
-        const baseStars = amountStars ??
-            GameService.FRIEND_GIFT_MIN +
-                Math.floor(Math.random() * (GameService.FRIEND_GIFT_MAX - GameService.FRIEND_GIFT_MIN + 1));
-        const stars = baseStars + bonus;
+        const bonus = 0;
+        const stars = GameService.FRIEND_GIFT_STARS;
         const amountNano = BigInt(stars) * 1000000000n;
         this.ledger.post({
             id: this.nextTxId("friend-gift"),
@@ -345,7 +341,7 @@ export class GameService {
                 userId: user.id,
                 friendId: friend.telegramId,
                 stars,
-                baseStars,
+                baseStars: stars,
                 bonusStars: bonus,
             },
         });

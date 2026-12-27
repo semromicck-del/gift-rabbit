@@ -226,8 +226,8 @@ function clock(ms) {
 }
 export function giftScreen(snapshot, actions) {
     const gift = snapshot.gift;
-    const min = gift?.min ?? 3;
-    const max = gift?.max ?? 10;
+    const min = gift?.min ?? 10;
+    const max = gift?.max ?? 50;
     const bonus = gift?.bonus ?? 0;
     const nextAt = gift?.nextAt ?? null;
     const remaining = nextAt ? Math.max(0, nextAt - Date.now()) : 0;
@@ -256,8 +256,8 @@ export function giftScreen(snapshot, actions) {
             },
         }, snapshot.busy ? "Открываем…" : "Забрать подарок")
         : null), el("section", { class: "gift-card gift-card--friends" }, snowCap(4), el("div", { class: "gift-card__glow" }), el("div", { class: "gift-card__title" }, "За двух друзей"), el("div", { class: "gift-card__text" }, friendAvailable
-        ? `Оба друга вошли в бота. Подарок от ${friendGift?.min ?? 5} до ${friendGift?.max ?? 15} ⭐ уже ждёт.`
-        : `Пригласите ${friendRequired} друзей — после этого подарим от ${friendGift?.min ?? 5} до ${friendGift?.max ?? 15} ⭐.`), el("div", { class: "gift-card__friends-row" }, el("span", { class: "gift-card__friends-count" }, `${Math.max(0, friendRequired - friendRemaining)} / ${friendRequired} друзей`), el("span", { class: "gift-card__friends-hint" }, friendRemaining > 0 ? `осталось ${friendRemaining}` : "готово")), el("div", { class: "gift-card__progress", "aria-hidden": "true" }, el("span", {
+        ? `Оба друга вошли в бота. Подарок ${friendGift?.min ?? 150} ⭐ уже ждёт.`
+        : `Пригласите ${friendRequired} друзей — после этого подарим ${friendGift?.min ?? 150} ⭐ один раз.`), el("div", { class: "gift-card__friends-row" }, el("span", { class: "gift-card__friends-count" }, `${Math.max(0, friendRequired - friendRemaining)} / ${friendRequired} друзей`), el("span", { class: "gift-card__friends-hint" }, friendRemaining > 0 ? `осталось ${friendRemaining}` : "готово")), el("div", { class: "gift-card__progress", "aria-hidden": "true" }, el("span", {
         class: "gift-card__progress-fill",
         style: { width: `${Math.min(100, Math.max(0, ((friendRequired - friendRemaining) / friendRequired) * 100))}%` },
     })), friendAvailable
@@ -284,9 +284,7 @@ export function giftScreen(snapshot, actions) {
                 haptic("light");
                 actions.claimFriendGift();
             },
-        }, "Проверить подарок"))), el("p", { class: "footnote" }, bonus > 0
-        ? `Награда за друзей: от ${friendGift?.min ?? 5} до ${friendGift?.max ?? 15} ⭐, включая бонус статуса +${bonus} ⭐.`
-        : `Награда за друзей: от ${friendGift?.min ?? 5} до ${friendGift?.max ?? 15} ⭐.`));
+        }, "Проверить подарок"))), el("p", { class: "footnote" }, `Награда за друзей: ${friendGift?.min ?? 150} ⭐ один раз за двух друзей.`));
 }
 const NFT_RARITY_LABELS = {
     uncommon: "Необычная",
