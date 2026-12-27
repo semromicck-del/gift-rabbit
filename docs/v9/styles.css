@@ -8674,8 +8674,9 @@ body::after {
   inset: 0;
   z-index: 0;
   background:
-    radial-gradient(78% 64% at 90% 0%, var(--cover-3), transparent 52%),
-    linear-gradient(155deg, var(--cover-1), var(--cover-2));
+    radial-gradient(82% 64% at 86% 0%, var(--cover-3), transparent 58%),
+    radial-gradient(78% 68% at 0% 100%, var(--cover-2), transparent 64%),
+    var(--cover-1);
 }
 
 .case-tile::before {
