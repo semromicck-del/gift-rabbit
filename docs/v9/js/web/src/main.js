@@ -13,7 +13,6 @@ const GRAM = 1000000000n;
 const COIN_CACHE_KEY = new URL(import.meta.url).searchParams.get("b") ?? "";
 const ui = {
     tab: "home",
-    caseId: null,
     diceChance: 0.5,
     diceAmount: 5n * GRAM,
     rolling: false,
@@ -38,12 +37,6 @@ const actions = {
         if (tab === "profile")
             reloadProfileGifts();
         window.scrollTo({ top: 0 });
-        render();
-    },
-    selectCase(caseId) {
-        if (ui.caseId === caseId)
-            return;
-        ui.caseId = caseId;
         render();
     },
     setChance(chance) {
@@ -118,7 +111,6 @@ const actions = {
         const def = store.getSnapshot().cases.find((item) => item.id === caseId);
         if (!def)
             return;
-        ui.caseId = caseId;
         caseOpening = true;
         caseOverlayOpen = true;
         const reel = openCaseReel(def, () => {

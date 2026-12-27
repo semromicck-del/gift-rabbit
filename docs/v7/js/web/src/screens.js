@@ -5,6 +5,7 @@
 import { el } from "./dom.js";
 import { fmt, } from "./store.js";
 import { haptic, telegramUser } from "./telegram.js";
+import { openCaseDetail } from "./caseDetail.js";
 const GRAM = 1000000000n;
 const ICONS = {
     home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>`,
@@ -392,66 +393,38 @@ export function profileScreen(snapshot, actions) {
         },
     }, "Сбросить историю"));
 }
-function caseBalance(snapshot, actions) {
+function casesBalance(snapshot, actions) {
     return el("button", {
-        class: "case-top__balance",
+        class: "cases-balance",
         type: "button",
         "aria-label": `Пополнить баланс, ${fmt(snapshot.balance)} звёзд`,
         onClick: () => {
             haptic("light");
             actions.openDeposit();
         },
-    }, el("span", { class: "case-top__balance-label" }, "Баланс"), el("strong", { class: "case-top__balance-value" }, fmt(snapshot.balance)), el("span", { class: "case-top__balance-star", "aria-hidden": "true" }, "★"), el("span", { class: "case-top__balance-plus", "aria-hidden": "true" }, "+"));
+    }, el("span", { class: "cases-balance__label" }, "Баланс"), el("strong", { class: "cases-balance__value" }, fmt(snapshot.balance)), el("span", { class: "cases-balance__star", "aria-hidden": "true" }, "★"), el("span", { class: "cases-balance__plus", "aria-hidden": "true" }, "+"));
 }
-export function casesScreen(snapshot, ui, actions) {
-    const last = snapshot.lastCase;
-    const selected = snapshot.cases.find((item) => item.id === ui.caseId) ??
-        snapshot.cases.find((item) => item.id === last?.caseId) ??
-        snapshot.cases[0] ??
-        null;
-    const header = el("header", { class: "case-top" }, el("div", { class: "case-top__titles" }, el("h2", { class: "case-top__title" }, "Кейсы"), el("span", { class: "case-top__hint" }, "звёздные ящики")), caseBalance(snapshot, actions));
-    const catalog = snapshot.cases.length > 0
-        ? el("div", { class: "case-catalog", role: "group", "aria-label": "Выбор кейса" }, ...snapshot.cases.map((item) => {
-            const active = item.id === selected?.id;
+export function casesScreen(snapshot, actions) {
+    const header = el("header", { class: "cases-head" }, el("div", { class: "cases-head__titles" }, el("h2", { class: "cases-head__title" }, "Кейсы"), el("span", { class: "cases-head__hint" }, "звёздные ящики")), casesBalance(snapshot, actions));
+    const grid = snapshot.cases.length === 0
+        ? el("div", { class: "empty" }, "Кейсов пока нет.")
+        : el("div", { class: "case-grid" }, ...snapshot.cases.map((item, index) => {
+            const art = index % 3 === 0
+                ? "./rabbit-hero.webp"
+                : index % 3 === 1
+                    ? "./rabbit-hero-alt.webp"
+                    : "./rabbit.png";
             return el("button", {
-                class: `case-catalog__item${active ? " is-active" : ""}`,
+                class: `case-tile case-tile--${index % 7}`,
                 type: "button",
-                "aria-pressed": active ? "true" : "false",
+                "aria-label": `Кейс ${item.name}, цена ${fmt(item.priceNano)} звёзд`,
                 onClick: () => {
-                    if (ui.caseId === item.id)
-                        return;
-                    haptic("light");
-                    actions.selectCase(item.id);
+                    haptic("medium");
+                    openCaseDetail(item, snapshot.balance, actions);
                 },
-            }, el("span", { class: "case-catalog__mark", "aria-hidden": "true" }, active ? "★" : "☆"), el("span", { class: "case-catalog__name" }, item.name), el("span", { class: "case-catalog__price" }, `${fmt(item.priceNano)} ★`));
-        }))
-        : null;
-    let content;
-    if (!selected) {
-        content = el("div", { class: "empty" }, "Кейсов пока нет.");
-    }
-    else {
-        const topPrize = selected.prizes.reduce((max, prize) => (prize.amountNano > max ? prize.amountNano : max), 0n);
-        const initial = selected.name.trim().charAt(0).toUpperCase() || "★";
-        content = el("section", { class: "case-sheet", "aria-label": `Кейс ${selected.name}` }, el("div", { class: "case-sheet__top" }, el("div", { class: "case-sheet__seal", "aria-hidden": "true" }, el("span", { class: "case-sheet__seal-star" }, "★"), el("span", { class: "case-sheet__seal-letter" }, initial)), el("div", { class: "case-sheet__intro" }, el("h3", { class: "case-sheet__name" }, selected.name), el("div", { class: "case-sheet__max" }, "до ", el("strong", {}, fmt(topPrize)), el("span", { class: "case-sheet__max-star", "aria-hidden": "true" }, "★")), el("div", { class: "case-sheet__hint" }, `${selected.prizes.length} призов`))), el("div", { class: "case-ledger" }, ...selected.prizes.map((prize) => {
-            const isLoss = prize.amountNano < selected.priceNano;
-            const isEven = prize.amountNano === selected.priceNano;
-            const state = isLoss ? "is-lose" : isEven ? "is-even" : "is-win";
-            return el("span", {
-                class: `case-ledger__item ${state}`,
-                "aria-label": `${fmt(prize.amountNano)} звёзд`,
-            }, el("span", { class: "case-ledger__star", "aria-hidden": "true" }, isLoss ? "☆" : "★"), el("span", { class: "case-ledger__value" }, fmt(prize.amountNano)));
-        })), el("div", { class: "case-sheet__meta" }, el("span", {}, `возврат ${(selected.rtp * 100).toFixed(0)}%`), el("span", {}, `средний ${fmt(selected.evNano)} ★`)), el("button", {
-            class: "case-sheet__cta",
-            type: "button",
-            disabled: snapshot.busy || undefined,
-            onClick: () => {
-                haptic("medium");
-                actions.openCase(selected.id);
-            },
-        }, snapshot.busy ? "Крутим…" : `Открыть за ${fmt(selected.priceNano)} ★`));
-    }
-    return el("div", { class: "screen case-screen" }, header, catalog, content, el("p", { class: "footnote case-note" }, "Призы распределены по весам: проигрышные выпадают чаще, выигрышные — реже. Шансы и средний возврат указаны в описании кейса."));
+            }, el("span", { class: "case-tile__bg", "aria-hidden": "true" }), el("img", { class: "case-tile__art", src: art, alt: "" }), el("span", { class: "case-tile__price" }, el("span", { class: "case-tile__price-star", "aria-hidden": "true" }, "★"), fmt(item.priceNano)), el("span", { class: "case-tile__name" }, item.name.toUpperCase()));
+        }));
+    return el("div", { class: "screen cases-screen" }, header, grid);
 }
 export function potScreen(snapshot, actions) {
     const pot = snapshot.pot;
@@ -672,7 +645,7 @@ export function renderScreen(snapshot, ui, actions) {
         case "dice":
             return diceScreen(snapshot, ui, actions);
         case "cases":
-            return casesScreen(snapshot, ui, actions);
+            return casesScreen(snapshot, actions);
         case "gift":
             return giftScreen(snapshot, actions);
         case "profile":

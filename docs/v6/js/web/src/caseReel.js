@@ -8,6 +8,7 @@
  */
 import { el, clear } from "./dom.js";
 import { fmt } from "./store.js";
+import { prizeCard } from "./prizeCard.js";
 const LOTTIE_PATH = "./prize-roulette.json";
 const LOTTIE_TIMEOUT_MS = 3400;
 const CELL = 92;
@@ -20,14 +21,7 @@ const WINNER_INDEX = 18;
 const TAIL_CELLS = 9;
 const SPIN_MS = 3200;
 function cell(amountNano, priceNano, extraClass = "") {
-    const win = amountNano > priceNano;
-    const even = amountNano === priceNano;
-    const state = win ? "is-win" : even ? "is-even" : "is-lose";
-    const value = fmt(amountNano);
-    return el("div", {
-        class: `case-reel__cell ${state}${extraClass ? " " + extraClass : ""}`,
-        "aria-label": `${value} звёзд`,
-    }, el("span", { class: "case-reel__star", "aria-hidden": "true" }, amountNano < priceNano ? "☆" : "★"), el("div", { class: `case-reel__value${value.length >= 4 ? " is-long" : ""}` }, value));
+    return prizeCard(amountNano, priceNano, `case-reel__cell${extraClass ? " " + extraClass : ""}`);
 }
 const CHEVRON = (dir) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${dir === "down" ? "M5 9l7 7 7-7" : "M5 15l7-7 7 7"}"/></svg>`;
 function prizeView(result, onClose) {

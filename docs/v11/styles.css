@@ -8557,3 +8557,568 @@ body::after {
 .case-reel__cell.is-lose .case-reel__star {
   color: rgba(23, 17, 42, 0.65);
 }
+
+/* ==========================================================================
+   v73 — кейсы: цветная сетка обложек
+   ========================================================================== */
+
+.cases-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 2px 0;
+}
+
+.cases-head__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cases-head__title {
+  margin: 0;
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: clamp(30px, 8.5vw, 38px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.8px;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.cases-head__hint {
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.cases-balance {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(14, 16, 24, 0.72);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.cases-balance__label {
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.55;
+}
+
+.cases-balance__value {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.cases-balance__star {
+  color: #ffc83d;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.cases-balance__plus {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #2f8cff;
+  color: #fff;
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.case-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.78;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: #151822;
+  color: #fff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+}
+
+.case-tile__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(120% 90% at 90% 0%, var(--cover-3), transparent 50%),
+    linear-gradient(160deg, var(--cover-1), var(--cover-2));
+}
+
+.case-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 78% 14%, rgba(255, 255, 255, 0.25), transparent 28%),
+    linear-gradient(180deg, transparent 42%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+.case-tile__art {
+  position: absolute;
+  z-index: 1;
+  right: -8%;
+  bottom: 0;
+  width: 78%;
+  height: 92%;
+  object-fit: contain;
+  object-position: bottom right;
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.3));
+  transform: rotate(2deg);
+}
+
+.case-tile__price {
+  position: absolute;
+  z-index: 3;
+  top: 9px;
+  left: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(5, 7, 14, 0.72);
+  color: #fff;
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.case-tile__price-star {
+  color: #ffc83d;
+  font-size: 11px;
+}
+
+.case-tile__name {
+  position: absolute;
+  z-index: 3;
+  right: 10px;
+  bottom: 12px;
+  left: 11px;
+  overflow-wrap: anywhere;
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: clamp(17px, 5vw, 24px);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.5px;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.38);
+}
+
+.case-tile--0 { --cover-1: #e01b24; --cover-2: #ff7a00; --cover-3: #ffd23f; }
+.case-tile--1 { --cover-1: #6d28d9; --cover-2: #1d4ed8; --cover-3: #ff2e93; }
+.case-tile--2 { --cover-1: #0ea5e9; --cover-2: #1d4ed8; --cover-3: #67e8f9; }
+.case-tile--3 { --cover-1: #7e22ce; --cover-2: #db2777; --cover-3: #f97316; }
+.case-tile--4 { --cover-1: #059669; --cover-2: #0f766e; --cover-3: #60a5fa; }
+.case-tile--5 { --cover-1: #ea580c; --cover-2: #991b1b; --cover-3: #fde047; }
+.case-tile--6 { --cover-1: #ca8a04; --cover-2: #4d7c0f; --cover-3: #fde68a; }
+
+/* ==========================================================================
+   v74 — тёмное окно кейса и карточки призов
+   ========================================================================== */
+
+.case-prize-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: #141824;
+  color: #fff;
+}
+
+.case-prize-card__value {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(4, 6, 14, 0.72);
+  color: #fff;
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.case-prize-card__value-star {
+  color: #ffc83d;
+  font-size: 9px;
+}
+
+.case-prize-card__star {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: clamp(30px, 10vw, 52px);
+  font-weight: 700;
+  line-height: 1;
+  color: #ffc83d;
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+}
+
+.case-prize-card.is-tier-loss {
+  background: linear-gradient(155deg, #1b2436, #0e1420);
+}
+
+.case-prize-card.is-tier-loss .case-prize-card__star {
+  color: rgba(255, 255, 255, 0.24);
+}
+
+.case-prize-card.is-tier-even {
+  background: linear-gradient(155deg, #1f5fa8, #102a55);
+}
+
+.case-prize-card.is-tier-win {
+  background: linear-gradient(155deg, #4b2ca8, #24105a);
+}
+
+.case-prize-card.is-tier-top {
+  background: linear-gradient(155deg, #ff9f1c, #e8371c);
+}
+
+.case-prize-card.is-tier-top .case-prize-card__star {
+  color: #fff6e5;
+}
+
+.case-detail-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(4, 6, 12, 0.8);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.case-detail {
+  width: min(410px, 100%);
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  background: #11131a;
+  color: #fff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.case-detail__head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 54px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: #11131a;
+}
+
+.case-detail__title {
+  margin: 0;
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  color: #fff;
+}
+
+.case-detail__close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.case-detail__featured {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 14px 0;
+}
+
+.case-detail__purchase {
+  padding: 14px;
+}
+
+.case-detail__price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  background: #181b24;
+}
+
+.case-detail__price-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.case-detail__price-cell + .case-detail__price-cell {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.case-detail__price-label {
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.case-detail__price-value {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+}
+
+.case-detail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 9px 2px 0;
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.44);
+}
+
+.case-detail__meta-dot {
+  opacity: 0.5;
+}
+
+.case-detail__cta {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #3d9bff 0%, #1c6fff 100%);
+  color: #fff;
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+.case-detail__cta:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.case-detail__prizes-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 10px;
+}
+
+.case-detail__prizes-title {
+  margin: 0;
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.case-detail__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.58);
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.case-detail__prizes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 14px 18px;
+}
+
+/* ==========================================================================
+   v75 — открытие кейса в тёмной системе
+   ========================================================================== */
+
+.reel-overlay {
+  background: rgba(4, 6, 12, 0.8);
+}
+
+.reel {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  background: #11131a;
+  color: #fff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.reel__title {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #fff;
+}
+
+.reel__hint {
+  font-family: "Inter", "Nunito", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.case-reel__window {
+  padding: 28px 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  background: #08090e;
+}
+
+.case-reel__strip {
+  gap: 10px;
+}
+
+.case-reel__cell {
+  flex: 0 0 84px;
+  width: 84px;
+  height: 84px;
+  border-radius: 16px;
+}
+
+.case-reel__cell.case-prize-card.is-tier-loss {
+  background: linear-gradient(155deg, #1b2436, #0e1420);
+}
+
+.case-reel__cell.case-prize-card.is-tier-even {
+  background: linear-gradient(155deg, #1f5fa8, #102a55);
+}
+
+.case-reel__cell.case-prize-card.is-tier-win {
+  background: linear-gradient(155deg, #4b2ca8, #24105a);
+}
+
+.case-reel__cell.case-prize-card.is-tier-top {
+  background: linear-gradient(155deg, #ff9f1c, #e8371c);
+}
+
+.case-reel__arrow {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.case-reel__result-stage {
+  padding: 0;
+}
+
+.case-reel__cell--result {
+  width: 170px;
+  height: 170px;
+  flex: none;
+  border-radius: 24px;
+}
+
+.case-reel__cell--result .case-prize-card__star {
+  font-size: 64px;
+}
+
+.case-reel__cell--result .case-prize-card__value {
+  top: 10px;
+  left: 10px;
+  font-size: 12px;
+}
+
+.reel .btn--primary {
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #3d9bff 0%, #1c6fff 100%);
+  color: #fff;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+  font-family: "Unbounded", "Nunito", sans-serif;
+}
+
+.reel .btn--primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
