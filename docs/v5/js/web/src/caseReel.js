@@ -9,7 +9,6 @@
 import { el, clear } from "./dom.js";
 import { fmt } from "./store.js";
 import { prizeCard } from "./prizeCard.js";
-import { haptic } from "./telegram.js";
 const LOTTIE_PATH = "./prize-roulette.json";
 const LOTTIE_TIMEOUT_MS = 3400;
 const CELL = 84;
@@ -21,8 +20,6 @@ const GAP = 10;
 const WINNER_INDEX = 18;
 const TAIL_CELLS = 9;
 const SPIN_EASING = "cubic-bezier(0.16, 0.55, 0.14, 1)";
-const FINISH_EASING = "cubic-bezier(0.22, 0.5, 0.22, 1)";
-const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 function cell(amountNano, priceNano, extraClass = "") {
     return prizeCard(amountNano, priceNano, `case-reel__cell${extraClass ? " " + extraClass : ""}`);
 }
@@ -110,22 +107,17 @@ function openCssCaseReel(def, onClose) {
             const fresh = cell(prizeNano, def.priceNano);
             winnerCell.replaceWith(fresh);
             const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
-            // Последние 1–2 карточки лента проходит отдельной, очень медленной
-            // фазой. Перед этим — короткая пауза, чтобы казалось, будто рулетка
-            // почти остановилась. Финальная точка случайная: иногда центр
-            // попадает в середину карточки, а иногда — почти на её край.
-            const preDistance = reduceMotion ? 0 : Math.random() < 0.45 ? 2 : 1;
+            // Один длинный плавный ход без финальной докрутки. Финальная точка
+            // случайная: иногда центр попадает в середину карточки, а иногда —
+            // почти на её край.
             const stopShift = reduceMotion
                 ? 0
                 : Math.random() < 0.4
                     ? (Math.random() < 0.5 ? -1 : 1) *
                         (0.36 + Math.random() * 0.08) * cellWidth
                     : (Math.random() * 2 - 1) * cellWidth * 0.26;
-            const preOffset = (WINNER_INDEX - preDistance) * step;
             const finalOffset = WINNER_INDEX * step + stopShift;
-            const spinMs = reduceMotion ? 160 : 2700 + Math.random() * 700;
-            const pauseMs = reduceMotion ? 0 : 300 + Math.random() * 220;
-            const finishMs = reduceMotion ? 140 : 850 + Math.random() * 350;
+            const spinMs = reduceMotion ? 160 : 3800 + Math.random() * 1000;
             const animateStrip = (from, to, duration, easing) => {
                 strip.style.transform = `translate3d(${-from}px,0,0)`;
                 const animation = strip.animate([
@@ -156,20 +148,13 @@ function openCssCaseReel(def, onClose) {
                 try {
                     strip.style.transition = "none";
                     strip.style.transform = "translate3d(0,0,0)";
-                    await move(0, preOffset, spinMs, SPIN_EASING);
-                    if (!reduceMotion) {
-                        windowEl.classList.add("is-suspense");
-                        haptic("light");
-                        await wait(pauseMs);
-                    }
-                    await move(preOffset, finalOffset, finishMs, FINISH_EASING);
+                    await move(0, finalOffset, spinMs, SPIN_EASING);
                 }
                 catch {
                     // Если анимацию прервали закрытием оверлея, просто не даём
                     // промису зависнуть.
                 }
                 finally {
-                    windowEl.classList.remove("is-suspense");
                     strip.style.transition = "";
                 }
             })();
