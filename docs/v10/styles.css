@@ -9122,3 +9122,223 @@ body::after {
   transform: translateY(2px);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
+
+/* ==========================================================================
+   v76 — интерфейс кейсов в палитре мини-аппа
+   ========================================================================== */
+
+.cases-head__title {
+  color: var(--text);
+  text-shadow: 0 3px 0 var(--ink);
+}
+
+.cases-head__hint {
+  color: var(--muted);
+}
+
+.cases-balance {
+  border-color: var(--ink);
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.cases-balance__label {
+  opacity: 0.62;
+}
+
+.cases-balance__star {
+  color: var(--ink);
+}
+
+.cases-balance__plus {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.case-tile {
+  border-color: rgba(255, 246, 229, 0.16);
+  background: var(--card-3);
+}
+
+.case-tile__bg {
+  background:
+    radial-gradient(120% 90% at 90% 0%, var(--cover-3), transparent 50%),
+    linear-gradient(160deg, var(--cover-1), var(--cover-2));
+}
+
+.case-tile__price {
+  background: rgba(14, 10, 36, 0.78);
+  color: var(--text);
+}
+
+.case-tile__price-star {
+  color: var(--gold);
+}
+
+.case-tile__name {
+  color: var(--text);
+  text-shadow: 0 3px 0 var(--ink);
+}
+
+.case-tile--0 { --cover-1: var(--card); --cover-2: var(--red); --cover-3: var(--gold); }
+.case-tile--1 { --cover-1: var(--card-3); --cover-2: var(--primary); --cover-3: var(--ton-light); }
+.case-tile--2 { --cover-1: var(--bg); --cover-2: var(--primary); --cover-3: var(--muted); }
+.case-tile--3 { --cover-1: var(--card-2); --cover-2: var(--red); --cover-3: var(--muted); }
+.case-tile--4 { --cover-1: var(--card-3); --cover-2: var(--gold); --cover-3: var(--ton-light); }
+.case-tile--5 { --cover-1: var(--card); --cover-2: var(--gold); --cover-3: var(--red); }
+.case-tile--6 { --cover-1: var(--card-2); --cover-2: var(--gold); --cover-3: var(--text); }
+
+.case-prize-card {
+  border-color: rgba(255, 246, 229, 0.14);
+  background: var(--card-3);
+}
+
+.case-prize-card__value {
+  background: rgba(14, 10, 36, 0.8);
+  color: var(--text);
+}
+
+.case-prize-card__value-star {
+  color: var(--gold);
+}
+
+.case-prize-card.is-tier-loss {
+  background: linear-gradient(155deg, var(--card-2), var(--card-3));
+}
+
+.case-prize-card.is-tier-loss .case-prize-card__star {
+  color: rgba(201, 193, 240, 0.28);
+}
+
+.case-prize-card.is-tier-even {
+  background: linear-gradient(155deg, var(--ton-light), var(--primary));
+}
+
+.case-prize-card.is-tier-even .case-prize-card__star {
+  color: var(--gold);
+}
+
+.case-prize-card.is-tier-win {
+  background: linear-gradient(155deg, #5d3fd8, var(--card-2));
+}
+
+.case-prize-card.is-tier-win .case-prize-card__star {
+  color: var(--gold);
+}
+
+.case-prize-card.is-tier-top {
+  background: linear-gradient(155deg, #ffe27a, var(--gold));
+}
+
+.case-prize-card.is-tier-top .case-prize-card__star {
+  color: var(--ink);
+}
+
+.case-detail-overlay {
+  background: rgba(8, 5, 24, 0.82);
+}
+
+.case-detail {
+  border-color: rgba(255, 246, 229, 0.14);
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+.case-detail__head {
+  border-bottom-color: rgba(255, 246, 229, 0.12);
+  background: var(--card);
+}
+
+.case-detail__title {
+  color: var(--text);
+}
+
+.case-detail__close {
+  background: rgba(255, 246, 229, 0.1);
+  color: var(--text);
+}
+
+.case-detail__price-row {
+  border-color: rgba(255, 246, 229, 0.1);
+  background: var(--card-3);
+}
+
+.case-detail__price-label {
+  color: var(--muted);
+}
+
+.case-detail__price-value {
+  color: var(--text);
+}
+
+.case-detail__meta {
+  color: var(--faint);
+}
+
+.case-detail__cta {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.case-detail__prizes-title {
+  color: var(--text);
+}
+
+.case-detail__count {
+  background: rgba(255, 246, 229, 0.1);
+  color: var(--muted);
+}
+
+.reel-overlay {
+  background: rgba(8, 5, 24, 0.82);
+}
+
+.reel {
+  border-color: rgba(255, 246, 229, 0.14);
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+.reel__title {
+  color: var(--text);
+}
+
+.reel__hint {
+  color: var(--muted);
+}
+
+.case-reel__window {
+  border-color: rgba(255, 246, 229, 0.1);
+  background: var(--ink);
+}
+
+.case-reel__arrow {
+  color: var(--muted);
+}
+
+.case-reel__cell.case-prize-card.is-tier-loss {
+  background: linear-gradient(155deg, var(--card-2), var(--card-3));
+}
+
+.case-reel__cell.case-prize-card.is-tier-even {
+  background: linear-gradient(155deg, var(--ton-light), var(--primary));
+}
+
+.case-reel__cell.case-prize-card.is-tier-win {
+  background: linear-gradient(155deg, #5d3fd8, var(--card-2));
+}
+
+.case-reel__cell.case-prize-card.is-tier-top {
+  background: linear-gradient(155deg, #ffe27a, var(--gold));
+}
+
+.reel .btn--primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--ink);
+}
