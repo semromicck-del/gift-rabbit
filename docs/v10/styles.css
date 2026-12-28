@@ -11411,11 +11411,11 @@ body::after {
 
 /* Длинный баланс чуть мельче — капсула помещается в строку заголовка. */
 .cases-balance.cases-balance--tight {
-  --amount-size: 15px;
+  --amount-size: 14px;
 }
 
 .cases-balance.cases-balance--dense {
-  --amount-size: 13px;
+  --amount-size: 12.5px;
 }
 
 .cases-head > .cases-balance .cases-balance__star {
@@ -11462,7 +11462,7 @@ body::after {
   }
 
   .cases-balance.cases-balance--dense {
-    --amount-size: 13px;
+    --amount-size: 12.5px;
   }
 }
 
