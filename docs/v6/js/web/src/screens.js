@@ -422,7 +422,9 @@ export function profileScreen(snapshot, actions) {
     }, "Сбросить историю"));
 }
 function headerBalance(snapshot, actions) {
-    return el("div", { class: "cases-balance" }, el("span", { class: "cases-balance__star", "aria-hidden": "true" }), el("span", { class: "cases-balance__amount" }, fmt(snapshot.balance)), el("button", {
+    const amount = fmt(snapshot.balance);
+    const density = amount.length >= 8 ? " cases-balance--dense" : amount.length >= 6 ? " cases-balance--tight" : "";
+    return el("div", { class: `cases-balance${density}` }, el("span", { class: "cases-balance__star", "aria-hidden": "true" }), el("span", { class: "cases-balance__amount" }, amount), el("button", {
         class: "cases-balance__topup",
         type: "button",
         "aria-label": "Пополнить баланс",

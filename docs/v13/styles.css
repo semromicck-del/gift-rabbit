@@ -11388,3 +11388,118 @@ body::after {
   padding: 0 10px;
   font-weight: 600;
 }
+
+/* ==========================================================================
+   v96 — баланс в шапке остаётся справа и не переносится под заголовок
+   ========================================================================== */
+
+.cases-head {
+  gap: 6px;
+}
+
+.cases-head__titles {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cases-head > .cases-balance {
+  --amount-size: 16px;
+  gap: 4px;
+  margin-left: 0;
+  padding: 7px 4px 7px 8px;
+}
+
+/* Длинный баланс чуть мельче — капсула помещается в строку заголовка. */
+.cases-balance.cases-balance--tight {
+  --amount-size: 15px;
+}
+
+.cases-balance.cases-balance--dense {
+  --amount-size: 13px;
+}
+
+.cases-head > .cases-balance .cases-balance__star {
+  width: 20px;
+  height: 20px;
+}
+
+.cases-head > .cases-balance .cases-balance__amount {
+  font-size: var(--amount-size);
+  letter-spacing: -0.4px;
+}
+
+.cases-head > .cases-balance.cases-balance--dense .cases-balance__amount {
+  letter-spacing: -0.6px;
+}
+
+.cases-head > .cases-balance .cases-balance__topup {
+  width: 28px;
+  height: 28px;
+  margin-left: 0;
+}
+
+.cases-head > .cases-balance .cases-balance__topup::after {
+  inset: -8px;
+}
+
+.cases-head > .cases-balance .cases-balance__plus {
+  font-size: 18px;
+}
+
+@media (max-width: 380px) {
+  .cases-head .cases-head__title {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 360px) {
+  .cases-head .cases-head__title {
+    font-size: 28px;
+  }
+
+  .cases-head > .cases-balance {
+    --amount-size: 14px;
+  }
+
+  .cases-balance.cases-balance--dense {
+    --amount-size: 13px;
+  }
+}
+
+@media (max-width: 340px) {
+  .cases-head {
+    gap: 4px;
+  }
+
+  .cases-head .cases-head__title {
+    font-size: 24px;
+  }
+
+  .cases-head > .cases-balance {
+    --amount-size: 14px;
+    gap: 3px;
+    padding: 8px 3px 8px 7px;
+  }
+
+  .cases-balance.cases-balance--dense {
+    --amount-size: 12.5px;
+  }
+
+  .cases-head > .cases-balance .cases-balance__star {
+    width: 18px;
+    height: 18px;
+  }
+
+  .cases-head > .cases-balance .cases-balance__topup {
+    width: 26px;
+    height: 26px;
+  }
+
+  .cases-head > .cases-balance .cases-balance__topup::after {
+    inset: -9px;
+  }
+
+  .cases-head > .cases-balance .cases-balance__plus {
+    font-size: 16px;
+  }
+}
