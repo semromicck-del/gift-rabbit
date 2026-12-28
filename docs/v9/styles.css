@@ -11654,3 +11654,90 @@ body::after {
   -webkit-mask-image: none;
   mask-image: none;
 }
+
+/* ==========================================================================
+   v98 — более мультяшная лента: толстый контур, жёсткая тень, крупные детали
+   ========================================================================== */
+
+.live-wins {
+  min-height: 38px;
+  padding: 3px;
+  gap: 5px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(255, 246, 229, 0.06), rgba(14, 10, 36, 0.18)),
+    var(--card);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.live-wins__label {
+  height: 28px;
+  padding: 0 10px 0 8px;
+  gap: 5px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  box-shadow: none;
+}
+
+.live-wins__pulse {
+  width: 11px;
+  height: 11px;
+  filter: brightness(0) saturate(100%);
+}
+
+.live-wins__item {
+  gap: 6px;
+  padding: 3px 12px 3px 10px;
+  border-right-color: rgba(255, 201, 60, 0.18);
+}
+
+.live-wins__avatar {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--ink);
+  background: var(--text);
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.live-wins__name {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.live-wins__game {
+  font-size: 9.5px;
+}
+
+.live-wins__game::before {
+  color: var(--gold);
+}
+
+.live-wins__amount {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--gold);
+  text-shadow: 0 2px 0 rgba(14, 10, 36, 0.35);
+}
+
+.live-wins__empty {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.live-wins__empty::before {
+  width: 13px;
+  height: 13px;
+  margin-right: 6px;
+  vertical-align: -2px;
+}
