@@ -11435,7 +11435,7 @@ body::after {
 .cases-head > .cases-balance .cases-balance__topup {
   width: 28px;
   height: 28px;
-  margin-left: 0;
+  margin-left: 3px;
 }
 
 .cases-head > .cases-balance .cases-balance__topup::after {
