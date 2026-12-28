@@ -9,6 +9,7 @@ import { fetchBusinessGiftNames } from "../telegram/businessGifts.js";
 import { fetchGiftFloorQuote, TG_GIFTS_SOURCE } from "../telegram/giftPrice.js";
 import { createStarsInvoiceLink } from "../telegram/payments.js";
 import { buildTonCommentPayload } from "../telegram/tonDeposits.js";
+import { DICE_MIN_BET_STARS, MIN_DICE_BET } from "../games/dice.js";
 const NFT_GIFTS_CACHE_MS = 60_000;
 const NFT_SELL_QUOTE_TTL_MS = 15 * 60_000;
 const NFT_PRICE_CACHE_MS = 60_000;
@@ -632,8 +633,8 @@ export async function handleApi(req, res, ctx) {
             const body = await readBody(req);
             const amount = BigInt(String(body.amount ?? "0"));
             const chance = Number(body.chance ?? 0.5);
-            if (amount <= 0n) {
-                json(res, 400, { error: "Ставка должна быть больше нуля" });
+            if (amount < MIN_DICE_BET) {
+                json(res, 400, { error: `Минимальная ставка — ${DICE_MIN_BET_STARS} ⭐` });
                 return true;
             }
             const result = ctx.service.playDice(user, amount, chance);

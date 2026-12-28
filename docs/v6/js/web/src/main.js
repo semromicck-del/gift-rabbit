@@ -1,7 +1,7 @@
 import { append, el, mount, qs } from "./dom.js";
 import { game, fmt } from "./store.js";
 import { openCaseReel } from "./caseReel.js";
-import { renderScreen, tabBar } from "./screens.js";
+import { DICE_MIN_BET, renderScreen, tabBar } from "./screens.js";
 import { isRealTelegram, haptic, telegram } from "./telegram.js";
 import { animateDiceRoll } from "./diceScale.js";
 import { openGiftTradeSheet } from "./giftTrade.js";
@@ -14,7 +14,7 @@ const COIN_CACHE_KEY = new URL(import.meta.url).searchParams.get("b") ?? "";
 const ui = {
     tab: "home",
     diceChance: 0.5,
-    diceAmount: 5n * GRAM,
+    diceAmount: DICE_MIN_BET,
     rolling: false,
     plinkoRows: 12,
     plinkoAmount: 5n * GRAM,
@@ -50,6 +50,10 @@ const actions = {
     rollDice() {
         if (ui.rolling)
             return;
+        if (ui.diceAmount < DICE_MIN_BET) {
+            showToast("Минимальная ставка — 25 ⭐", "lose");
+            return;
+        }
         ui.rolling = true;
         render();
         const rollPromise = store.rollDice(ui.diceAmount, ui.diceChance);

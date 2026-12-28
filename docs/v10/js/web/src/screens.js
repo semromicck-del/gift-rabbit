@@ -7,6 +7,7 @@ import { fmt, } from "./store.js";
 import { haptic, openTelegramLink, telegramUser } from "./telegram.js";
 import { openCaseDetail } from "./caseDetail.js";
 const GRAM = 1000000000n;
+export const DICE_MIN_BET = 25n * GRAM;
 const ICONS = {
     home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>`,
     dice: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>`,
@@ -152,7 +153,7 @@ function cubeFace(cls, dots, red = false) {
     })));
 }
 /** Поле своей ставки + быстрые суммы одним блоком. */
-function betControl(value, presets, onChange) {
+function betControl(value, presets, onChange, min = 0n) {
     const input = el("input", {
         class: "bet__input",
         type: "text",
@@ -169,7 +170,10 @@ function betControl(value, presets, onChange) {
                 return;
             }
             // не больше девяти знаков после запятой — точность нано-GRAM
-            onChange(BigInt(Math.round(parsed * 1e9)));
+            const amount = BigInt(Math.round(parsed * 1e9));
+            const next = amount < min ? min : amount;
+            target.value = fmt(next);
+            onChange(next);
         },
     });
     return el("div", { class: "bet" }, el("label", { class: "bet__field" }, input, el("span", { class: "bet__unit" }, "⭐")), el("div", { class: "chips chips--tight" }, ...presets.map((preset) => el("button", {
@@ -178,7 +182,21 @@ function betControl(value, presets, onChange) {
             haptic("light");
             onChange(preset);
         },
-    }, fmt(preset)))));
+    }, fmt(preset)))), min > 0n ? el("div", { class: "bet__min" }, `Минимум ${fmt(min)} ⭐`) : null);
+}
+const DICE_CHANCES = [0.5, 0.25, 0.1];
+function chanceSelect(value, disabled, onChange) {
+    const select = el("select", {
+        class: "chance-field__control",
+        "aria-label": "Шанс",
+        disabled: disabled || undefined,
+        onChange: (event) => {
+            haptic("light");
+            onChange(Number(event.target.value));
+        },
+    }, ...DICE_CHANCES.map((option) => el("option", { value: String(option) }, `${(option * 100).toFixed(0)}% · ×${(1 / option * 0.985).toFixed(2).replace(".", ",")}`)));
+    select.value = String(value);
+    return el("div", { class: "chance-field" }, select);
 }
 export function diceScreen(snapshot, ui, actions) {
     const last = snapshot.lastDice;
@@ -194,19 +212,12 @@ export function diceScreen(snapshot, ui, actions) {
                 ? `бросок · победа +${fmt(last.payoutNano - last.amountNano)} ⭐`
                 : `бросок · мимо −${fmt(last.amountNano)} ⭐`
             : "ожидание броска";
-    const chances = [0.5, 0.25, 0.1];
-    const amounts = [1n, 5n, 10n, 25n];
+    const amounts = [25n, 50n, 100n, 250n];
     const stage = el("section", {
         id: "dice-stage",
         class: `stage${ui.rolling ? " stage--rolling" : ""}${!ui.rolling && last ? (last.win ? " is-win" : " is-lose") : ""}`,
     }, el("div", { class: "stage__value", id: "dice-value" }, valueText), el("div", { class: `stage__label${ui.rolling ? " stage__label--running" : ""}`, id: "dice-label" }, labelText), el("div", { class: "dice-scale" }, el("div", { class: "dice-scale__track" }, el("div", { class: "dice-scale__zone", style: { width: `${chancePercent}%` } }), el("div", { class: "dice-scale__mark", style: { left: `${chancePercent}%` } }), el("div", { class: "dice-scale__rabbit", id: "dice-rabbit", style: { left: `${rollPercent}%` } }, el("img", { src: "./rabbit-hero.webp", alt: "" }))), el("div", { class: "dice-scale__ends" }, el("span", {}, "0"), el("span", {}, "100"))), el("div", { class: "stage__threshold", id: "dice-threshold" }, `нужно меньше ${chancePercent.toFixed(0)} · выплата ×${multiplier.toFixed(2).replace(".", ",")}`));
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Dice"), el("span", { class: "screen__hint" }, "Возврат 98,5%")), stage, el("div", { class: "field-label" }, "Шанс"), el("div", { class: "segmented" }, ...chances.map((option) => el("button", {
-        class: `segmented__item${option === ui.diceChance ? " is-active" : ""}`,
-        onClick: () => {
-            haptic("light");
-            actions.setChance(option);
-        },
-    }, `${(option * 100).toFixed(0)}%`, el("small", {}, `×${(1 / option * 0.985).toFixed(2).replace(".", ",")}`)))), el("div", { class: "field-label" }, "Ставка"), betControl(ui.diceAmount, amounts.map((amount) => amount * GRAM), actions.setAmount), el("button", {
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Dice"), el("span", { class: "screen__hint" }, "Возврат 98,5%")), stage, el("div", { class: "field-label" }, "Шанс"), chanceSelect(ui.diceChance, ui.rolling, actions.setChance), el("div", { class: "field-label" }, "Ставка"), betControl(ui.diceAmount, amounts.map((amount) => amount * GRAM), actions.setAmount, DICE_MIN_BET), el("button", {
         class: "btn btn--primary",
         disabled: snapshot.busy || undefined,
         onClick: () => {

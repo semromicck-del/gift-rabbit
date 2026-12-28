@@ -4,6 +4,7 @@
  */
 import { InlineKeyboard } from "grammy";
 import { format } from "../core/money.js";
+import { DICE_MIN_BET_STARS, MIN_DICE_BET } from "../games/dice.js";
 export const MENU = {
     dice: "dice:menu",
     upgrade: "up:menu",
@@ -89,16 +90,18 @@ export function diceMenu(available) {
         "",
         `Баланс: ${format(available)}`,
         "",
+        `Минимальная ставка — ${DICE_MIN_BET_STARS} ⭐.`,
+        "",
         "Выбери ставку и шанс. Выплата при победе: ставка × (1 / шанс) × 0.985.",
         "",
         "50% → ×1.97 · 25% → ×3.94 · 10% → ×9.85",
     ].join("\n");
     const keyboard = new InlineKeyboard()
-        .text("1 ⭐ · 50%", "dice:1000000000:0.5")
-        .text("5 ⭐ · 50%", "dice:5000000000:0.5")
+        .text(`${DICE_MIN_BET_STARS} ⭐ · 50%`, `dice:${MIN_DICE_BET}:0.5`)
+        .text(`${DICE_MIN_BET_STARS * 2n} ⭐ · 50%`, `dice:${MIN_DICE_BET * 2n}:0.5`)
         .row()
-        .text("1 ⭐ · 25%", "dice:1000000000:0.25")
-        .text("1 ⭐ · 10%", "dice:1000000000:0.1")
+        .text(`${DICE_MIN_BET_STARS} ⭐ · 25%`, `dice:${MIN_DICE_BET}:0.25`)
+        .text(`${DICE_MIN_BET_STARS} ⭐ · 10%`, `dice:${MIN_DICE_BET}:0.1`)
         .row()
         .text("‹ В меню", MENU.back);
     return { text, keyboard };

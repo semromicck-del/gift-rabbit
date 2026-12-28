@@ -1,5 +1,5 @@
 import { ACCOUNT } from "../core/ledger.js";
-import { playDice } from "../games/dice.js";
+import { DICE_MIN_BET_STARS, MIN_DICE_BET, playDice } from "../games/dice.js";
 /**
  * Один раунд Dice с полным денежным циклом:
  *   lock -> бросок -> settle (выплата или зачисление проигрыша в банк дома).
@@ -9,6 +9,9 @@ import { playDice } from "../games/dice.js";
  */
 export function playDiceRound(params) {
     const { ledger, userId, amountNano, roundId } = params;
+    if (amountNano < MIN_DICE_BET) {
+        throw new Error(`Минимальная ставка — ${DICE_MIN_BET_STARS} ⭐`);
+    }
     if (ledger.balance(ACCOUNT.userAvailable(userId)) < amountNano) {
         throw new Error("Недостаточно средств");
     }
