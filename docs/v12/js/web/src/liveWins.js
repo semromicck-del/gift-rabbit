@@ -96,6 +96,8 @@ function buildTicker() {
     // При достаточном количестве записей бесконечно прокручиваем две копии.
     // Если записей мало, показываем статичную полосу с горизонтальным скроллом.
     const animate = wins.length >= 4;
+    if (animate)
+        root.classList.add("live-wins--scrolling");
     const track = el("div", { class: `live-wins__track${animate ? " is-animated" : ""}` }, buildGroup(wins));
     if (animate) {
         track.append(buildGroup(wins, true));
