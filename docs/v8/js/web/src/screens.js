@@ -33,16 +33,6 @@ export function tabBar(active, actions) {
         },
     }, icon(item.icon), el("span", {}, item.label))));
 }
-function balanceCard(snapshot, actions) {
-    return el("section", { class: "balance" }, snowCap(3), el("div", { class: "balance__top" }, el("span", { class: "balance__label" }, "Баланс"), el("span", { class: "balance__badge" }, "⭐")), el("div", { class: "balance__value" }, el("span", { class: "balance__star", "aria-hidden": "true" }), el("span", { class: "balance__amount" }, fmt(snapshot.balance))), el("div", { class: "balance__actions" }, el("button", {
-        class: "deposit-cta balance__topup",
-        type: "button",
-        onClick: () => {
-            haptic("light");
-            actions.openDeposit();
-        },
-    }, "＋ Пополнить")), el("div", { class: "balance__foot" }, el("span", { class: "balance__fair" }, `раундов: ${snapshot.nonce}`)));
-}
 function tile(opts) {
     return el("button", {
         class: `tile${opts.soon ? " is-soon" : ""}${opts.image ? " tile--art" : ""}${opts.snow !== undefined ? ` tile--snow-${opts.snow}` : ""}${opts.className ? " " + opts.className : ""}`,
@@ -138,7 +128,7 @@ export function gamesScreen(snapshot, actions) {
         { title: "Котёл", subtitle: "общий банк", iconName: "swords", image: "./tiles/pot.webp", tab: "pot" },
         { title: "Бесплатный подарок", subtitle: "раз в 24 часа", iconName: "star", image: "./tiles/gift.webp", tab: "gift", className: "tile--wide" },
     ];
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Игры"), el("span", { class: "screen__hint" }, "Возврат 76–98,5%")), balanceCard(snapshot, actions), el("div", { class: "tiles tiles--arcade" }, ...items.map((item) => tile({
+    return el("div", { class: "screen" }, tabHeader("Игры", snapshot, actions), el("div", { class: "tiles tiles--arcade" }, ...items.map((item) => tile({
         title: item.title,
         subtitle: item.subtitle,
         iconName: item.iconName,
@@ -438,7 +428,7 @@ export function profileScreen(snapshot, actions) {
         },
     }, "Сбросить историю"));
 }
-function casesBalance(snapshot, actions) {
+function headerBalance(snapshot, actions) {
     return el("div", { class: "cases-balance" }, el("span", { class: "cases-balance__star", "aria-hidden": "true" }), el("span", { class: "cases-balance__amount" }, fmt(snapshot.balance)), el("button", {
         class: "cases-balance__topup",
         type: "button",
@@ -448,6 +438,10 @@ function casesBalance(snapshot, actions) {
             actions.openDeposit();
         },
     }, el("span", { class: "cases-balance__plus", "aria-hidden": "true" }, "+")));
+}
+/** Шапка раздела: крупный заголовок слева, компактный баланс справа. */
+function tabHeader(title, snapshot, actions) {
+    return el("header", { class: "cases-head" }, el("div", { class: "cases-head__titles" }, el("h2", { class: "cases-head__title" }, title)), headerBalance(snapshot, actions));
 }
 const CASE_COVERS = {
     "spark-25": "./cases/spark-25.webp",
@@ -459,7 +453,7 @@ const CASE_COVERS = {
     "legend-1000": "./cases/legend-1000.webp",
 };
 export function casesScreen(snapshot, actions) {
-    const header = el("header", { class: "cases-head" }, el("div", { class: "cases-head__titles" }, el("h2", { class: "cases-head__title" }, "Кейсы")), casesBalance(snapshot, actions));
+    const header = tabHeader("Кейсы", snapshot, actions);
     const grid = snapshot.cases.length === 0
         ? el("div", { class: "empty" }, "Кейсов пока нет.")
         : el("div", { class: "case-grid" }, ...snapshot.cases.map((item, index) => {
