@@ -404,16 +404,9 @@ export function profileScreen(snapshot, actions) {
             onClick: () => haptic("light"),
         }, "Data: TG Gifts (tggifts.com)"))
         : null;
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Профиль")), el("section", { class: `profile-pass${status ? ` profile-pass--${status.key}` : ""}` }, el("div", { class: "profile-pass__top" }, el("span", {
+    return el("div", { class: "screen" }, tabHeader("Профиль", snapshot, actions), el("section", { class: `profile-pass${status ? ` profile-pass--${status.key}` : ""}` }, el("div", { class: "profile-pass__top" }, el("span", {
         class: `profile-pass__avatar ${tgUser.photo_url ? "profile-pass__avatar--photo" : "profile-pass__avatar--rabbit"}`,
-    }, el("img", { src: tgUser.photo_url || "./rabbit.png", alt: "" })), el("div", { class: "profile-pass__identity" }, el("div", { class: "profile-pass__caption" }, "Игрок Rabbit Gifts"), el("h3", { class: "profile-pass__name" }, snapshot.name), username ? el("div", { class: "profile-pass__username" }, username) : null)), statusBlock, el("div", { class: "profile-pass__wallet" }, el("div", { class: "profile-pass__wallet-head" }, el("span", { class: "profile-pass__label" }, "Баланс"), el("button", {
-        class: "deposit-cta",
-        type: "button",
-        onClick: () => {
-            haptic("light");
-            actions.openDeposit();
-        },
-    }, "＋ Пополнить")), el("div", { class: "profile-pass__amount-row" }, el("span", { class: "profile-pass__amount" }, fmt(snapshot.balance)), el("span", { class: "profile-pass__coin" }, "⭐"))), el("div", { class: "profile-pass__stats" }, el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Раундов"), el("strong", { class: "profile-stat__value" }, String(snapshot.nonce))), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "NFT-подарков"), el("strong", { class: "profile-stat__value" }, nftCount)), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "В игре"), el("strong", { class: "profile-stat__value" }, fmt(snapshot.locked))))), el("div", { class: "profile-collection-head" }, el("h3", { class: "profile-collection-title" }, "Мои NFT-подарки"), el("span", { class: "profile-collection-meta" }, nftGifts.length > 0
+    }, el("img", { src: tgUser.photo_url || "./rabbit.png", alt: "" })), el("div", { class: "profile-pass__identity" }, el("div", { class: "profile-pass__caption" }, "Игрок Rabbit Gifts"), el("h3", { class: "profile-pass__name" }, snapshot.name), username ? el("div", { class: "profile-pass__username" }, username) : null)), statusBlock, el("div", { class: "profile-pass__stats" }, el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Раундов"), el("strong", { class: "profile-stat__value" }, String(snapshot.nonce))), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "NFT-подарков"), el("strong", { class: "profile-stat__value" }, nftCount)), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "В игре"), el("strong", { class: "profile-stat__value" }, fmt(snapshot.locked))))), el("div", { class: "profile-collection-head" }, el("h3", { class: "profile-collection-title" }, "Мои NFT-подарки"), el("span", { class: "profile-collection-meta" }, nftGifts.length > 0
         ? `${nftGifts.length} шт.${snapshot.nftGiftsIncomplete ? "+" : ""}`
         : snapshot.nftGiftsStatus === "ready"
             ? "0 шт."
