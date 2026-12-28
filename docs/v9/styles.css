@@ -11766,3 +11766,32 @@ body::after {
   line-height: 1.2;
   text-align: right;
 }
+
+/* ==========================================================================
+   v100 — полноэкранный режим Telegram: учитываем safe-area и его кнопки
+   ========================================================================== */
+
+.app {
+  padding-top: calc(
+    16px + max(env(safe-area-inset-top), var(--tg-safe-area-inset-top, 0px)) +
+      var(--tg-content-safe-area-inset-top, 0px)
+  );
+  padding-bottom: calc(
+    128px + max(env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px)) +
+      var(--tg-content-safe-area-inset-bottom, 0px)
+  );
+}
+
+.tabbar {
+  bottom: calc(
+    14px + max(env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px)) +
+      var(--tg-content-safe-area-inset-bottom, 0px)
+  );
+}
+
+.toast-top {
+  top: calc(
+    10px + max(env(safe-area-inset-top), var(--tg-safe-area-inset-top, 0px)) +
+      var(--tg-content-safe-area-inset-top, 0px)
+  );
+}

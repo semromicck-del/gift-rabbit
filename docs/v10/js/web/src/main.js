@@ -776,6 +776,15 @@ tg.ready();
 tg.expand();
 tg.setHeaderColor?.("#1B1546");
 tg.setBackgroundColor?.("#1B1546");
+// Bot API 8.0+: раскрываем мини-апп на весь экран, если клиент это умеет.
+if (!tg.isFullscreen && tg.isVersionAtLeast?.("8.0")) {
+    try {
+        tg.requestFullscreen?.();
+    }
+    catch {
+        // старый клиент или fullscreen недоступен — остаёмся в обычном режиме
+    }
+}
 if (!isRealTelegram()) {
     console.info("[demo] Telegram WebApp не найден — работаем в браузере");
 }
