@@ -11573,22 +11573,6 @@ body::after {
   border-right-color: rgba(255, 201, 60, 0.14);
 }
 
-.live-wins__avatar {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 18px;
-  height: 18px;
-  border: 1px solid rgba(255, 201, 60, 0.4);
-  border-radius: 50%;
-  background: rgba(14, 10, 36, 0.45);
-  color: var(--text);
-  font-family: "Unbounded", "Nunito", sans-serif;
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1;
-}
-
 .live-wins__identity {
   display: inline-flex;
   align-items: baseline;
@@ -11695,16 +11679,6 @@ body::after {
   gap: 6px;
   padding: 3px 12px 3px 10px;
   border-right-color: rgba(255, 201, 60, 0.18);
-}
-
-.live-wins__avatar {
-  width: 22px;
-  height: 22px;
-  border: 2px solid var(--ink);
-  background: var(--text);
-  color: var(--ink);
-  font-size: 10.5px;
-  font-weight: 800;
 }
 
 .live-wins__name {
