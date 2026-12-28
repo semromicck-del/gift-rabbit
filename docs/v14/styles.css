@@ -11509,3 +11509,124 @@ body::after {
   transform: translateY(1px);
   box-shadow: 0 2px 0 var(--ink);
 }
+
+/* ==========================================================================
+   v97 — живая лента побед: золотая капсула, мини-аватары и крупные суммы
+   ========================================================================== */
+
+.live-wins {
+  min-height: 34px;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid rgba(255, 201, 60, 0.18);
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 201, 60, 0.1),
+    rgba(255, 201, 60, 0.035) 48%,
+    rgba(14, 10, 36, 0.16)
+  );
+  box-shadow: none;
+}
+
+.live-wins__label {
+  align-self: center;
+  flex: none;
+  height: 26px;
+  padding: 0 9px 0 7px;
+  gap: 5px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--gold);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+}
+
+.live-wins__pulse {
+  width: 10px;
+  height: 10px;
+  border-radius: 0;
+  background: url("../star.webp") center / contain no-repeat;
+  animation: liveStarPulse 1.9s ease-in-out infinite;
+}
+
+.live-wins__pulse::after {
+  content: none;
+}
+
+@keyframes liveStarPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.24);
+    opacity: 0.78;
+  }
+}
+
+.live-wins__item {
+  gap: 6px;
+  padding: 4px 12px 4px 10px;
+  border-right-color: rgba(255, 201, 60, 0.14);
+}
+
+.live-wins__avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid rgba(255, 201, 60, 0.4);
+  border-radius: 50%;
+  background: rgba(14, 10, 36, 0.45);
+  color: var(--text);
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.live-wins__identity {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+
+.live-wins__game::before {
+  content: "·";
+  margin-right: 4px;
+  color: var(--faint);
+}
+
+.live-wins__amount {
+  color: var(--gold);
+  font-size: 12.5px;
+  letter-spacing: -0.2px;
+  text-shadow: none;
+}
+
+.live-wins__empty {
+  padding: 0 12px 0 4px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.live-wins__empty::before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  background: url("../star.webp") center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-wins__pulse {
+    animation: none;
+  }
+}

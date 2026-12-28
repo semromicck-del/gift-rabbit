@@ -63,8 +63,12 @@ async function pollWins() {
         inFlight = false;
     }
 }
+function initialOf(name) {
+    const match = name.trim().match(/[\p{L}\p{N}]/u);
+    return (match?.[0] ?? "★").toUpperCase();
+}
 function buildItem(win) {
-    return el("span", { class: "live-wins__item" }, el("span", { class: "live-wins__name" }, win.name), el("span", { class: "live-wins__game" }, GAME_LABEL[win.game] ?? "Игра"), el("strong", { class: "live-wins__amount" }, `+${fmt(win.amountNano)} ⭐`));
+    return el("span", { class: "live-wins__item" }, el("span", { class: "live-wins__avatar", "aria-hidden": "true" }, initialOf(win.name)), el("span", { class: "live-wins__identity" }, el("span", { class: "live-wins__name" }, win.name), el("span", { class: "live-wins__game" }, GAME_LABEL[win.game] ?? "Игра")), el("strong", { class: "live-wins__amount" }, `+${fmt(win.amountNano)} ⭐`));
 }
 function buildGroup(items, copy = false) {
     return el("div", {
@@ -84,7 +88,7 @@ function buildTicker() {
         const text = failed
             ? "Лента временно недоступна"
             : loaded
-                ? "Пока нет выигрышей"
+                ? "Твой выигрыш будет здесь"
                 : "Загружаем выигрыши…";
         root.append(el("span", { class: "live-wins__empty" }, text));
         return root;
