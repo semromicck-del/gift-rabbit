@@ -65,7 +65,7 @@ async function pollWins() {
 }
 function initialOf(name) {
     const match = name.trim().match(/[\p{L}\p{N}]/u);
-    return (match?.[0] ?? "★").toUpperCase();
+    return (match?.[0] ?? "★").toUpperCase().slice(0, 1);
 }
 function buildItem(win) {
     return el("span", { class: "live-wins__item" }, el("span", { class: "live-wins__avatar", "aria-hidden": "true" }, initialOf(win.name)), el("span", { class: "live-wins__identity" }, el("span", { class: "live-wins__name" }, win.name), el("span", { class: "live-wins__game" }, GAME_LABEL[win.game] ?? "Игра")), el("strong", { class: "live-wins__amount" }, `+${fmt(win.amountNano)} ⭐`));
