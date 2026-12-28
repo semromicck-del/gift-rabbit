@@ -11503,3 +11503,9 @@ body::after {
     font-size: 16px;
   }
 }
+
+/* Жёлтая плашка баланса на главной — кнопка пополнения. */
+.topbar__balance:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 var(--ink);
+}

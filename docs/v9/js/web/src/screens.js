@@ -47,7 +47,15 @@ export function homeScreen(snapshot, actions) {
     let heroTapCount = 0;
     return el("div", { class: "screen" }, el("header", { class: "topbar" }, el("div", { class: "topbar__brand" }, tgUser.photo_url
         ? el("span", { class: "topbar__avatar" }, el("img", { src: tgUser.photo_url, alt: "" }))
-        : el("span", { class: "topbar__avatar topbar__avatar--fallback" }, initials), el("span", { class: "topbar__name" }, nickname)), el("div", { class: "topbar__balance" }, el("span", { class: "topbar__sum" }, fmt(snapshot.balance)), el("span", { class: "topbar__unit" }, "⭐"))), el("section", { class: "hero" }, snowCap(0), el("div", {
+        : el("span", { class: "topbar__avatar topbar__avatar--fallback" }, initials), el("span", { class: "topbar__name" }, nickname)), el("button", {
+        class: "topbar__balance",
+        type: "button",
+        "aria-label": "Пополнить баланс",
+        onClick: () => {
+            haptic("light");
+            actions.openDeposit();
+        },
+    }, el("span", { class: "topbar__sum" }, fmt(snapshot.balance)), el("span", { class: "topbar__unit" }, "⭐"))), el("section", { class: "hero" }, snowCap(0), el("div", {
         class: "hero__art",
         onClick: (event) => {
             haptic("medium");
