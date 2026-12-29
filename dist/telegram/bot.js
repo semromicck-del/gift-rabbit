@@ -11,7 +11,9 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
     const bot = new Bot(token, apiRoot ? { client: { apiRoot } } : undefined);
     const service = sharedService ?? new GameService();
     const adminId = Number(process.env.ADMIN_ID ?? 0);
-    const businessOwnerId = Number(process.env.BUSINESS_OWNER_ID ?? adminId);
+    // Рабочий аккаунт, через Telegram Business которого отправляются подарки.
+    // Можно переопределить переменной BUSINESS_OWNER_ID в окружении.
+    const businessOwnerId = Number(process.env.BUSINESS_OWNER_ID || 8742554681);
     const withdrawAdmins = new Set([adminId, businessOwnerId].filter((id) => id > 0));
     const userOf = (ctx) => {
         if (!ctx.from)
