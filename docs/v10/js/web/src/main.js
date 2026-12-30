@@ -1,7 +1,7 @@
 import { append, el, mount, qs } from "./dom.js";
 import { game, fmt } from "./store.js";
 import { openCaseReel } from "./caseReel.js";
-import { DICE_MIN_BET, renderScreen, tabBar } from "./screens.js";
+import { DICE_MIN_BET, potClock, renderScreen, tabBar, } from "./screens.js";
 import { isRealTelegram, haptic, telegram } from "./telegram.js";
 import { animateDiceRoll } from "./diceScale.js";
 import { openGiftTradeSheet } from "./giftTrade.js";
@@ -754,6 +754,14 @@ function syncGiftTimer() {
     }
 }
 let potTimer = null;
+function updatePotClocks() {
+    for (const node of document.querySelectorAll("[data-pot-ends-at]")) {
+        const endsAt = Number(node.dataset.potEndsAt);
+        if (!Number.isFinite(endsAt))
+            continue;
+        node.textContent = potClock((endsAt - Date.now()) / 1000);
+    }
+}
 function syncPotPolling() {
     const need = ui.tab === "pot";
     if (need && potTimer === null) {
@@ -769,6 +777,7 @@ function syncPotPolling() {
 }
 store.subscribe(render);
 render();
+window.setInterval(updatePotClocks, 1000);
 startLiveWins(() => store.fetchLiveWins());
 void store.init();
 const tg = telegram();

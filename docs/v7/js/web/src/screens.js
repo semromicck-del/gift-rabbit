@@ -6,6 +6,12 @@ import { el, snowCap } from "./dom.js";
 import { fmt, } from "./store.js";
 import { haptic, openTelegramLink, telegramUser } from "./telegram.js";
 import { openCaseDetail } from "./caseDetail.js";
+export function potClock(seconds) {
+    const total = Math.max(0, Math.ceil(seconds));
+    const minutes = Math.floor(total / 60);
+    const rest = total % 60;
+    return `${String(minutes).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
+}
 const GRAM = 1000000000n;
 export const DICE_MIN_BET = 25n * GRAM;
 const ICONS = {
@@ -505,7 +511,7 @@ export function casesScreen(snapshot, actions) {
 }
 export function potScreen(snapshot, actions) {
     const pot = snapshot.pot;
-    const header = el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Котёл"), el("span", { class: "screen__hint" }, pot ? (pot.players < pot.minPlayers ? "ждём игроков" : `${pot.secondsLeft} сек`) : "загрузка"));
+    const header = el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Котёл"), el("span", { class: "screen__hint" }, pot ? (pot.players < pot.minPlayers ? "ждём игроков" : "раунд идёт") : "загрузка"));
     if (!pot) {
         return el("div", { class: "screen" }, header, el("div", { class: "empty" }, "Загружаем котёл…"));
     }
@@ -516,7 +522,7 @@ export function potScreen(snapshot, actions) {
     const history = pot.history.length === 0
         ? null
         : el("section", { class: "note" }, el("div", { class: "note__title" }, "Последние розыгрыши"), ...pot.history.map((win) => el("div", { class: "pot__history-row" }, el("span", {}, win.winnerName), el("span", { class: "pot__history-sum" }, `${fmt(BigInt(win.payoutNano))} ⭐`))));
-    return el("div", { class: "screen" }, header, el("section", { class: `pot${pot.secondsLeft <= 10 ? " is-ending" : ""}` }, el("div", { class: "pot__label" }, "Общий банк"), el("div", { class: "pot__sum" }, `${fmt(pot.totalNano)} ⭐`), el("div", { class: "pot__meta" }, `${pot.totalTickets} билетов · участников ${pot.players}/${pot.minPlayers} · комиссия ${(pot.rake * 100).toFixed(0)}%`), el("div", { class: "pot__bar" }, ...pot.participants.map((person) => el("div", {
+    return el("div", { class: "screen" }, header, el("section", { class: `pot${pot.secondsLeft <= 10 ? " is-ending" : ""}` }, el("div", { class: "pot__label" }, "Общий банк"), el("div", { class: "pot__sum" }, `${fmt(pot.totalNano)} ⭐`), el("div", { class: "pot__meta" }, `${pot.totalTickets} билетов · участников ${pot.players}/${pot.minPlayers} · комиссия ${(pot.rake * 100).toFixed(0)}%`), el("div", { class: `pot__timer${pot.players < pot.minPlayers ? " is-waiting" : ""}` }, el("span", { class: "pot__timer-label" }, pot.players < pot.minPlayers ? "До конца раунда" : "До розыгрыша"), el("span", { class: "pot__timer-value", "data-pot-ends-at": String(pot.endsAt) }, potClock(pot.secondsLeft))), el("div", { class: "pot__bar" }, ...pot.participants.map((person) => el("div", {
         class: "pot__bar-part",
         style: { width: `${person.share * 100}%` },
         title: person.name,

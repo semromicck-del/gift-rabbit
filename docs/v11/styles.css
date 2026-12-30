@@ -11795,3 +11795,40 @@ body::after {
       var(--tg-content-safe-area-inset-top, 0px)
   );
 }
+
+/* ==========================================================================
+   v101 — видимый таймер раунда Котла
+   ========================================================================== */
+
+.pot__timer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  margin: 2px auto 0;
+  padding: 7px 13px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card-3);
+  box-shadow: 0 3px 0 var(--ink);
+  line-height: 1;
+}
+
+.pot__timer-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.pot__timer-value {
+  color: var(--gold);
+  font-size: 19px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4px;
+}
+
+.pot__timer.is-waiting .pot__timer-value {
+  color: var(--text);
+}
