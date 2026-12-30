@@ -347,7 +347,7 @@ const actions = {
                     const win = result.payoutNano >= result.amountNano;
                     const delta = win ? result.payoutNano - result.amountNano : result.amountNano - result.payoutNano;
                     if (result.payoutNano === result.amountNano) {
-                        showToast(`Возврат ставки · ×${result.multiplier}`, "even");
+                        showToast(`Выплата равна ставке · ×${result.multiplier}`, "even");
                         haptic("light");
                     }
                     else if (win) {
