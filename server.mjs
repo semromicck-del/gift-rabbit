@@ -183,7 +183,7 @@ setInterval(() => {
   try {
     if (service.settlePotIfDue()) {
       persist();
-      console.log("Котёл разыгран");
+      console.log("Котёл: раунд завершён");
     }
   } catch (error) {
     console.error("Котёл:", error instanceof Error ? error.message : error);

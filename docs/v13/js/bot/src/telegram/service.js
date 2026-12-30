@@ -561,6 +561,7 @@ export class GameService {
     potState(user, now = Date.now()) {
         const round = this.ensurePot(now);
         const totalTickets = round.tickets.reduce((sum, t) => sum + t.count, 0);
+        const players = round.tickets.filter((t) => t.userId !== "house" && t.count > 0).length;
         return {
             roundId: round.id,
             endsAt: round.endsAt,
@@ -569,6 +570,8 @@ export class GameService {
             rake: GameService.POT_RAKE,
             totalNano: GameService.POT_TICKET * BigInt(totalTickets),
             totalTickets,
+            players,
+            minPlayers: GameService.POT_MIN_PLAYERS,
             myTickets: round.tickets.find((t) => t.userId === user.id)?.count ?? 0,
             commitment: round.commitment,
             participants: round.tickets
@@ -589,6 +592,10 @@ export class GameService {
         const price = GameService.POT_TICKET * BigInt(count);
         if (this.balances(user).available < price)
             throw new Error("Недостаточно средств");
+        const humanTickets = () => round.tickets.filter((t) => t.userId !== "house" && t.count > 0);
+        const beforePlayers = humanTickets().length;
+        const beforeCounts = new Map(round.tickets.map((t) => [t.userId, t.count]));
+        const previousBuyerCount = beforeCounts.get(user.id) ?? 0;
         this.ledger.post({
             id: this.nextTxId("pot-buy"),
             entries: [
@@ -599,19 +606,62 @@ export class GameService {
         });
         this.addTickets(round, user.id, user.name || "Игрок", count);
         this.recordSpend(user, price);
+        const afterPlayers = humanTickets().length;
+        // Раунд не должен закрываться, пока в нём меньше двух живых игроков.
+        // Первому и второму игроку даём полные 40 секунд после входа.
+        if (beforePlayers === 0 || (beforePlayers === 1 && afterPlayers >= GameService.POT_MIN_PLAYERS)) {
+            round.endsAt = now + GameService.POT_ROUND_MS;
+        }
+        const buyer = round.tickets.find((t) => t.userId === user.id);
+        const buyerTickets = buyer?.count ?? 0;
+        if (buyerTickets <= 1)
+            return [];
+        return round.tickets
+            .filter((ticket) => {
+            if (ticket.userId === "house" || ticket.userId === user.id || ticket.count <= 0)
+                return false;
+            if (!ticket.userId.startsWith("tg:"))
+                return false;
+            // Уведомляем только тех, кого покупатель реально обошёл этим действием.
+            return ticket.count < buyerTickets && previousBuyerCount <= ticket.count;
+        })
+            .map((ticket) => ({
+            telegramId: Number(ticket.userId.slice(3)),
+            recipientName: ticket.name,
+            recipientTickets: ticket.count,
+            buyerName: user.name || "Игрок",
+            buyerTickets,
+        }))
+            .filter((notice) => Number.isSafeInteger(notice.telegramId) && notice.telegramId > 0);
     }
-    /** Закрывает раунд, если время вышло. Возвращает true, если был розыгрыш. */
+    /** Закрывает раунд, если время вышло. Возвращает true, если раунд был обработан (розыгрыш или возврат). */
     settlePotIfDue(now = Date.now()) {
         const round = this.pot;
         if (!round || now < round.endsAt)
             return false;
         const totalTickets = round.tickets.reduce((sum, t) => sum + t.count, 0);
-        const players = round.tickets.filter((t) => t.userId !== "house");
+        const players = round.tickets.filter((t) => t.userId !== "house" && t.count > 0);
         this.pot = null;
         // никто не купил — просто начинаем новый раунд
         if (players.length === 0 || totalTickets === 0) {
             this.ensurePot(now);
             return false;
+        }
+        // Минимум два живых игрока: одиночный раунд отменяется, билеты возвращаются.
+        if (players.length < GameService.POT_MIN_PLAYERS) {
+            for (const player of players) {
+                const refund = GameService.POT_TICKET * BigInt(player.count);
+                this.ledger.post({
+                    id: this.nextTxId("pot-refund"),
+                    entries: [
+                        { account: ACCOUNT.houseBank, delta: -refund },
+                        { account: ACCOUNT.userAvailable(player.userId), delta: refund },
+                    ],
+                    meta: { type: "pot_refund", roundId: round.id, count: player.count },
+                });
+            }
+            this.ensurePot(now);
+            return true;
         }
         const roll = rollFloat({
             serverSeed: round.serverSeed,

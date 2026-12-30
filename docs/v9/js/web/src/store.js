@@ -395,6 +395,8 @@ class GameStore {
                 rake: data.rake,
                 totalNano: BigInt(data.totalNano),
                 totalTickets: data.totalTickets,
+                players: data.players,
+                minPlayers: data.minPlayers,
                 myTickets: data.myTickets,
                 commitment: data.commitment,
                 participants: data.participants,

@@ -160,11 +160,38 @@ function potPayload(service, user) {
         rake: pot.rake,
         totalNano: pot.totalNano.toString(),
         totalTickets: pot.totalTickets,
+        players: pot.players,
+        minPlayers: pot.minPlayers,
         myTickets: pot.myTickets,
         commitment: pot.commitment,
         participants: pot.participants,
         history: pot.history,
     };
+}
+async function notifyPotOvertakes(ctx, notices) {
+    if (!ctx.botToken || notices.length === 0)
+        return;
+    const apiRoot = (ctx.telegramApiRoot || "https://api.telegram.org").replace(/\/+$/, "");
+    await Promise.allSettled(notices.map(async (notice) => {
+        const text = [
+            "🎟 Котёл: тебя обошли!",
+            `${notice.buyerName} теперь с ${notice.buyerTickets} бил., а у тебя ${notice.recipientTickets}.`,
+            "Успей купить больше — раунд идёт.",
+        ].join("\n");
+        try {
+            const response = await fetch(`${apiRoot}/bot${ctx.botToken}/sendMessage`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ chat_id: notice.telegramId, text }),
+            });
+            if (!response.ok) {
+                console.error(`Котёл: уведомление ${notice.telegramId} — HTTP ${response.status}`);
+            }
+        }
+        catch (error) {
+            console.error(`Котёл: уведомление ${notice.telegramId} — ${error instanceof Error ? error.message : error}`);
+        }
+    }));
 }
 export async function handleApi(req, res, ctx) {
     const url = new URL(req.url ?? "/", "http://localhost");
@@ -801,8 +828,11 @@ export async function handleApi(req, res, ctx) {
         if (req.method === "POST" && url.pathname === "/api/pot/buy") {
             const body = await readBody(req);
             const count = Number(body.count ?? 1);
-            ctx.service.buyPotTickets(user, count);
+            const overtakes = ctx.service.buyPotTickets(user, count);
             ctx.persist();
+            if (overtakes.length > 0) {
+                void notifyPotOvertakes(ctx, overtakes);
+            }
             json(res, 200, {
                 state: statePayload(ctx.service, user),
                 pot: potPayload(ctx.service, user),

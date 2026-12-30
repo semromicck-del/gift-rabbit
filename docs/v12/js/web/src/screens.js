@@ -505,7 +505,7 @@ export function casesScreen(snapshot, actions) {
 }
 export function potScreen(snapshot, actions) {
     const pot = snapshot.pot;
-    const header = el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Котёл"), el("span", { class: "screen__hint" }, pot ? `${pot.secondsLeft} сек` : "загрузка"));
+    const header = el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Котёл"), el("span", { class: "screen__hint" }, pot ? (pot.players < pot.minPlayers ? "нужен 2-й игрок" : `${pot.secondsLeft} сек`) : "загрузка"));
     if (!pot) {
         return el("div", { class: "screen" }, header, el("div", { class: "empty" }, "Загружаем котёл…"));
     }
@@ -516,18 +516,20 @@ export function potScreen(snapshot, actions) {
     const history = pot.history.length === 0
         ? null
         : el("section", { class: "note" }, el("div", { class: "note__title" }, "Последние розыгрыши"), ...pot.history.map((win) => el("div", { class: "pot__history-row" }, el("span", {}, win.winnerName), el("span", { class: "pot__history-sum" }, `${fmt(BigInt(win.payoutNano))} ⭐`))));
-    return el("div", { class: "screen" }, header, el("section", { class: `pot${pot.secondsLeft <= 10 ? " is-ending" : ""}` }, el("div", { class: "pot__label" }, "Общий банк"), el("div", { class: "pot__sum" }, `${fmt(pot.totalNano)} ⭐`), el("div", { class: "pot__meta" }, `${pot.totalTickets} билетов · комиссия ${(pot.rake * 100).toFixed(0)}%`), el("div", { class: "pot__bar" }, ...pot.participants.map((person) => el("div", {
+    return el("div", { class: "screen" }, header, el("section", { class: `pot${pot.secondsLeft <= 10 ? " is-ending" : ""}` }, el("div", { class: "pot__label" }, "Общий банк"), el("div", { class: "pot__sum" }, `${fmt(pot.totalNano)} ⭐`), el("div", { class: "pot__meta" }, `${pot.totalTickets} билетов · игроков ${pot.players}/${pot.minPlayers} · комиссия ${(pot.rake * 100).toFixed(0)}%`), el("div", { class: "pot__bar" }, ...pot.participants.map((person) => el("div", {
         class: "pot__bar-part",
         style: { width: `${person.share * 100}%` },
         title: person.name,
-    }))), el("div", { class: "pot__mine" }, pot.myTickets > 0 ? `У вас билетов: ${pot.myTickets}` : "Вы пока не участвуете")), el("div", { class: "field-label" }, `Билет · ${fmt(pot.ticketPriceNano)} ⭐`), el("div", { class: "chips" }, ...tickets.map((count) => el("button", {
+    }))), el("div", { class: "pot__mine" }, pot.myTickets > 0
+        ? `У вас билетов: ${pot.myTickets}${pot.players < pot.minPlayers ? " · ждём второго игрока" : ""}`
+        : "Вы пока не участвуете")), el("div", { class: "field-label" }, `Билет · ${fmt(pot.ticketPriceNano)} ⭐`), el("div", { class: "chips" }, ...tickets.map((count) => el("button", {
         class: "chip",
         disabled: snapshot.busy || undefined,
         onClick: () => {
             haptic("medium");
             actions.buyPot(count);
         },
-    }, `${count} бил.`))), el("div", { class: "field-label" }, "Участники"), participants, history, el("p", { class: "footnote" }, "Победитель забирает весь банк минус комиссия. Шанс пропорционален числу билетов. Если живых игроков нет, в котле участвует дом."));
+    }, `${count} бил.`))), el("div", { class: "field-label" }, "Участники"), participants, history, el("p", { class: "footnote" }, "Минимум 2 игрока. Если к концу раунда игрок один, его билеты вернутся на баланс. Победитель забирает банк минус 7%; в розыгрыше участвует служебный билет дома."));
 }
 const PLINKO_W = 400;
 const PLINKO_TOP = 26;
