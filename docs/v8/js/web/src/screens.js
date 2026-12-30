@@ -505,7 +505,7 @@ export function casesScreen(snapshot, actions) {
 }
 export function potScreen(snapshot, actions) {
     const pot = snapshot.pot;
-    const header = el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Котёл"), el("span", { class: "screen__hint" }, pot ? (pot.players < pot.minPlayers ? "нужен 2-й игрок" : `${pot.secondsLeft} сек`) : "загрузка"));
+    const header = el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Котёл"), el("span", { class: "screen__hint" }, pot ? (pot.players < pot.minPlayers ? "ждём игроков" : `${pot.secondsLeft} сек`) : "загрузка"));
     if (!pot) {
         return el("div", { class: "screen" }, header, el("div", { class: "empty" }, "Загружаем котёл…"));
     }
@@ -516,12 +516,12 @@ export function potScreen(snapshot, actions) {
     const history = pot.history.length === 0
         ? null
         : el("section", { class: "note" }, el("div", { class: "note__title" }, "Последние розыгрыши"), ...pot.history.map((win) => el("div", { class: "pot__history-row" }, el("span", {}, win.winnerName), el("span", { class: "pot__history-sum" }, `${fmt(BigInt(win.payoutNano))} ⭐`))));
-    return el("div", { class: "screen" }, header, el("section", { class: `pot${pot.secondsLeft <= 10 ? " is-ending" : ""}` }, el("div", { class: "pot__label" }, "Общий банк"), el("div", { class: "pot__sum" }, `${fmt(pot.totalNano)} ⭐`), el("div", { class: "pot__meta" }, `${pot.totalTickets} билетов · игроков ${pot.players}/${pot.minPlayers} · комиссия ${(pot.rake * 100).toFixed(0)}%`), el("div", { class: "pot__bar" }, ...pot.participants.map((person) => el("div", {
+    return el("div", { class: "screen" }, header, el("section", { class: `pot${pot.secondsLeft <= 10 ? " is-ending" : ""}` }, el("div", { class: "pot__label" }, "Общий банк"), el("div", { class: "pot__sum" }, `${fmt(pot.totalNano)} ⭐`), el("div", { class: "pot__meta" }, `${pot.totalTickets} билетов · участников ${pot.players}/${pot.minPlayers} · комиссия ${(pot.rake * 100).toFixed(0)}%`), el("div", { class: "pot__bar" }, ...pot.participants.map((person) => el("div", {
         class: "pot__bar-part",
         style: { width: `${person.share * 100}%` },
         title: person.name,
     }))), el("div", { class: "pot__mine" }, pot.myTickets > 0
-        ? `У вас билетов: ${pot.myTickets}${pot.players < pot.minPlayers ? " · ждём второго игрока" : ""}`
+        ? `У вас билетов: ${pot.myTickets}${pot.players < pot.minPlayers ? " · ждём игроков" : ""}`
         : "Вы пока не участвуете")), el("div", { class: "field-label" }, `Билет · ${fmt(pot.ticketPriceNano)} ⭐`), el("div", { class: "chips" }, ...tickets.map((count) => el("button", {
         class: "chip",
         disabled: snapshot.busy || undefined,
@@ -529,7 +529,7 @@ export function potScreen(snapshot, actions) {
             haptic("medium");
             actions.buyPot(count);
         },
-    }, `${count} бил.`))), el("div", { class: "field-label" }, "Участники"), participants, history, el("p", { class: "footnote" }, "Минимум 2 игрока. Если к концу раунда игрок один, его билеты вернутся на баланс. Победитель забирает банк минус 7%; в розыгрыше участвует служебный билет дома."));
+    }, `${count} бил.`))), el("div", { class: "field-label" }, "Участники"), participants, history, el("p", { class: "footnote" }, "Минимум 3 участника с учётом дома. Дом всегда участвует одним служебным билетом. Если к концу раунда участников меньше 3, билеты игроков вернутся на баланс. Победитель забирает банк минус 7%."));
 }
 const PLINKO_W = 400;
 const PLINKO_TOP = 26;

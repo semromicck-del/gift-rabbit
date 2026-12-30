@@ -30,7 +30,8 @@ export class GameService {
     static POT_TICKET = 10n * 1000000000n;
     static POT_RAKE = 0.07;
     static POT_ROUND_MS = 40_000;
-    static POT_MIN_PLAYERS = 2;
+    /** Минимум участников раунда с учётом служебного билета дома. */
+    static POT_MIN_PARTICIPANTS = 3;
     static GIFT_SELL_RATE_BPS = 7500;
     constructor(options = {}) {
         if (options.seedVault !== false)
@@ -561,7 +562,8 @@ export class GameService {
     potState(user, now = Date.now()) {
         const round = this.ensurePot(now);
         const totalTickets = round.tickets.reduce((sum, t) => sum + t.count, 0);
-        const players = round.tickets.filter((t) => t.userId !== "house" && t.count > 0).length;
+        // В порог входят все активные участники, включая служебный билет дома.
+        const participants = round.tickets.filter((t) => t.count > 0).length;
         return {
             roundId: round.id,
             endsAt: round.endsAt,
@@ -570,8 +572,8 @@ export class GameService {
             rake: GameService.POT_RAKE,
             totalNano: GameService.POT_TICKET * BigInt(totalTickets),
             totalTickets,
-            players,
-            minPlayers: GameService.POT_MIN_PLAYERS,
+            players: participants,
+            minPlayers: GameService.POT_MIN_PARTICIPANTS,
             myTickets: round.tickets.find((t) => t.userId === user.id)?.count ?? 0,
             commitment: round.commitment,
             participants: round.tickets
@@ -592,8 +594,8 @@ export class GameService {
         const price = GameService.POT_TICKET * BigInt(count);
         if (this.balances(user).available < price)
             throw new Error("Недостаточно средств");
-        const humanTickets = () => round.tickets.filter((t) => t.userId !== "house" && t.count > 0);
-        const beforePlayers = humanTickets().length;
+        const activeParticipants = () => round.tickets.filter((t) => t.count > 0).length;
+        const beforeParticipants = activeParticipants();
         const beforeCounts = new Map(round.tickets.map((t) => [t.userId, t.count]));
         const previousBuyerCount = beforeCounts.get(user.id) ?? 0;
         this.ledger.post({
@@ -606,10 +608,10 @@ export class GameService {
         });
         this.addTickets(round, user.id, user.name || "Игрок", count);
         this.recordSpend(user, price);
-        const afterPlayers = humanTickets().length;
-        // Раунд не должен закрываться, пока в нём меньше двух живых игроков.
-        // Первому и второму игроку даём полные 40 секунд после входа.
-        if (beforePlayers === 0 || (beforePlayers === 1 && afterPlayers >= GameService.POT_MIN_PLAYERS)) {
+        const afterParticipants = activeParticipants();
+        // Раунд не должен закрываться, пока участников меньше трёх с учётом дома.
+        // Каждому новому участнику до набора минимума даём полные 40 секунд.
+        if (afterParticipants > beforeParticipants && afterParticipants <= GameService.POT_MIN_PARTICIPANTS) {
             round.endsAt = now + GameService.POT_ROUND_MS;
         }
         const buyer = round.tickets.find((t) => t.userId === user.id);
@@ -640,16 +642,18 @@ export class GameService {
         if (!round || now < round.endsAt)
             return false;
         const totalTickets = round.tickets.reduce((sum, t) => sum + t.count, 0);
-        const players = round.tickets.filter((t) => t.userId !== "house" && t.count > 0);
+        const activeParticipants = round.tickets.filter((t) => t.count > 0).length;
+        const humans = round.tickets.filter((t) => t.userId !== "house" && t.count > 0);
         this.pot = null;
         // никто не купил — просто начинаем новый раунд
-        if (players.length === 0 || totalTickets === 0) {
+        if (humans.length === 0 || totalTickets === 0) {
             this.ensurePot(now);
             return false;
         }
-        // Минимум два живых игрока: одиночный раунд отменяется, билеты возвращаются.
-        if (players.length < GameService.POT_MIN_PLAYERS) {
-            for (const player of players) {
+        // Минимум 3 участника с учётом служебного билета дома:
+        // раунд с одним живым игроком отменяется, билеты возвращаются.
+        if (activeParticipants < GameService.POT_MIN_PARTICIPANTS) {
+            for (const player of humans) {
                 const refund = GameService.POT_TICKET * BigInt(player.count);
                 this.ledger.post({
                     id: this.nextTxId("pot-refund"),
