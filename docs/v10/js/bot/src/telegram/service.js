@@ -1153,6 +1153,9 @@ export class GameService {
             throw new Error("Заявка уже оплачена");
         if (request.status === "rejected")
             return request;
+        const normalizedReason = reason.trim();
+        if (!normalizedReason)
+            throw new Error("Укажи причину отклонения");
         const amountNano = BigInt(request.stars) * NANO;
         this.ledger.post({
             id: `${request.id}:refund`,
@@ -1160,11 +1163,11 @@ export class GameService {
                 { account: ACCOUNT.withdrawalPending, delta: -amountNano },
                 { account: ACCOUNT.userAvailable(request.userId), delta: amountNano },
             ],
-            meta: { type: "withdrawal_rejected", requestId: request.id, userId: request.userId, reason },
+            meta: { type: "withdrawal_rejected", requestId: request.id, userId: request.userId, reason: normalizedReason },
         });
         request.status = "rejected";
         request.processedAt = now;
-        request.rejectReason = reason.trim() || undefined;
+        request.rejectReason = normalizedReason;
         return request;
     }
     // ---------- Telegram Business и выкуп реальных NFT ----------

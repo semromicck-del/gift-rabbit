@@ -16,6 +16,26 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
     const businessOwnerId = Number(process.env.BUSINESS_OWNER_ID || 8742554681);
     const withdrawAdmins = new Set([adminId, businessOwnerId].filter((id) => id > 0));
     const payoutAdmins = new Set((adminId > 0 ? [adminId] : [businessOwnerId]).filter((id) => id > 0));
+    const pendingRejects = new Map();
+    const rejectWithReason = async (ctx, id, reason) => {
+        let request;
+        try {
+            request = service.rejectWithdrawal(id, reason);
+        }
+        catch (error) {
+            await ctx.reply(`Не удалось отклонить вывод: ${error instanceof Error ? error.message : String(error)}`);
+            return;
+        }
+        hooks.persist?.();
+        await ctx.reply(`Заявка ${request.id} отклонена, ${request.stars.toLocaleString("ru-RU")} ⭐ возвращены игроку.`);
+        try {
+            await ctx.api.sendMessage(request.telegramId, `❌ Заявка на вывод отклонена. ${request.stars.toLocaleString("ru-RU")} ⭐ возвращены на баланс.\n` +
+                `Причина: ${request.rejectReason}`);
+        }
+        catch {
+            // Пользователь мог заблокировать бота.
+        }
+    };
     const userOf = (ctx) => {
         if (!ctx.from)
             throw new Error("Нет отправителя");
@@ -306,26 +326,39 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
         }
         const [id, ...reasonParts] = (ctx.match ?? "").trim().split(/\s+/).filter(Boolean);
         if (!id) {
-            await ctx.reply("Формат: /reject <id заявки> [причина]");
+            await ctx.reply("Формат: /reject <id заявки> <причина>");
             return;
         }
-        let request;
-        try {
-            request = service.rejectWithdrawal(id, reasonParts.join(" "));
-        }
-        catch (error) {
-            await ctx.reply(`Не удалось отклонить вывод: ${error instanceof Error ? error.message : String(error)}`);
+        const reason = reasonParts.join(" ").trim();
+        if (!reason) {
+            const request = service.withdrawalById(id);
+            if (!request) {
+                await ctx.reply("Заявка на вывод не найдена.");
+                return;
+            }
+            if (request.status !== "pending") {
+                await ctx.reply("Заявка уже обработана.");
+                return;
+            }
+            pendingRejects.set(senderId, request.id);
+            await ctx.reply(`Напиши причину отклонения для заявки ${request.id} одним сообщением.\nДля отмены — /cancel.`);
             return;
         }
-        hooks.persist?.();
-        await ctx.reply(`Заявка ${request.id} отклонена, ${request.stars.toLocaleString("ru-RU")} ⭐ возвращены игроку.`);
-        try {
-            await ctx.api.sendMessage(request.telegramId, `❌ Заявка на вывод отклонена. ${request.stars.toLocaleString("ru-RU")} ⭐ возвращены на баланс.` +
-                (request.rejectReason ? `\nПричина: ${request.rejectReason}` : ""));
+        pendingRejects.delete(senderId);
+        await rejectWithReason(ctx, id, reason);
+    });
+    bot.command("cancel", async (ctx) => {
+        const senderId = ctx.from?.id;
+        if (!senderId || !payoutAdmins.has(senderId)) {
+            await ctx.reply("Команда доступна только администратору.");
+            return;
         }
-        catch {
-            // Пользователь мог заблокировать бота.
+        if (!pendingRejects.has(senderId)) {
+            await ctx.reply("Сейчас нечего отменять.");
+            return;
         }
+        pendingRejects.delete(senderId);
+        await ctx.reply("Отклонение отменено.");
     });
     bot.on("pre_checkout_query", async (ctx) => {
         const query = ctx.preCheckoutQuery;
@@ -446,6 +479,21 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
             return;
         }
         await show(ctx, views.upgradeResult(result.outcome, service.balances(user).available));
+    });
+    bot.on("message:text", async (ctx) => {
+        const senderId = ctx.from?.id;
+        if (!senderId || !payoutAdmins.has(senderId))
+            return;
+        const id = pendingRejects.get(senderId);
+        if (!id)
+            return;
+        const text = (ctx.message.text ?? "").trim();
+        if (!text || text.startsWith("/")) {
+            await ctx.reply("Напиши причину отклонения текстом или отправь /cancel.");
+            return;
+        }
+        pendingRejects.delete(senderId);
+        await rejectWithReason(ctx, id, text);
     });
     bot.catch((err) => {
         console.error("Ошибка бота:", err.error);

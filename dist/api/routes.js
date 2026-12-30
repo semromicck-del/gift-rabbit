@@ -207,6 +207,7 @@ async function notifyWithdrawalAdmins(ctx, request) {
         `<pre>/paid ${escapeTelegramHtml(request.id)}</pre>`,
         "Отклонить:",
         `<pre>/reject ${escapeTelegramHtml(request.id)}</pre>`,
+        "Причину бот спросит после команды.",
     ].join("\n");
     await Promise.allSettled(adminIds.map(async (adminId) => {
         try {
