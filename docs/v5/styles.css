@@ -11966,9 +11966,9 @@ body::after {
 }
 
 .profile-withdraw {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 14px;
   padding: 14px;
   border: 3px solid var(--ink);
@@ -11999,9 +11999,10 @@ body::after {
 }
 
 .profile-withdraw__btn {
-  flex: none;
+  width: auto;
   min-height: 44px;
   padding: 10px 16px;
+  justify-self: end;
 }
 
 .withdraw__field {
