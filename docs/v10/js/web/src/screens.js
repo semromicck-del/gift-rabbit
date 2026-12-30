@@ -89,7 +89,7 @@ export function homeScreen(snapshot, actions) {
             haptic("light");
             actions.navigate("games");
         },
-    }, "Играть"), el("p", { class: "hero__sub" }, "Возврат 76–98,5%"))), el("div", { class: "tiles tiles--arcade" }, tile({
+    }, "Играть"), el("p", { class: "hero__sub" }, "Тапай по зайцу и получи подарок"))), el("div", { class: "tiles tiles--arcade" }, tile({
         title: "Бесплатный подарок",
         subtitle: "раз в 24 часа",
         iconName: "star",
@@ -223,7 +223,7 @@ export function diceScreen(snapshot, ui, actions) {
         id: "dice-stage",
         class: `stage${ui.rolling ? " stage--rolling" : ""}${!ui.rolling && last ? (last.win ? " is-win" : " is-lose") : ""}`,
     }, el("div", { class: "stage__value", id: "dice-value" }, valueText), el("div", { class: `stage__label${ui.rolling ? " stage__label--running" : ""}`, id: "dice-label" }, labelText), el("div", { class: "dice-scale" }, el("div", { class: "dice-scale__track" }, el("div", { class: "dice-scale__zone", style: { width: `${chancePercent}%` } }), el("div", { class: "dice-scale__mark", style: { left: `${chancePercent}%` } }), el("div", { class: "dice-scale__rabbit", id: "dice-rabbit", style: { left: `${rollPercent}%` } }, el("img", { src: "./rabbit-hero.webp", alt: "" }))), el("div", { class: "dice-scale__ends" }, el("span", {}, "0"), el("span", {}, "100"))), el("div", { class: "stage__threshold", id: "dice-threshold" }, `нужно меньше ${chancePercent.toFixed(0)} · выплата ×${multiplier.toFixed(2).replace(".", ",")}`));
-    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Dice"), el("span", { class: "screen__hint" }, "Возврат 98,5%")), stage, el("div", { class: "field-label" }, "Шанс"), chanceSelect(ui.diceChance, ui.rolling, actions.setChance), el("div", { class: "field-label" }, "Ставка"), betControl(ui.diceAmount, amounts.map((amount) => amount * GRAM), actions.setAmount, DICE_MIN_BET), el("button", {
+    return el("div", { class: "screen" }, el("header", { class: "screen__head" }, el("h2", { class: "screen__title" }, "Dice"), el("span", { class: "screen__hint" }, "шанс и выплата")), stage, el("div", { class: "field-label" }, "Шанс"), chanceSelect(ui.diceChance, ui.rolling, actions.setChance), el("div", { class: "field-label" }, "Ставка"), betControl(ui.diceAmount, amounts.map((amount) => amount * GRAM), actions.setAmount, DICE_MIN_BET), el("button", {
         class: "btn btn--primary",
         disabled: snapshot.busy || undefined,
         onClick: () => {
@@ -686,7 +686,7 @@ export function plinkoScreen(snapshot, ui, actions) {
             haptic("light");
             actions.setPlinkoRows(value);
         },
-    }, `${value}`)), el("span", { class: "plinko__rtp" }, `Возврат ${((table?.rtp ?? 0.95) * 100).toFixed(1).replace(".", ",")}%`)), boardWrap, el("div", { class: "field-label" }, "Ставка"), betControl(ui.plinkoAmount, amountChips.map((amount) => amount * GRAM), actions.setPlinkoAmount), el("button", {
+    }, `${value}`))), boardWrap, el("div", { class: "field-label" }, "Ставка"), betControl(ui.plinkoAmount, amountChips.map((amount) => amount * GRAM), actions.setPlinkoAmount), el("button", {
         class: "btn btn--primary",
         disabled: snapshot.busy || undefined,
         onClick: () => {
@@ -727,7 +727,7 @@ export function coinScreen(snapshot, ui, actions) {
             haptic("medium");
             actions.flipCoin();
         },
-    }, snapshot.busy ? "Монетка крутится…" : `Подбросить · ${fmt(ui.coinAmount)} ⭐`), el("p", { class: "footnote" }, "Шанс угадать сторону — 40%. Угадали — выплата ×1,9; не угадали — ставка сгорает. Возврат 76%."));
+    }, snapshot.busy ? "Монетка крутится…" : `Подбросить · ${fmt(ui.coinAmount)} ⭐`), el("p", { class: "footnote" }, "Шанс угадать сторону — 40%. Угадали — выплата ×1,9; не угадали — ставка сгорает."));
 }
 export function renderScreen(snapshot, ui, actions) {
     switch (ui.tab) {
