@@ -518,13 +518,17 @@ export function potScreen(snapshot, actions) {
     const tickets = [1, 3, 5, 10];
     const participants = pot.participants.length === 0
         ? el("div", { class: "empty" }, "Пока никого")
-        : el("div", { class: "pot__people" }, ...pot.participants.map((person) => el("div", { class: `pot__person${person.name === snapshot.name ? " is-me" : ""}` }, el("span", { class: "pot__person-name" }, person.name), el("span", { class: "pot__person-count" }, `${person.count} бил.`), el("span", { class: "pot__person-share" }, `${(person.share * 100).toFixed(0)}%`))));
+        : el("div", { class: "pot__people" }, ...pot.participants.map((person) => el("div", { class: `pot__person${person.name === snapshot.name ? " is-me" : ""}` }, el("span", {
+            class: "pot__person-dot",
+            style: { background: person.color },
+            "aria-hidden": "true",
+        }), el("span", { class: "pot__person-name" }, person.name), el("span", { class: "pot__person-count" }, `${person.count} бил.`), el("span", { class: "pot__person-share" }, `${(person.share * 100).toFixed(0)}%`))));
     const history = pot.history.length === 0
         ? null
         : el("section", { class: "note" }, el("div", { class: "note__title" }, "Последние розыгрыши"), ...pot.history.map((win) => el("div", { class: "pot__history-row" }, el("span", {}, win.winnerName), el("span", { class: "pot__history-sum" }, `${fmt(BigInt(win.payoutNano))} ⭐`))));
     return el("div", { class: "screen" }, header, el("section", { class: `pot${pot.secondsLeft <= 10 ? " is-ending" : ""}` }, el("div", { class: "pot__label" }, "Общий банк"), el("div", { class: "pot__sum" }, `${fmt(pot.totalNano)} ⭐`), el("div", { class: "pot__meta" }, `${pot.totalTickets} билетов · участников ${pot.players}/${pot.minPlayers} · комиссия ${(pot.rake * 100).toFixed(0)}%`), el("div", { class: `pot__timer${pot.players < pot.minPlayers ? " is-waiting" : ""}` }, el("span", { class: "pot__timer-label" }, pot.players < pot.minPlayers ? "До конца раунда" : "До розыгрыша"), el("span", { class: "pot__timer-value", "data-pot-ends-at": String(pot.endsAt) }, potClock(pot.secondsLeft))), el("div", { class: "pot__bar" }, ...pot.participants.map((person) => el("div", {
         class: "pot__bar-part",
-        style: { width: `${person.share * 100}%` },
+        style: { width: `${person.share * 100}%`, background: person.color },
         title: person.name,
     }))), el("div", { class: "pot__mine" }, pot.myTickets > 0
         ? `У вас билетов: ${pot.myTickets}${pot.players < pot.minPlayers ? " · ждём игроков" : ""}`

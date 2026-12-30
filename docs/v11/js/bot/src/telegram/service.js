@@ -32,6 +32,21 @@ export class GameService {
     static POT_ROUND_MS = 40_000;
     /** Минимум участников раунда с учётом служебного билета дома. */
     static POT_MIN_PARTICIPANTS = 3;
+    static POT_HOUSE_COLOR = "#FFC93C";
+    static POT_USER_COLORS = [
+        "#5CE1E6",
+        "#B79CFF",
+        "#FF8A65",
+        "#7EE0A1",
+        "#FF7FB2",
+        "#7FA8FF",
+        "#D4E157",
+        "#C98BFF",
+        "#4DD0B1",
+        "#FFA07A",
+        "#9AD0FF",
+        "#E6A8FF",
+    ];
     static GIFT_SELL_RATE_BPS = 7500;
     constructor(options = {}) {
         if (options.seedVault !== false)
@@ -546,7 +561,7 @@ export class GameService {
         const round = {
             id: this.nextTxId("pot"),
             endsAt: now + GameService.POT_ROUND_MS,
-            tickets: [{ userId: "house", name: "Дом", count: 1 }],
+            tickets: [{ userId: "house", name: "Дом", count: 1, color: GameService.POT_HOUSE_COLOR }],
             serverSeed,
             commitment: commit(serverSeed),
         };
@@ -559,9 +574,46 @@ export class GameService {
             existing.count += count;
         else
             round.tickets.push({ userId, name, count });
+        this.ensurePotColors(round);
+    }
+    /** Каждому участнику раунда — свой цвет для полосы и кружка в списке. */
+    ensurePotColors(round) {
+        const used = new Set();
+        for (const ticket of round.tickets) {
+            if (ticket.userId === "house") {
+                ticket.color = GameService.POT_HOUSE_COLOR;
+                used.add(ticket.color);
+            }
+            else if (ticket.color) {
+                used.add(ticket.color);
+            }
+        }
+        for (const ticket of round.tickets) {
+            if (ticket.userId === "house" || ticket.color)
+                continue;
+            let color = GameService.POT_USER_COLORS.find((candidate) => !used.has(candidate));
+            if (!color) {
+                // Если игроков больше, чем цветов в палитре, генерируем оттенок
+                // с золотым шагом и не даём ему совпасть с уже занятым.
+                let hue = Math.round((used.size * 137.508) % 360);
+                for (let attempt = 0; attempt < 360; attempt += 1) {
+                    const candidate = `hsl(${hue} 74% 64%)`;
+                    if (!used.has(candidate)) {
+                        color = candidate;
+                        break;
+                    }
+                    hue = (hue + 17) % 360;
+                }
+            }
+            if (!color)
+                color = "#9AD0FF";
+            ticket.color = color;
+            used.add(color);
+        }
     }
     potState(user, now = Date.now()) {
         const round = this.ensurePot(now);
+        this.ensurePotColors(round);
         const totalTickets = round.tickets.reduce((sum, t) => sum + t.count, 0);
         // В порог входят все активные участники, включая служебный билет дома.
         const participants = round.tickets.filter((t) => t.count > 0).length;
@@ -582,6 +634,7 @@ export class GameService {
                 name: t.name,
                 count: t.count,
                 share: totalTickets > 0 ? t.count / totalTickets : 0,
+                color: t.color ?? GameService.POT_HOUSE_COLOR,
             }))
                 .sort((a, b) => b.count - a.count),
             history: this.potHistory.slice(-5).reverse(),

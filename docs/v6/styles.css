@@ -11937,3 +11937,22 @@ body::after {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   v103 — цветовые метки участников Котла
+   ========================================================================== */
+
+.pot__person-dot {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.pot__person.is-me .pot__person-dot {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 1px 0 var(--ink);
+}
