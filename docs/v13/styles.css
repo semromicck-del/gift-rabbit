@@ -12089,3 +12089,59 @@ body::after {
   font-weight: 800;
   line-height: 1.35;
 }
+
+/* ==========================================================================
+   v105 — тактильное нажатие на карточку кейса
+   ========================================================================== */
+
+.case-tile {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transform: translateY(0) scale(1);
+  transform-origin: center bottom;
+  transition:
+    transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.14s ease,
+    filter 0.14s ease;
+}
+
+.case-tile__cover,
+.case-tile__art {
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.case-tile:active {
+  transform: translateY(3px) scale(0.982);
+  box-shadow: 0 2px 5px rgba(14, 10, 36, 0.34);
+  filter: saturate(1.06) brightness(1.04);
+}
+
+.case-tile:active .case-tile__cover {
+  transform: scale(1.045);
+}
+
+.case-tile:active .case-tile__art {
+  transform: scale(1.045) rotate(2deg);
+}
+
+.case-tile:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-tile,
+  .case-tile__cover,
+  .case-tile__art {
+    transition: none;
+  }
+
+  .case-tile:active {
+    transform: none;
+  }
+
+  .case-tile:active .case-tile__cover,
+  .case-tile:active .case-tile__art {
+    transform: none;
+  }
+}
