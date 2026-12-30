@@ -91,7 +91,7 @@ export function openWithdrawSheet(options) {
         clear(dialog);
         dialog.append(header(), el("div", { class: "withdraw__status" }, el("div", { class: "withdraw__status-title" }, "Вывод уже был сегодня"), el("div", { class: "withdraw__status-row" }, el("span", {}, "Сумма"), el("strong", {}, `${formatAmount(latest.stars)} ⭐`)), el("div", { class: "withdraw__status-row" }, el("span", {}, "К выплате"), el("strong", {}, `${formatTon(latest.stars, latest.starsPerTon)} TON`)), latest.txHash
             ? el("div", { class: "withdraw__status-address" }, `Tx: ${latest.txHash}`)
-            : null), el("p", { class: "gift-trade__note" }, `Следующий вывод будет доступен через ${formatTimeLeft(left)}.`), el("button", { class: "btn btn--primary", type: "button", onClick: close }, "Понятно"));
+            : null), ...(latest.message ? [el("p", { class: "gift-trade__note" }, latest.message)] : []), el("p", { class: "gift-trade__note" }, `Следующий вывод будет доступен через ${formatTimeLeft(left)}.`), el("button", { class: "btn btn--primary", type: "button", onClick: close }, "Понятно"));
     }
     function renderForm(current, latest) {
         selectedStars = selectedStars > 0 ? selectedStars : current.minStars;

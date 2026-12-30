@@ -181,6 +181,7 @@ function withdrawalView(request) {
         processedAt: request.processedAt ?? null,
         txHash: request.txHash ?? null,
         rejectReason: request.rejectReason ?? null,
+        message: request.adminMessage ?? GameService.WITHDRAW_THANKS,
     };
 }
 function escapeTelegramHtml(value) {
@@ -200,6 +201,7 @@ async function notifyWithdrawalAdmins(ctx, request) {
         `К выплате: ${fromNano(BigInt(request.tonNano))} TON`,
         `Курс: ${request.starsPerTon} ⭐ = 1 TON`,
         `Адрес: <code>${escapeTelegramHtml(request.address)}</code>`,
+        `Текст игроку: ${escapeTelegramHtml(request.adminMessage ?? GameService.WITHDRAW_THANKS)}`,
         "",
         "Оплатить:",
         `<pre>/paid ${escapeTelegramHtml(request.id)}</pre>`,

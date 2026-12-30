@@ -53,6 +53,7 @@ export class GameService {
     static WITHDRAW_MIN_STARS = 2000;
     static WITHDRAW_COOLDOWN_MS = 24 * 60 * 60 * 1000;
     static WITHDRAW_DEFAULT_STARS_PER_TON = 200;
+    static WITHDRAW_THANKS = "Спасибо, что выбрали нас, новых побед!";
     constructor(options = {}) {
         if (options.seedVault !== false)
             this.seedVault();
@@ -1079,6 +1080,7 @@ export class GameService {
             tonNano: tonNano.toString(),
             status: "pending",
             createdAt: now,
+            adminMessage: GameService.WITHDRAW_THANKS,
         };
         this.ledger.post({
             id: `${request.id}:reserve`,
@@ -1109,6 +1111,15 @@ export class GameService {
     }
     withdrawalById(id) {
         return this.withdrawals.find((request) => request.id === id) ?? null;
+    }
+    setWithdrawalMessage(id, message) {
+        const request = this.withdrawalById(id);
+        if (!request)
+            throw new Error("Заявка на вывод не найдена");
+        if (request.status !== "pending")
+            throw new Error("Заявка уже обработана");
+        request.adminMessage = message.trim() || GameService.WITHDRAW_THANKS;
+        return request;
     }
     markWithdrawalPaid(id, txHashInput = "", now = Date.now()) {
         const request = this.withdrawalById(id);

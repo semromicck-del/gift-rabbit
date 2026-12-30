@@ -258,13 +258,41 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
         }
         hooks.persist?.();
         await ctx.reply(`Вывод ${request.id} подтверждён: ${request.stars.toLocaleString("ru-RU")} ⭐ → ${fromNano(BigInt(request.tonNano))} TON.`);
+        const thanks = request.adminMessage || GameService.WITHDRAW_THANKS;
         try {
             await ctx.api.sendMessage(request.telegramId, `✅ Вывод исполнен: ${request.stars.toLocaleString("ru-RU")} ⭐ → ${fromNano(BigInt(request.tonNano))} TON.` +
-                (request.txHash ? `\nХеш транзакции: ${request.txHash}` : ""));
+                (request.txHash ? `\nХеш транзакции: ${request.txHash}` : "") +
+                `\n\n${thanks}`);
         }
         catch {
             // Пользователь мог заблокировать бота — заявка всё равно закрыта.
         }
+    });
+    bot.command("note", async (ctx) => {
+        const senderId = ctx.from?.id;
+        if (!senderId || !payoutAdmins.has(senderId)) {
+            await ctx.reply("Команда доступна только администратору.");
+            return;
+        }
+        if (ctx.chat?.type !== "private") {
+            await ctx.reply("Эту команду нужно использовать в личке с ботом.");
+            return;
+        }
+        const [id, ...messageParts] = (ctx.match ?? "").trim().split(/\s+/).filter(Boolean);
+        if (!id) {
+            await ctx.reply("Формат: /note <id заявки> <текст для игрока>");
+            return;
+        }
+        let request;
+        try {
+            request = service.setWithdrawalMessage(id, messageParts.join(" "));
+        }
+        catch (error) {
+            await ctx.reply(`Не удалось изменить сообщение: ${error instanceof Error ? error.message : String(error)}`);
+            return;
+        }
+        hooks.persist?.();
+        await ctx.reply(`Сообщение для заявки ${request.id} сохранено:\n${request.adminMessage || GameService.WITHDRAW_THANKS}`);
     });
     bot.command("reject", async (ctx) => {
         const senderId = ctx.from?.id;
