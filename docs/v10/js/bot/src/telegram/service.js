@@ -148,7 +148,7 @@ export class GameService {
             return [];
         return this.winFeed.slice(-take).reverse();
     }
-    recordWin(id, name, game, amountNano, at = Date.now()) {
+    recordWin(id, name, game, amountNano, telegramId, at = Date.now()) {
         if (amountNano <= 0n)
             return;
         this.winFeed.push({
@@ -157,6 +157,7 @@ export class GameService {
             game,
             amountNano: amountNano.toString(),
             at,
+            telegramId,
         });
         if (this.winFeed.length > 40) {
             this.winFeed.splice(0, this.winFeed.length - 40);
@@ -190,7 +191,7 @@ export class GameService {
         });
         this.recordSpend(user, amountNano);
         if (result.win && result.payoutNano > amountNano) {
-            this.recordWin(roundId, user.name, "dice", result.payoutNano - amountNano);
+            this.recordWin(roundId, user.name, "dice", result.payoutNano - amountNano, user.telegramId);
         }
         return {
             win: result.win,
@@ -439,7 +440,7 @@ export class GameService {
         });
         this.recordSpend(user, amountNano);
         if (payoutNano > amountNano) {
-            this.recordWin(roundId, user.name, "plinko", payoutNano - amountNano);
+            this.recordWin(roundId, user.name, "plinko", payoutNano - amountNano, user.telegramId);
         }
         return { path, slot, multiplier, payoutNano, amountNano, rows };
     }
@@ -487,7 +488,7 @@ export class GameService {
         });
         this.recordSpend(user, def.priceNano);
         if (prize.amountNano > def.priceNano) {
-            this.recordWin(roundId, user.name, "case", prize.amountNano - def.priceNano);
+            this.recordWin(roundId, user.name, "case", prize.amountNano - def.priceNano, user.telegramId);
         }
         return { caseId: def.id, prizeNano: prize.amountNano, priceNano: def.priceNano, rtp: caseRtp(def) };
     }
@@ -527,7 +528,7 @@ export class GameService {
         });
         this.recordSpend(user, amountNano);
         if (win && payoutNano > amountNano) {
-            this.recordWin(roundId, user.name, "coin", payoutNano - amountNano);
+            this.recordWin(roundId, user.name, "coin", payoutNano - amountNano, user.telegramId);
         }
         return {
             side: landed,
@@ -694,8 +695,11 @@ export class GameService {
                 meta: { type: "pot_win", roundId: round.id },
             });
             const ownCost = GameService.POT_TICKET * BigInt(winner.count);
-            if (payoutNano > ownCost) {
-                this.recordWin(round.id, winner.name, "pot", payoutNano - ownCost, now);
+            const winnerTelegramId = winner.userId.startsWith("tg:") ? Number(winner.userId.slice(3)) : 0;
+            if (payoutNano > ownCost &&
+                Number.isSafeInteger(winnerTelegramId) &&
+                winnerTelegramId > 0) {
+                this.recordWin(round.id, winner.name, "pot", payoutNano - ownCost, winnerTelegramId, now);
             }
         }
         this.potHistory.push({

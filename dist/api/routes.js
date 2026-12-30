@@ -653,7 +653,15 @@ export async function handleApi(req, res, ctx) {
             return true;
         }
         if (req.method === "GET" && url.pathname === "/api/wins") {
-            json(res, 200, { wins: ctx.service.recentWins(20) });
+            const wins = ctx.service.recentWins(20).map((win) => ({
+                id: win.id,
+                name: win.name,
+                game: win.game,
+                amountNano: win.amountNano,
+                at: win.at,
+                mine: win.telegramId === user.telegramId,
+            }));
+            json(res, 200, { wins });
             return true;
         }
         if (req.method === "POST" && url.pathname === "/api/dice") {

@@ -19,13 +19,16 @@ let loaded = false;
 let failed = false;
 let inFlight = false;
 let fetchWins = null;
+let onNewWin = null;
 let pollTimer = null;
 let visibilityListeners = false;
 function signature(list) {
     return list.map((win) => `${win.id}:${win.name}:${win.game}:${win.amountNano.toString()}`).join("|");
 }
-export function startLiveWins(fetcher) {
+export function startLiveWins(fetcher, onWin) {
     fetchWins = fetcher;
+    if (onWin)
+        onNewWin = onWin;
     if (pollTimer === null) {
         void pollWins();
         pollTimer = window.setInterval(() => {
@@ -46,12 +49,20 @@ async function pollWins() {
     inFlight = true;
     try {
         const next = await fetchWins();
+        const wasLoaded = loaded;
+        const previousIds = new Set(wins.map((win) => win.id));
         const changed = signature(next) !== signature(wins) || !loaded;
         wins = next;
         loaded = true;
         failed = false;
         if (changed)
             refreshTickers();
+        if (wasLoaded && onNewWin) {
+            for (const win of next) {
+                if (!previousIds.has(win.id) && win.mine)
+                    onNewWin(win);
+            }
+        }
     }
     catch {
         if (!loaded && !failed) {

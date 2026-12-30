@@ -9,6 +9,7 @@ import { openNftSellSheet } from "./nftSell.js";
 import { openDepositSheet } from "./deposit.js";
 import { openTonDepositSheet } from "./tonDeposit.js";
 import { attachLiveWins, startLiveWins } from "./liveWins.js";
+import { showWinBanner } from "./winBanner.js";
 const GRAM = 1000000000n;
 const COIN_CACHE_KEY = new URL(import.meta.url).searchParams.get("b") ?? "";
 const ui = {
@@ -66,7 +67,15 @@ const actions = {
         const run = diceAnimToken;
         void (async () => {
             try {
-                await animateDiceRoll(targetPromise, () => run !== diceAnimToken);
+                const target = await animateDiceRoll(targetPromise, () => run !== diceAnimToken);
+                if (run === diceAnimToken && target?.win) {
+                    const last = store.getSnapshot().lastDice;
+                    const amountNano = last ? last.payoutNano - last.amountNano : 0n;
+                    if (amountNano > 0n) {
+                        haptic("success");
+                        showWinBanner({ amountNano, game: "Dice", payoutNano: last?.payoutNano });
+                    }
+                }
             }
             finally {
                 ui.rolling = false;
@@ -130,8 +139,12 @@ const actions = {
                     reel.showPrize(result);
                     const win = result.prizeNano > result.priceNano;
                     if (win) {
-                        showToast(`+${fmt(result.prizeNano - result.priceNano)} ⭐`, "win");
                         haptic("success");
+                        showWinBanner({
+                            amountNano: result.prizeNano - result.priceNano,
+                            game: "Кейс",
+                            payoutNano: result.prizeNano,
+                        });
                     }
                     else {
                         showToast(`Выпало ${fmt(result.prizeNano)} ⭐`, "lose");
@@ -303,7 +316,11 @@ const actions = {
                         }
                     }
                     if (result.win) {
-                        showToast(`+${fmt(result.payoutNano - result.amountNano)} ⭐ · ×1.9`, "win");
+                        showWinBanner({
+                            amountNano: result.payoutNano - result.amountNano,
+                            game: "Монетка",
+                            payoutNano: result.payoutNano,
+                        });
                     }
                     else {
                         showToast(`−${fmt(result.amountNano)} ⭐`, "lose");
@@ -334,8 +351,12 @@ const actions = {
                         haptic("light");
                     }
                     else if (win) {
-                        showToast(`+${fmt(delta)} ⭐ · ×${result.multiplier}`, "win");
                         haptic("success");
+                        showWinBanner({
+                            amountNano: delta,
+                            game: "Плинко",
+                            payoutNano: result.payoutNano,
+                        });
                     }
                     else {
                         showToast(`−${fmt(delta)} ⭐ · ×${result.multiplier}`, "lose");
@@ -778,7 +799,12 @@ function syncPotPolling() {
 store.subscribe(render);
 render();
 window.setInterval(updatePotClocks, 1000);
-startLiveWins(() => store.fetchLiveWins());
+startLiveWins(() => store.fetchLiveWins(), (win) => {
+    if (win.game !== "pot")
+        return;
+    haptic("success");
+    showWinBanner({ amountNano: win.amountNano, game: "Котёл" });
+});
 void store.init();
 const tg = telegram();
 tg.ready();

@@ -11832,3 +11832,108 @@ body::after {
 .pot__timer.is-waiting .pot__timer-value {
   color: var(--text);
 }
+
+/* ==========================================================================
+   v102 — плашка выигрыша
+   ========================================================================== */
+
+.win-banner {
+  position: fixed;
+  z-index: 100;
+  top: calc(
+    12px + max(env(safe-area-inset-top), var(--tg-safe-area-inset-top, 0px)) +
+      var(--tg-content-safe-area-inset-top, 0px)
+  );
+  left: 50%;
+  width: min(calc(100vw - 28px), 430px);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 12px 13px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: var(--text);
+  color: var(--ink);
+  box-shadow: 0 7px 0 var(--ink);
+  opacity: 0;
+  transform: translate(-50%, -18px) scale(0.96);
+  transition:
+    opacity 0.2s ease,
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.win-banner.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.win-banner.is-leaving {
+  opacity: 0;
+  transform: translate(-50%, -10px) scale(0.98);
+}
+
+.win-banner__star {
+  width: 54px;
+  height: 54px;
+  flex: none;
+  margin-top: 2px;
+  object-fit: contain;
+}
+
+.win-banner__content {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+
+.win-banner__eyebrow {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  color: rgba(14, 10, 36, 0.68);
+}
+
+.win-banner__amount {
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: clamp(22px, 7vw, 30px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.4px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.win-banner__meta {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(14, 10, 36, 0.68);
+  overflow-wrap: anywhere;
+}
+
+.win-banner__close {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.win-banner__close:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win-banner {
+    transition: none;
+  }
+}

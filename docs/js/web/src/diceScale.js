@@ -15,8 +15,7 @@ export async function animateDiceRoll(targetPromise, isCancelled) {
     const zone = stage?.querySelector(".dice-scale__zone");
     const mark = stage?.querySelector(".dice-scale__mark");
     if (!stage || !rabbit || !valueEl || !labelEl || !threshold || !zone || !mark) {
-        await targetPromise;
-        return;
+        return targetPromise;
     }
     const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const setRabbit = (position, lift = 0, sx = 1, sy = 1, tilt = 0) => {
@@ -60,10 +59,10 @@ export async function animateDiceRoll(targetPromise, isCancelled) {
     if (calm) {
         const target = await targetPromise;
         if (!target || isCancelled())
-            return;
+            return null;
         applyChance(target);
         finalize(target);
-        return;
+        return target;
     }
     // 1. замах: заяц приседает и наклоняется
     const windUp = animate(180, (t) => {
@@ -73,10 +72,10 @@ export async function animateDiceRoll(targetPromise, isCancelled) {
     // сервер обычно отвечает быстрее, чем длится замах
     const [target] = await Promise.all([targetPromise, windUp]);
     if (isCancelled())
-        return;
+        return null;
     if (!target) {
         setRabbit(0);
-        return;
+        return null;
     }
     applyChance(target);
     const end = clampPercent(target.roll * 100);
@@ -94,15 +93,16 @@ export async function animateDiceRoll(targetPromise, isCancelled) {
         valueEl.textContent = formatPercent(position);
     });
     if (isCancelled())
-        return;
+        return null;
     // 3. мягкое приземление
     await animate(160, (t) => {
         const w = Math.sin(t * Math.PI);
         setRabbit(end, 0, 1 + 0.07 * w, 1 - 0.08 * w);
     });
     if (isCancelled())
-        return;
+        return null;
     // 4. короткая пауза с вердиктом, затем экран результата
     finalize(target);
     await animate(140, () => undefined);
+    return target;
 }
