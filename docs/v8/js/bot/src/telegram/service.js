@@ -1110,7 +1110,7 @@ export class GameService {
     withdrawalById(id) {
         return this.withdrawals.find((request) => request.id === id) ?? null;
     }
-    markWithdrawalPaid(id, txHashInput, now = Date.now()) {
+    markWithdrawalPaid(id, txHashInput = "", now = Date.now()) {
         const request = this.withdrawalById(id);
         if (!request)
             throw new Error("Заявка на вывод не найдена");
@@ -1119,8 +1119,6 @@ export class GameService {
         if (request.status === "rejected")
             throw new Error("Заявка уже отклонена");
         const txHash = txHashInput.trim();
-        if (!txHash)
-            throw new Error("Укажи хеш транзакции");
         const amountNano = BigInt(request.stars) * NANO;
         this.ledger.post({
             id: `${request.id}:paid`,
@@ -1132,7 +1130,8 @@ export class GameService {
         });
         request.status = "paid";
         request.processedAt = now;
-        request.txHash = txHash;
+        if (txHash)
+            request.txHash = txHash;
         return request;
     }
     rejectWithdrawal(id, reason = "", now = Date.now()) {

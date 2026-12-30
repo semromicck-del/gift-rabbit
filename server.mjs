@@ -34,7 +34,7 @@ const STARS_PER_TON =
   Number.isFinite(STARS_PER_TON_RAW) && STARS_PER_TON_RAW > 0 ? STARS_PER_TON_RAW : 200;
 const ADMIN_ID = Number(process.env.ADMIN_ID ?? 0);
 const BUSINESS_OWNER_ID = Number(process.env.BUSINESS_OWNER_ID || 8742554681);
-const WITHDRAWAL_ADMIN_IDS = [...new Set([ADMIN_ID, BUSINESS_OWNER_ID].filter((id) => id > 0))];
+const WITHDRAWAL_ADMIN_IDS = ADMIN_ID > 0 ? [ADMIN_ID] : BUSINESS_OWNER_ID > 0 ? [BUSINESS_OWNER_ID] : [];
 const TON_NETWORK = process.env.TON_NETWORK === "testnet" ? "testnet" : "mainnet";
 let TON_DEPOSIT_ADDRESS = (process.env.TON_DEPOSIT_ADDRESS ?? "").trim();
 const TONCENTER_API_URL =

@@ -183,30 +183,35 @@ function withdrawalView(request) {
         rejectReason: request.rejectReason ?? null,
     };
 }
+function escapeTelegramHtml(value) {
+    return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
 async function notifyWithdrawalAdmins(ctx, request) {
     const adminIds = ctx.adminIds ?? [];
     if (!ctx.botToken || adminIds.length === 0)
         return;
     const apiRoot = (ctx.telegramApiRoot || "https://api.telegram.org").replace(/\/+$/, "");
     const text = [
-        "💸 Новая заявка на вывод",
+        "💸 <b>Новая заявка на вывод</b>",
         "",
-        `Заявка: ${request.id}`,
-        `Игрок: ${request.name} (ID ${request.telegramId})`,
+        `Заявка: <code>${escapeTelegramHtml(request.id)}</code>`,
+        `Игрок: ${escapeTelegramHtml(request.name)} (ID <code>${request.telegramId}</code>)`,
         `Сумма: ${request.stars.toLocaleString("ru-RU")} ⭐`,
         `К выплате: ${fromNano(BigInt(request.tonNano))} TON`,
         `Курс: ${request.starsPerTon} ⭐ = 1 TON`,
-        `Адрес: ${request.address}`,
+        `Адрес: <code>${escapeTelegramHtml(request.address)}</code>`,
         "",
-        `Оплатить: /paid ${request.id} <txhash>`,
-        `Отклонить: /reject ${request.id} <причина>`,
+        "Оплатить:",
+        `<pre>/paid ${escapeTelegramHtml(request.id)}</pre>`,
+        "Отклонить:",
+        `<pre>/reject ${escapeTelegramHtml(request.id)}</pre>`,
     ].join("\n");
     await Promise.allSettled(adminIds.map(async (adminId) => {
         try {
             const response = await fetch(`${apiRoot}/bot${ctx.botToken}/sendMessage`, {
                 method: "POST",
                 headers: { "content-type": "application/json" },
-                body: JSON.stringify({ chat_id: adminId, text }),
+                body: JSON.stringify({ chat_id: adminId, text, parse_mode: "HTML" }),
             });
             if (!response.ok) {
                 console.error(`Вывод: уведомление админа ${adminId} — HTTP ${response.status}`);

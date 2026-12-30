@@ -15,6 +15,7 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
     // Можно переопределить переменной BUSINESS_OWNER_ID в окружении.
     const businessOwnerId = Number(process.env.BUSINESS_OWNER_ID || 8742554681);
     const withdrawAdmins = new Set([adminId, businessOwnerId].filter((id) => id > 0));
+    const payoutAdmins = new Set((adminId > 0 ? [adminId] : [businessOwnerId]).filter((id) => id > 0));
     const userOf = (ctx) => {
         if (!ctx.from)
             throw new Error("Нет отправителя");
@@ -212,10 +213,10 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
                 "Проверь права Business-бота на передачу подарков и активность чата получателя за последние 24 часа.");
         }
     });
-    // Ручной вывод звёзд: заявка приходит админу, он отправляет TON и подтверждает хешем.
+    // Ручной вывод звёзд: заявка приходит админу, он отправляет TON и подтверждает.
     bot.command("payouts", async (ctx) => {
         const senderId = ctx.from?.id;
-        if (!senderId || !withdrawAdmins.has(senderId)) {
+        if (!senderId || !payoutAdmins.has(senderId)) {
             await ctx.reply("Команда доступна только администратору.");
             return;
         }
@@ -226,13 +227,14 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
         }
         const rows = pending.map((request) => `${request.id} · ${request.name} (ID ${request.telegramId})\n` +
             `${request.stars.toLocaleString("ru-RU")} ⭐ → ${fromNano(BigInt(request.tonNano))} TON\n` +
-            `${request.address}`);
-        await ctx.reply(`Заявки на вывод:\n\n${rows.join("\n\n")}\n\n` +
-            "Оплатить: /paid <id> <txhash>\nОтклонить: /reject <id> <причина>");
+            `${request.address}\n` +
+            `Оплатить: /paid ${request.id}\n` +
+            `Отклонить: /reject ${request.id}`);
+        await ctx.reply(`Заявки на вывод:\n\n${rows.join("\n\n")}`);
     });
     bot.command("paid", async (ctx) => {
         const senderId = ctx.from?.id;
-        if (!senderId || !withdrawAdmins.has(senderId)) {
+        if (!senderId || !payoutAdmins.has(senderId)) {
             await ctx.reply("Команда доступна только администратору.");
             return;
         }
@@ -242,8 +244,8 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
         }
         const [id, ...hashParts] = (ctx.match ?? "").trim().split(/\s+/).filter(Boolean);
         const txHash = hashParts.join(" ");
-        if (!id || !txHash) {
-            await ctx.reply("Формат: /paid <id заявки> <txhash>");
+        if (!id) {
+            await ctx.reply("Формат: /paid <id заявки> [txhash]");
             return;
         }
         let request;
@@ -257,8 +259,8 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
         hooks.persist?.();
         await ctx.reply(`Вывод ${request.id} подтверждён: ${request.stars.toLocaleString("ru-RU")} ⭐ → ${fromNano(BigInt(request.tonNano))} TON.`);
         try {
-            await ctx.api.sendMessage(request.telegramId, `✅ Вывод исполнен: ${request.stars.toLocaleString("ru-RU")} ⭐ → ${fromNano(BigInt(request.tonNano))} TON.\n` +
-                `Хеш транзакции: ${request.txHash}`);
+            await ctx.api.sendMessage(request.telegramId, `✅ Вывод исполнен: ${request.stars.toLocaleString("ru-RU")} ⭐ → ${fromNano(BigInt(request.tonNano))} TON.` +
+                (request.txHash ? `\nХеш транзакции: ${request.txHash}` : ""));
         }
         catch {
             // Пользователь мог заблокировать бота — заявка всё равно закрыта.
@@ -266,7 +268,7 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
     });
     bot.command("reject", async (ctx) => {
         const senderId = ctx.from?.id;
-        if (!senderId || !withdrawAdmins.has(senderId)) {
+        if (!senderId || !payoutAdmins.has(senderId)) {
             await ctx.reply("Команда доступна только администратору.");
             return;
         }
