@@ -12,6 +12,7 @@ import { BOXES, boxPrice, buildPool, drawModel, poolChances, poolEv } from "../g
 import { ROW_OPTIONS, actualRtp, assertRows, multiplierFor, multipliers } from "../games/plinko.js";
 import { CASES, caseEv, caseRtp, caseWeightTotal, findCase, pickCasePrize } from "../games/cases.js";
 import { statusForSpent } from "../core/status.js";
+import { Address } from "@ton/core";
 const DEMO_DEPOSIT = toNano("100");
 const STARTER_MODEL = "basic";
 const STARTER_PRICE = toNano("8");
@@ -27,6 +28,7 @@ export class GameService {
     nftSellOrders = new Map();
     starsDeposits = new Map();
     tonDeposits = new Map();
+    withdrawals = [];
     static POT_TICKET = 10n * 1000000000n;
     static POT_RAKE = 0.07;
     static POT_ROUND_MS = 40_000;
@@ -48,6 +50,9 @@ export class GameService {
         "#E6A8FF",
     ];
     static GIFT_SELL_RATE_BPS = 7500;
+    static WITHDRAW_MIN_STARS = 2000;
+    static WITHDRAW_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+    static WITHDRAW_DEFAULT_STARS_PER_TON = 200;
     constructor(options = {}) {
         if (options.seedVault !== false)
             this.seedVault();
@@ -67,6 +72,7 @@ export class GameService {
             nftSellOrders: [...this.nftSellOrders.values()],
             starsDeposits: [...this.starsDeposits.values()],
             tonDeposits: [...this.tonDeposits.values()],
+            withdrawals: [...this.withdrawals],
         };
     }
     static fromSnapshot(snapshot) {
@@ -82,6 +88,7 @@ export class GameService {
         service.nftSellOrders = new Map((snapshot.nftSellOrders ?? []).map((order) => [order.id, order]));
         service.starsDeposits = new Map((snapshot.starsDeposits ?? []).map((deposit) => [deposit.id, deposit]));
         service.tonDeposits = new Map((snapshot.tonDeposits ?? []).map((deposit) => [deposit.id, deposit]));
+        service.withdrawals = snapshot.withdrawals ?? [];
         return service;
     }
     /** Стартовый сток дома — в проде наполняется депозитами и рейком. */
@@ -1027,6 +1034,128 @@ export class GameService {
         deposit.txHash = txHash;
         deposit.source = source;
         return deposit;
+    }
+    // ---------- Вывод средств ----------
+    createWithdrawal(user, stars, addressInput, starsPerTon = GameService.WITHDRAW_DEFAULT_STARS_PER_TON, now = Date.now()) {
+        if (!Number.isInteger(stars) || stars < GameService.WITHDRAW_MIN_STARS) {
+            throw new Error(`Минимальная сумма вывода — ${GameService.WITHDRAW_MIN_STARS} ⭐`);
+        }
+        const rate = Math.round(starsPerTon);
+        if (!Number.isFinite(rate) || rate <= 0)
+            throw new Error("Курс TON не настроен");
+        const address = addressInput.trim();
+        if (!address)
+            throw new Error("Укажи TON-адрес");
+        try {
+            Address.parse(address);
+        }
+        catch {
+            throw new Error("Некорректный TON-адрес");
+        }
+        if (this.withdrawals.some((request) => request.userId === user.id && request.status === "pending")) {
+            throw new Error("Уже есть заявка на вывод. Дождись её обработки.");
+        }
+        const lastPaid = this.withdrawals
+            .filter((request) => request.userId === user.id && request.status === "paid")
+            .sort((a, b) => (b.processedAt ?? b.createdAt) - (a.processedAt ?? a.createdAt))[0];
+        if (lastPaid && now - (lastPaid.processedAt ?? lastPaid.createdAt) < GameService.WITHDRAW_COOLDOWN_MS) {
+            throw new Error("Вывод доступен раз в 24 часа");
+        }
+        const amountNano = BigInt(stars) * NANO;
+        if (this.balances(user).available < amountNano) {
+            throw new Error("Недостаточно звёзд для вывода");
+        }
+        const tonNano = amountNano / BigInt(rate);
+        if (tonNano <= 0n)
+            throw new Error("Сумма к выплате слишком мала");
+        const request = {
+            id: this.nextTxId("withdraw"),
+            userId: user.id,
+            telegramId: user.telegramId,
+            name: user.name || "Игрок",
+            stars,
+            address,
+            starsPerTon: rate,
+            tonNano: tonNano.toString(),
+            status: "pending",
+            createdAt: now,
+        };
+        this.ledger.post({
+            id: `${request.id}:reserve`,
+            entries: [
+                { account: ACCOUNT.userAvailable(user.id), delta: -amountNano },
+                { account: ACCOUNT.withdrawalPending, delta: amountNano },
+            ],
+            meta: {
+                type: "withdrawal_request",
+                requestId: request.id,
+                userId: user.id,
+                stars,
+                address,
+            },
+        });
+        this.withdrawals.push(request);
+        return request;
+    }
+    userWithdrawals(user) {
+        return this.withdrawals
+            .filter((request) => request.userId === user.id)
+            .sort((a, b) => b.createdAt - a.createdAt);
+    }
+    pendingWithdrawals() {
+        return this.withdrawals
+            .filter((request) => request.status === "pending")
+            .sort((a, b) => a.createdAt - b.createdAt);
+    }
+    withdrawalById(id) {
+        return this.withdrawals.find((request) => request.id === id) ?? null;
+    }
+    markWithdrawalPaid(id, txHashInput, now = Date.now()) {
+        const request = this.withdrawalById(id);
+        if (!request)
+            throw new Error("Заявка на вывод не найдена");
+        if (request.status === "paid")
+            return request;
+        if (request.status === "rejected")
+            throw new Error("Заявка уже отклонена");
+        const txHash = txHashInput.trim();
+        if (!txHash)
+            throw new Error("Укажи хеш транзакции");
+        const amountNano = BigInt(request.stars) * NANO;
+        this.ledger.post({
+            id: `${request.id}:paid`,
+            entries: [
+                { account: ACCOUNT.withdrawalPending, delta: -amountNano },
+                { account: ACCOUNT.externalWithdrawal, delta: amountNano },
+            ],
+            meta: { type: "withdrawal_paid", requestId: request.id, userId: request.userId, txHash },
+        });
+        request.status = "paid";
+        request.processedAt = now;
+        request.txHash = txHash;
+        return request;
+    }
+    rejectWithdrawal(id, reason = "", now = Date.now()) {
+        const request = this.withdrawalById(id);
+        if (!request)
+            throw new Error("Заявка на вывод не найдена");
+        if (request.status === "paid")
+            throw new Error("Заявка уже оплачена");
+        if (request.status === "rejected")
+            return request;
+        const amountNano = BigInt(request.stars) * NANO;
+        this.ledger.post({
+            id: `${request.id}:refund`,
+            entries: [
+                { account: ACCOUNT.withdrawalPending, delta: -amountNano },
+                { account: ACCOUNT.userAvailable(request.userId), delta: amountNano },
+            ],
+            meta: { type: "withdrawal_rejected", requestId: request.id, userId: request.userId, reason },
+        });
+        request.status = "rejected";
+        request.processedAt = now;
+        request.rejectReason = reason.trim() || undefined;
+        return request;
     }
     // ---------- Telegram Business и выкуп реальных NFT ----------
     upsertBusinessConnection(connection) {

@@ -161,6 +161,35 @@ class GameStore {
         const data = await this.request("/api/wins");
         return (data.wins ?? []).map((win) => ({ ...win, amountNano: BigInt(win.amountNano) }));
     }
+    mapWithdrawal(data) {
+        return { ...data, tonNano: BigInt(data.tonNano) };
+    }
+    mapWithdrawalInfo(data) {
+        return {
+            minStars: data.minStars,
+            cooldownMs: data.cooldownMs,
+            starsPerTon: data.starsPerTon,
+            requests: data.requests.map((request) => this.mapWithdrawal(request)),
+        };
+    }
+    async loadWithdrawals() {
+        const data = await this.request("/api/withdrawals");
+        return this.mapWithdrawalInfo(data);
+    }
+    async createWithdrawal(stars, address) {
+        const data = await this.request("/api/withdrawals", { stars, address });
+        if (data.state)
+            this.applyState(data.state);
+        return {
+            request: this.mapWithdrawal(data.request),
+            info: this.mapWithdrawalInfo({
+                minStars: data.minStars,
+                cooldownMs: data.cooldownMs,
+                starsPerTon: data.starsPerTon,
+                requests: data.requests,
+            }),
+        };
+    }
     async loadNftGifts(force = false) {
         const snapshot = this.snapshot;
         if (snapshot.nftGiftsStatus === "loading")

@@ -10,6 +10,7 @@ import { fetchGiftFloorQuote, TG_GIFTS_SOURCE } from "../telegram/giftPrice.js";
 import { createStarsInvoiceLink } from "../telegram/payments.js";
 import { buildTonCommentPayload } from "../telegram/tonDeposits.js";
 import { DICE_MIN_BET_STARS, MIN_DICE_BET } from "../games/dice.js";
+import { fromNano } from "../core/money.js";
 const NFT_GIFTS_CACHE_MS = 60_000;
 const NFT_SELL_QUOTE_TTL_MS = 15 * 60_000;
 const NFT_PRICE_CACHE_MS = 60_000;
@@ -167,6 +168,54 @@ function potPayload(service, user) {
         participants: pot.participants,
         history: pot.history,
     };
+}
+function withdrawalView(request) {
+    return {
+        id: request.id,
+        stars: request.stars,
+        address: request.address,
+        tonNano: request.tonNano,
+        starsPerTon: request.starsPerTon,
+        status: request.status,
+        createdAt: request.createdAt,
+        processedAt: request.processedAt ?? null,
+        txHash: request.txHash ?? null,
+        rejectReason: request.rejectReason ?? null,
+    };
+}
+async function notifyWithdrawalAdmins(ctx, request) {
+    const adminIds = ctx.adminIds ?? [];
+    if (!ctx.botToken || adminIds.length === 0)
+        return;
+    const apiRoot = (ctx.telegramApiRoot || "https://api.telegram.org").replace(/\/+$/, "");
+    const text = [
+        "💸 Новая заявка на вывод",
+        "",
+        `Заявка: ${request.id}`,
+        `Игрок: ${request.name} (ID ${request.telegramId})`,
+        `Сумма: ${request.stars.toLocaleString("ru-RU")} ⭐`,
+        `К выплате: ${fromNano(BigInt(request.tonNano))} TON`,
+        `Курс: ${request.starsPerTon} ⭐ = 1 TON`,
+        `Адрес: ${request.address}`,
+        "",
+        `Оплатить: /paid ${request.id} <txhash>`,
+        `Отклонить: /reject ${request.id} <причина>`,
+    ].join("\n");
+    await Promise.allSettled(adminIds.map(async (adminId) => {
+        try {
+            const response = await fetch(`${apiRoot}/bot${ctx.botToken}/sendMessage`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ chat_id: adminId, text }),
+            });
+            if (!response.ok) {
+                console.error(`Вывод: уведомление админа ${adminId} — HTTP ${response.status}`);
+            }
+        }
+        catch (error) {
+            console.error(`Вывод: уведомление админа ${adminId} — ${error instanceof Error ? error.message : error}`);
+        }
+    }));
 }
 async function notifyPotOvertakes(ctx, notices) {
     if (!ctx.botToken || notices.length === 0)
@@ -645,6 +694,39 @@ export async function handleApi(req, res, ctx) {
                 amountNano: deposit.amountNano,
                 status: deposit.status,
                 ...(deposit.status === "paid" ? { state: statePayload(ctx.service, user) } : {}),
+            });
+            return true;
+        }
+        if (req.method === "GET" && url.pathname === "/api/withdrawals") {
+            json(res, 200, {
+                minStars: GameService.WITHDRAW_MIN_STARS,
+                cooldownMs: GameService.WITHDRAW_COOLDOWN_MS,
+                starsPerTon: ctx.starsPerTon ?? GameService.WITHDRAW_DEFAULT_STARS_PER_TON,
+                requests: ctx.service.userWithdrawals(user).map(withdrawalView),
+            });
+            return true;
+        }
+        if (req.method === "POST" && url.pathname === "/api/withdrawals") {
+            const body = await readBody(req);
+            const stars = Number(body.stars ?? 0);
+            const address = String(body.address ?? "");
+            let request;
+            try {
+                request = ctx.service.createWithdrawal(user, stars, address, ctx.starsPerTon ?? GameService.WITHDRAW_DEFAULT_STARS_PER_TON);
+            }
+            catch (error) {
+                json(res, 400, { error: error instanceof Error ? error.message : String(error) });
+                return true;
+            }
+            ctx.persist();
+            void notifyWithdrawalAdmins(ctx, request);
+            json(res, 200, {
+                request: withdrawalView(request),
+                minStars: GameService.WITHDRAW_MIN_STARS,
+                cooldownMs: GameService.WITHDRAW_COOLDOWN_MS,
+                starsPerTon: request.starsPerTon,
+                requests: ctx.service.userWithdrawals(user).map(withdrawalView),
+                state: statePayload(ctx.service, user),
             });
             return true;
         }

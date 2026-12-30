@@ -3,7 +3,7 @@
  * Запуск: BOT_TOKEN=... node src/telegram/bot.ts
  */
 import { Bot } from "grammy";
-import { format, toNano } from "../core/money.js";
+import { format, fromNano, toNano } from "../core/money.js";
 import { GameService } from "./service.js";
 import { fetchBusinessUniqueGifts, transferBusinessGift, } from "./businessGifts.js";
 import * as views from "./views.js";
@@ -210,6 +210,91 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
         catch (error) {
             await ctx.reply(`Не удалось вывести подарок: ${error instanceof Error ? error.message : String(error)}. ` +
                 "Проверь права Business-бота на передачу подарков и активность чата получателя за последние 24 часа.");
+        }
+    });
+    // Ручной вывод звёзд: заявка приходит админу, он отправляет TON и подтверждает хешем.
+    bot.command("payouts", async (ctx) => {
+        const senderId = ctx.from?.id;
+        if (!senderId || !withdrawAdmins.has(senderId)) {
+            await ctx.reply("Команда доступна только администратору.");
+            return;
+        }
+        const pending = service.pendingWithdrawals();
+        if (pending.length === 0) {
+            await ctx.reply("Заявок на вывод нет.");
+            return;
+        }
+        const rows = pending.map((request) => `${request.id} · ${request.name} (ID ${request.telegramId})\n` +
+            `${request.stars.toLocaleString("ru-RU")} ⭐ → ${fromNano(BigInt(request.tonNano))} TON\n` +
+            `${request.address}`);
+        await ctx.reply(`Заявки на вывод:\n\n${rows.join("\n\n")}\n\n` +
+            "Оплатить: /paid <id> <txhash>\nОтклонить: /reject <id> <причина>");
+    });
+    bot.command("paid", async (ctx) => {
+        const senderId = ctx.from?.id;
+        if (!senderId || !withdrawAdmins.has(senderId)) {
+            await ctx.reply("Команда доступна только администратору.");
+            return;
+        }
+        if (ctx.chat?.type !== "private") {
+            await ctx.reply("Эту команду нужно использовать в личке с ботом.");
+            return;
+        }
+        const [id, ...hashParts] = (ctx.match ?? "").trim().split(/\s+/).filter(Boolean);
+        const txHash = hashParts.join(" ");
+        if (!id || !txHash) {
+            await ctx.reply("Формат: /paid <id заявки> <txhash>");
+            return;
+        }
+        let request;
+        try {
+            request = service.markWithdrawalPaid(id, txHash);
+        }
+        catch (error) {
+            await ctx.reply(`Не удалось подтвердить вывод: ${error instanceof Error ? error.message : String(error)}`);
+            return;
+        }
+        hooks.persist?.();
+        await ctx.reply(`Вывод ${request.id} подтверждён: ${request.stars.toLocaleString("ru-RU")} ⭐ → ${fromNano(BigInt(request.tonNano))} TON.`);
+        try {
+            await ctx.api.sendMessage(request.telegramId, `✅ Вывод исполнен: ${request.stars.toLocaleString("ru-RU")} ⭐ → ${fromNano(BigInt(request.tonNano))} TON.\n` +
+                `Хеш транзакции: ${request.txHash}`);
+        }
+        catch {
+            // Пользователь мог заблокировать бота — заявка всё равно закрыта.
+        }
+    });
+    bot.command("reject", async (ctx) => {
+        const senderId = ctx.from?.id;
+        if (!senderId || !withdrawAdmins.has(senderId)) {
+            await ctx.reply("Команда доступна только администратору.");
+            return;
+        }
+        if (ctx.chat?.type !== "private") {
+            await ctx.reply("Эту команду нужно использовать в личке с ботом.");
+            return;
+        }
+        const [id, ...reasonParts] = (ctx.match ?? "").trim().split(/\s+/).filter(Boolean);
+        if (!id) {
+            await ctx.reply("Формат: /reject <id заявки> [причина]");
+            return;
+        }
+        let request;
+        try {
+            request = service.rejectWithdrawal(id, reasonParts.join(" "));
+        }
+        catch (error) {
+            await ctx.reply(`Не удалось отклонить вывод: ${error instanceof Error ? error.message : String(error)}`);
+            return;
+        }
+        hooks.persist?.();
+        await ctx.reply(`Заявка ${request.id} отклонена, ${request.stars.toLocaleString("ru-RU")} ⭐ возвращены игроку.`);
+        try {
+            await ctx.api.sendMessage(request.telegramId, `❌ Заявка на вывод отклонена. ${request.stars.toLocaleString("ru-RU")} ⭐ возвращены на баланс.` +
+                (request.rejectReason ? `\nПричина: ${request.rejectReason}` : ""));
+        }
+        catch {
+            // Пользователь мог заблокировать бота.
         }
     });
     bot.on("pre_checkout_query", async (ctx) => {

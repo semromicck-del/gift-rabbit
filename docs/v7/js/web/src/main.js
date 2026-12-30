@@ -7,6 +7,7 @@ import { animateDiceRoll } from "./diceScale.js";
 import { openGiftTradeSheet } from "./giftTrade.js";
 import { openNftSellSheet } from "./nftSell.js";
 import { openDepositSheet } from "./deposit.js";
+import { openWithdrawSheet } from "./withdraw.js";
 import { openTonDepositSheet } from "./tonDeposit.js";
 import { attachLiveWins, startLiveWins } from "./liveWins.js";
 import { showWinBanner } from "./winBanner.js";
@@ -186,6 +187,14 @@ const actions = {
             onCompleted: (order) => {
                 showToast(`+${order.payoutStars.toLocaleString("ru-RU")} ⭐ · продано`, "win");
             },
+        });
+    },
+    openWithdraw() {
+        const snapshot = store.getSnapshot();
+        openWithdrawSheet({
+            balance: snapshot.balance,
+            onLoad: () => store.loadWithdrawals(),
+            onCreate: (stars, address) => store.createWithdrawal(stars, address),
         });
     },
     openDeposit() {

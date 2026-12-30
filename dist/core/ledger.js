@@ -10,6 +10,7 @@ export const ACCOUNT = {
     houseBank: "house:bank", // банк для выплат в играх
     houseRevenue: "house:revenue", // комиссии, рейк, маржа
     externalDeposit: "external:deposits", // контра-счёт: деньги, вошедшие снаружи
+    withdrawalPending: "external:withdrawals-pending", // звёзды, замороженные под заявку на вывод
     externalWithdrawal: "external:withdrawals", // контра-счёт: деньги, ушедшие наружу
 };
 export class LedgerError extends Error {

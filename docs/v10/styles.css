@@ -11956,3 +11956,135 @@ body::after {
     0 0 0 2px var(--gold),
     0 1px 0 var(--ink);
 }
+
+/* ==========================================================================
+   v104 — ручной вывод звёзд в TON
+   ========================================================================== */
+
+.withdraw-overlay {
+  z-index: 89;
+}
+
+.profile-withdraw {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 0 7px 0 var(--ink);
+}
+
+.profile-withdraw__copy {
+  min-width: 0;
+}
+
+.profile-withdraw__title {
+  margin: 0;
+  font-family: "Unbounded", "Nunito", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  line-height: 1.1;
+}
+
+.profile-withdraw__hint {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.profile-withdraw__btn {
+  flex: none;
+  min-height: 44px;
+  padding: 10px 16px;
+}
+
+.withdraw__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.withdraw__address {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.withdraw__address:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.withdraw__status {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  background: var(--card-3);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.withdraw__status-title {
+  color: var(--gold);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.withdraw__status-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.withdraw__status-row strong {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 900;
+  text-align: right;
+}
+
+.withdraw__status-address {
+  padding: 8px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.withdraw__error,
+.withdraw__rejected {
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: rgba(255, 92, 108, 0.14);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+}

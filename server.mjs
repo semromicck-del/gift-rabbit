@@ -32,6 +32,9 @@ configureGiftFloorFiles({
 const STARS_PER_TON_RAW = Number(process.env.STARS_PER_TON ?? 200);
 const STARS_PER_TON =
   Number.isFinite(STARS_PER_TON_RAW) && STARS_PER_TON_RAW > 0 ? STARS_PER_TON_RAW : 200;
+const ADMIN_ID = Number(process.env.ADMIN_ID ?? 0);
+const BUSINESS_OWNER_ID = Number(process.env.BUSINESS_OWNER_ID || 8742554681);
+const WITHDRAWAL_ADMIN_IDS = [...new Set([ADMIN_ID, BUSINESS_OWNER_ID].filter((id) => id > 0))];
 const TON_NETWORK = process.env.TON_NETWORK === "testnet" ? "testnet" : "mainnet";
 let TON_DEPOSIT_ADDRESS = (process.env.TON_DEPOSIT_ADDRESS ?? "").trim();
 const TONCENTER_API_URL =
@@ -125,6 +128,7 @@ const server = createServer(async (req, res) => {
     botToken: process.env.BOT_TOKEN ?? "",
     telegramApiRoot: process.env.TELEGRAM_API_ROOT,
     allowDev: process.env.ALLOW_DEV === "1",
+    adminIds: WITHDRAWAL_ADMIN_IDS,
     persist,
     starsPerTon: STARS_PER_TON,
     tonDepositAddress: TON_DEPOSIT_ADDRESS,

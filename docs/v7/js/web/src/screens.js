@@ -431,7 +431,14 @@ export function profileScreen(snapshot, actions) {
         : null;
     return el("div", { class: "screen" }, tabHeader("Профиль", snapshot, actions), el("section", { class: `profile-pass${status ? ` profile-pass--${status.key}` : ""}` }, el("div", { class: "profile-pass__top" }, el("span", {
         class: `profile-pass__avatar ${tgUser.photo_url ? "profile-pass__avatar--photo" : "profile-pass__avatar--rabbit"}`,
-    }, el("img", { src: tgUser.photo_url || "./rabbit.png", alt: "" })), el("div", { class: "profile-pass__identity" }, el("div", { class: "profile-pass__caption" }, "Игрок Rabbit Gifts"), el("h3", { class: "profile-pass__name" }, snapshot.name), username ? el("div", { class: "profile-pass__username" }, username) : null)), statusBlock, el("div", { class: "profile-pass__stats" }, el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Раундов"), el("strong", { class: "profile-stat__value" }, String(snapshot.nonce))), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "NFT-подарков"), el("strong", { class: "profile-stat__value" }, nftCount)), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "В игре"), el("strong", { class: "profile-stat__value" }, fmt(snapshot.locked))))), el("div", { class: "profile-collection-head" }, el("h3", { class: "profile-collection-title" }, "Мои NFT-подарки"), el("span", { class: "profile-collection-meta" }, nftGifts.length > 0
+    }, el("img", { src: tgUser.photo_url || "./rabbit.png", alt: "" })), el("div", { class: "profile-pass__identity" }, el("div", { class: "profile-pass__caption" }, "Игрок Rabbit Gifts"), el("h3", { class: "profile-pass__name" }, snapshot.name), username ? el("div", { class: "profile-pass__username" }, username) : null)), statusBlock, el("div", { class: "profile-pass__stats" }, el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "Раундов"), el("strong", { class: "profile-stat__value" }, String(snapshot.nonce))), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "NFT-подарков"), el("strong", { class: "profile-stat__value" }, nftCount)), el("div", { class: "profile-stat" }, el("span", { class: "profile-stat__label" }, "В игре"), el("strong", { class: "profile-stat__value" }, fmt(snapshot.locked))))), el("section", { class: "profile-withdraw" }, el("div", { class: "profile-withdraw__copy" }, el("h3", { class: "profile-withdraw__title" }, "Вывод средств"), el("p", { class: "profile-withdraw__hint" }, "Минимум 2 000 ⭐ · раз в 24 часа · TON")), el("button", {
+        class: "btn btn--primary profile-withdraw__btn",
+        type: "button",
+        onClick: () => {
+            haptic("light");
+            actions.openWithdraw();
+        },
+    }, "Вывести")), el("div", { class: "profile-collection-head" }, el("h3", { class: "profile-collection-title" }, "Мои NFT-подарки"), el("span", { class: "profile-collection-meta" }, nftGifts.length > 0
         ? `${nftGifts.length} шт.${snapshot.nftGiftsIncomplete ? "+" : ""}`
         : snapshot.nftGiftsStatus === "ready"
             ? "0 шт."
