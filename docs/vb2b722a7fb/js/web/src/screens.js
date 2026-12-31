@@ -449,7 +449,14 @@ export function profileScreen(snapshot, actions) {
             haptic("light");
             actions.openWithdraw();
         },
-    }, "Вывести")), el("div", { class: "profile-collection-head" }, el("h3", { class: "profile-collection-title" }, "Мои NFT-подарки"), el("span", { class: "profile-collection-meta" }, nftGifts.length > 0
+    }, "Вывести")), el("section", { class: "profile-withdraw profile-support" }, el("div", { class: "profile-withdraw__copy" }, el("h3", { class: "profile-withdraw__title" }, "Поддержка"), el("p", { class: "profile-withdraw__hint" }, "Напиши боту — он передаст обращение администратору.")), el("button", {
+        class: "btn btn--ghost profile-withdraw__btn",
+        type: "button",
+        onClick: () => {
+            haptic("light");
+            openTelegramLink("https://t.me/rabbitgift_bot?start=support");
+        },
+    }, "Написать")), el("div", { class: "profile-collection-head" }, el("h3", { class: "profile-collection-title" }, "Мои NFT-подарки"), el("span", { class: "profile-collection-meta" }, nftGifts.length > 0
         ? `${nftGifts.length} шт.${snapshot.nftGiftsIncomplete ? "+" : ""}`
         : snapshot.nftGiftsStatus === "ready"
             ? "0 шт."

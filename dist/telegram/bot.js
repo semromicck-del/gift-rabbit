@@ -17,6 +17,8 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
     const withdrawAdmins = new Set([adminId, businessOwnerId].filter((id) => id > 0));
     const payoutAdmins = new Set((adminId > 0 ? [adminId] : [businessOwnerId]).filter((id) => id > 0));
     const pendingRejects = new Map();
+    const pendingSupport = new Map();
+    const supportReplies = new Map();
     const rejectWithReason = async (ctx, id, reason) => {
         let request;
         try {
@@ -51,9 +53,18 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
         }
     };
     const mainView = (user) => views.mainMenu(user, service.balances(user).available, process.env.MINIAPP_URL);
+    const askSupport = async (ctx, user) => {
+        pendingSupport.set(user.telegramId, true);
+        await ctx.reply("Опиши проблему одним сообщением — я передам обращение администратору.\n" +
+            "Можно указать свой Telegram ID и что именно случилось. Для отмены — /cancel.");
+    };
     bot.command("start", async (ctx) => {
         const user = userOf(ctx);
         const payload = (ctx.match ?? "").trim();
+        if (payload === "support") {
+            await askSupport(ctx, user);
+            return;
+        }
         if (/^\d+$/.test(payload)) {
             const inviterId = Number(payload);
             if (inviterId > 0 && inviterId !== user.telegramId) {
@@ -71,6 +82,10 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
     });
     bot.command("id", async (ctx) => {
         await ctx.reply(`Ваш Telegram ID: <code>${ctx.from?.id}</code>`, { parse_mode: "HTML" });
+    });
+    bot.command("support", async (ctx) => {
+        const user = userOf(ctx);
+        await askSupport(ctx, user);
     });
     bot.on("business_connection", async (ctx) => {
         const connection = ctx.businessConnection;
@@ -349,16 +364,17 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
     });
     bot.command("cancel", async (ctx) => {
         const senderId = ctx.from?.id;
-        if (!senderId || !payoutAdmins.has(senderId)) {
-            await ctx.reply("Команда доступна только администратору.");
+        if (!senderId)
+            return;
+        if (pendingSupport.delete(senderId)) {
+            await ctx.reply("Запрос в поддержку отменён.");
             return;
         }
-        if (!pendingRejects.has(senderId)) {
-            await ctx.reply("Сейчас нечего отменять.");
+        if (payoutAdmins.has(senderId) && pendingRejects.delete(senderId)) {
+            await ctx.reply("Отклонение отменено.");
             return;
         }
-        pendingRejects.delete(senderId);
-        await ctx.reply("Отклонение отменено.");
+        await ctx.reply("Сейчас нечего отменять.");
     });
     bot.on("pre_checkout_query", async (ctx) => {
         const query = ctx.preCheckoutQuery;
@@ -482,13 +498,74 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
     });
     bot.on("message:text", async (ctx) => {
         const senderId = ctx.from?.id;
-        if (!senderId || !payoutAdmins.has(senderId))
+        if (!senderId)
+            return;
+        const text = (ctx.message.text ?? "").trim();
+        if (!text)
+            return;
+        // Админ отвечает на пересланное обращение в поддержку.
+        if (payoutAdmins.has(senderId) && ctx.message.reply_to_message) {
+            const key = `${senderId}:${ctx.message.reply_to_message.message_id}`;
+            const userId = supportReplies.get(key);
+            if (userId) {
+                try {
+                    await ctx.api.sendMessage(userId, `💬 Ответ поддержки:\n\n${text.slice(0, 4000)}`);
+                    await ctx.reply("Ответ отправлен пользователю.");
+                }
+                catch {
+                    await ctx.reply("Не удалось отправить ответ пользователю.");
+                }
+                return;
+            }
+        }
+        // Пользователь пишет обращение после /support.
+        if (pendingSupport.has(senderId)) {
+            if (text.startsWith("/")) {
+                await ctx.reply("Напиши сообщение текстом или отправь /cancel.");
+                return;
+            }
+            pendingSupport.delete(senderId);
+            if (payoutAdmins.size === 0) {
+                await ctx.reply("Поддержка временно недоступна. Попробуй позже.");
+                return;
+            }
+            const from = ctx.from;
+            const name = [from?.first_name, from?.last_name].filter(Boolean).join(" ") || "Игрок";
+            const username = from?.username ? ` (@${from.username})` : "";
+            const adminText = [
+                "🆘 Обращение в поддержку",
+                "",
+                `От: ${name}${username}`,
+                `ID: ${senderId}`,
+                "",
+                text.slice(0, 3500),
+                "",
+                "Ответь reply на это сообщение — ответ уйдёт пользователю.",
+            ].join("\n");
+            let delivered = 0;
+            for (const adminId of payoutAdmins) {
+                try {
+                    const sent = await ctx.api.sendMessage(adminId, adminText);
+                    supportReplies.set(`${adminId}:${sent.message_id}`, senderId);
+                    delivered += 1;
+                }
+                catch (error) {
+                    console.error(`Поддержка: не удалось отправить админу ${adminId}: ${error instanceof Error ? error.message : error}`);
+                }
+            }
+            if (delivered === 0) {
+                await ctx.reply("Не удалось передать обращение в поддержку. Попробуй позже.");
+                return;
+            }
+            await ctx.reply("Обращение передано в поддержку. Ответ придёт в этот чат.");
+            return;
+        }
+        if (!payoutAdmins.has(senderId))
             return;
         const id = pendingRejects.get(senderId);
         if (!id)
             return;
-        const text = (ctx.message.text ?? "").trim();
-        if (!text || text.startsWith("/")) {
+        if (text.startsWith("/")) {
             await ctx.reply("Напиши причину отклонения текстом или отправь /cancel.");
             return;
         }
@@ -498,6 +575,35 @@ export function createBot(token, apiRoot, sharedService, hooks = {}) {
     bot.catch((err) => {
         console.error("Ошибка бота:", err.error);
     });
+    // Профиль бота: команды, описания и кнопка Mini App применяются при старте.
+    // Аватар по-прежнему загружается через BotFather.
+    void (async () => {
+        try {
+            await bot.api.setMyCommands([
+                { command: "start", description: "Открыть игру" },
+                { command: "invite", description: "Пригласить друзей" },
+                { command: "id", description: "Узнать свой Telegram ID" },
+                { command: "support", description: "Поддержка" },
+            ]);
+            await bot.api.setMyShortDescription("Gift Rabbit — кейсы, Dice, Плинко, Монетка и Котёл. Бесплатный подарок каждый день.");
+            await bot.api.setMyDescription("Gift Rabbit — мини-приложение с кейсами, Dice, Плинко, Монеткой и Котлом. " +
+                "Забирай бесплатный подарок раз в 24 часа, приглашай друзей и следи за live-выигрышами. " +
+                "Внутренние звёзды — игровая валюта.\n\nПоддержка: /support");
+            const appUrl = (process.env.MINIAPP_URL ?? "").trim();
+            if (appUrl) {
+                await bot.api.setChatMenuButton({
+                    menu_button: {
+                        type: "web_app",
+                        text: "Играть",
+                        web_app: { url: appUrl },
+                    },
+                });
+            }
+        }
+        catch (error) {
+            console.error("Профиль бота не настроен:", error instanceof Error ? error.message : String(error));
+        }
+    })();
     return { bot, service };
 }
 async function main() {
