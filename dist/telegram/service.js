@@ -13,7 +13,7 @@ import { ROW_OPTIONS, actualRtp, assertRows, multiplierFor, multipliers } from "
 import { CASES, caseEv, caseRtp, caseWeightTotal, findCase, pickCasePrize } from "../games/cases.js";
 import { statusForSpent } from "../core/status.js";
 import { Address } from "@ton/core";
-const DEMO_DEPOSIT = toNano("100");
+const DEMO_DEPOSIT = toNano("10");
 const STARTER_MODEL = "basic";
 const STARTER_PRICE = toNano("8");
 export class GameService {
@@ -337,6 +337,19 @@ export class GameService {
         const bonus = this.statusInfo(user).dailyBonusStars;
         const friends = this.invitedFriends(user.telegramId);
         const used = new Set(user.friendGiftClaims ?? []);
+        const claimed = user.friendGiftClaimed === true || used.size >= GameService.FRIEND_GIFT_FRIENDS;
+        if (claimed) {
+            return {
+                remaining: 0,
+                required: GameService.FRIEND_GIFT_FRIENDS,
+                canClaim: false,
+                claimed: true,
+                min: GameService.FRIEND_GIFT_STARS,
+                max: GameService.FRIEND_GIFT_STARS,
+                bonus,
+                nextFriend: null,
+            };
+        }
         const availableFriends = friends.filter((friend) => friend.friendJoinedAt !== undefined &&
             !used.has(friend.telegramId) &&
             now - friend.friendJoinedAt >= GameService.FRIEND_GIFT_FRIENDS * 60 * 60 * 1000);
@@ -346,6 +359,7 @@ export class GameService {
             remaining: friends.length < GameService.FRIEND_GIFT_FRIENDS ? GameService.FRIEND_GIFT_FRIENDS - friends.length : stillToClaim,
             required: GameService.FRIEND_GIFT_FRIENDS,
             canClaim: available >= GameService.FRIEND_GIFT_FRIENDS,
+            claimed: false,
             min: GameService.FRIEND_GIFT_STARS,
             max: GameService.FRIEND_GIFT_STARS,
             bonus,
@@ -353,6 +367,9 @@ export class GameService {
         };
     }
     claimFriendGift(user, now = Date.now(), amountStars) {
+        if (user.friendGiftClaimed) {
+            throw new Error("Подарок за друзей уже получен");
+        }
         const friends = this.invitedFriends(user.telegramId);
         const used = new Set();
         if (user.friendGiftClaims) {
@@ -394,6 +411,7 @@ export class GameService {
         for (const candidate of candidates)
             claimedFriends.add(candidate.telegramId);
         user.friendGiftClaims = [...claimedFriends];
+        user.friendGiftClaimed = true;
         user.lastFriendGiftFor = friend.telegramId;
         return { amountNano, friendId: friend.telegramId };
     }
